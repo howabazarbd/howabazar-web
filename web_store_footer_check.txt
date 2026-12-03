@@ -1,0 +1,2812 @@
+===== PATH: src\components\layout\DesktopFooter.tsx =====
+"use client";
+import Link from "next/link";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+export function DesktopFooter() {
+  const { pick } = useTranslation();
+  return (
+    <footer className="hidden lg:block mt-12 bg-brand-navyLight text-gray-200">
+      <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="w-full bg-[#37475A] py-3 text-center text-xs font-bold text-white hover:bg-[#485769] transition">
+        {pick("Back to top", "উপরে ফিরে যান")}
+      </button>
+      <div className="mx-auto grid max-w-[1200px] grid-cols-4 gap-8 px-6 py-10 text-sm">
+        <div>
+          <h4 className="font-bold text-white mb-3">{pick("Get to Know Us", "আমাদের সম্পর্কে")}</h4>
+          <ul className="space-y-2 text-xs text-gray-300">
+            <li><Link href="/" className="hover:underline">HowaMall Bangladesh</Link></li>
+            <li></li>
+            <li><Link href="/shop" className="hover:underline">Kushtia Local Stores</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h4 className="font-bold text-white mb-3">{pick("Make Money with Us", "ব্যবসা করুন")}</h4>
+          <ul className="space-y-2 text-xs text-gray-300">
+            <li><Link href="/seller" className="hover:underline">Sell on HowaMall</Link></li>
+            
+            <li><Link href="/combos" className="hover:underline">Combo Deals Program</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h4 className="font-bold text-white mb-3">{pick("Buyer Protection", "ক্রেতা সুরক্ষা")}</h4>
+          <ul className="space-y-2 text-xs text-gray-300">
+            <li><Link href="/account/orders" className="hover:underline">Track Your Orders</Link></li>
+            <li><Link href="/account/addresses" className="hover:underline">Shipping & Delivery</Link></li>
+            <li><Link href="/refund-policy" className="hover:underline">Return &amp; Refund Policy</Link></li>
+            <li><Link href="/terms" className="hover:underline">Terms &amp; Conditions</Link></li>
+            <li><Link href="/privacy" className="hover:underline">Privacy Policy</Link></li>
+            <li><Link href="/about" className="hover:underline">About HowaBazar</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h4 className="font-bold text-white mb-3">{pick("Delivery Focus", "ডেলিভারি নেটওয়ার্ক")}</h4>
+          <p className="text-xs text-gray-300 leading-relaxed">{pick("Express Delivery across Kushtia District & Cash on Delivery across all 64 districts of Bangladesh.", "কুষ্টিয়া জেলায় এক্সপ্রেস ডেলিভারি ও সারা বাংলাদেশের ৬৪ জেলায় ক্যাশ অন ডেলিভারি সুবিধা।")}</p>
+        </div>
+      </div>
+      <div className="bg-brand-navy py-5 text-center text-xs text-gray-400 border-t border-white/10">© {new Date().getFullYear()} HowaBazar &amp; HowaMall.</div>
+    </footer>
+  );
+}
+
+===== PATH: D:\howabazar-web\howabazar-web\src\app\(mall)\shop\[id]\page.tsx =====
+
+===== PATH: D:\howabazar-web\howabazar-web\src\app\(mall)\shop\page.tsx =====
+import Link from "next/link";
+import { MapPin, BadgeCheck, Store } from "lucide-react";
+import { repositories } from "@/infrastructure/RepositoryProvider";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import { MobileMallHeader } from "@/components/layout/MobileMallHeader";
+import { SafeBoundary } from "@/components/common/SafeBoundary";
+
+export const revalidate = 60;
+
+const SHOP_FILTERS = [
+  { key: "popular", label: "Popular" },
+  { key: "top_rated", label: "Top Rated" },
+  { key: "featured", label: "Verified" },
+  { key: "nearby", label: "Nearby" },
+  { key: "all", label: "All Shops" },
+];
+
+const SHOP_CATS = ["all", "woman", "man", "electronics", "mobile", "beauty", "jewellery", "bags", "home", "kids"];
+
+export default async function ShopsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ filter?: string; cat?: string }>;
+}) {
+  const sp = await searchParams;
+  const filter = sp.filter ?? "popular";
+  const cat = sp.cat ?? "all";
+
+  const shops = await repositories.vendor
+    .getShops({ filter, category: cat === "all" ? undefined : cat, limit: 40 })
+    .catch(() => []);
+
+  return (
+    <SafeBoundary>
+      <div className="min-h-screen bg-[#EAEDED] w-full">
+        <MobileMallHeader overlay={false} />
+
+        <div className="w-full px-3 lg:px-6 py-4 space-y-3">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar rounded-md bg-white px-3 py-2.5 border border-gray-200">
+            {SHOP_CATS.map((c) => (
+              <Link
+                key={c}
+                href={`/shop?filter=${filter}&cat=${c}`}
+                className={`shrink-0 rounded-full px-3.5 py-1 text-xs font-bold capitalize transition ${
+                  cat === c ? "bg-[#00453E] text-white" : "bg-gray-100 text-gray-800 hover:bg-gray-200"
+                }`}
+              >
+                {c}
+              </Link>
+            ))}
+          </div>
+
+          <div className="flex gap-2 overflow-x-auto no-scrollbar">
+            {SHOP_FILTERS.map((f) => (
+              <Link
+                key={f.key}
+                href={`/shop?filter=${f.key}&cat=${cat}`}
+                className={`shrink-0 rounded-full border px-3.5 py-1 text-xs font-semibold ${
+                  filter === f.key
+                    ? "border-[#007185] bg-sky-50 text-[#007185]"
+                    : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                }`}
+              >
+                {f.label}
+              </Link>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between rounded-md bg-white p-4 border border-gray-200">
+            <div>
+              <h1 className="text-lg lg:text-2xl font-bold text-gray-900">Official HowaMall Stores</h1>
+              <p className="text-xs text-gray-600">Verified local &amp; nationwide merchants in Kushtia &amp; Bangladesh</p>
+            </div>
+            <Link href="/seller" className="rounded-full bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] px-5 py-2 text-xs font-bold text-gray-900 shadow-sm">
+              Sell on HowaMall
+            </Link>
+          </div>
+
+          {shops.length === 0 ? (
+            <div className="rounded-md bg-white p-12 text-center border border-gray-200">
+              <Store className="mx-auto h-10 w-10 text-gray-300" />
+              <p className="mt-2 text-sm text-gray-500">No stores found in this filter.</p>
+            </div>
+          ) : (
+            <>
+              <div className="lg:hidden rounded-xl bg-white p-3 grid grid-cols-5 gap-2">
+                {shops.map((v) => (
+                  <Link key={v.id} href={`/shop/${v.id}`} className="flex flex-col items-center text-center">
+                    <div className="relative h-14 w-14 overflow-hidden rounded-full border border-gray-200 bg-gray-50">
+                      <LazyWebPImage src={v.logoUrl} alt={v.storeName} fill fallbackEmoji={v.storeName.slice(0, 1)} className="object-cover" />
+                    </div>
+                    <span className="mt-1 line-clamp-2 text-[10px] font-semibold text-gray-800 leading-tight">{v.storeName}</span>
+                  </Link>
+                ))}
+              </div>
+
+              <div className="hidden lg:grid grid-cols-4 xl:grid-cols-5 gap-3.5">
+                {shops.map((v) => (
+                  <Link key={v.id} href={`/shop/${v.id}`} className="flex items-center gap-3 rounded-md bg-white p-4 border border-gray-200 hover:shadow-md hover:border-[#007185] transition">
+                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-gray-100 border">
+                      <LazyWebPImage src={v.logoUrl} alt={v.storeName} fill fallbackEmoji={v.storeName.slice(0, 1)} className="object-cover" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1">
+                        <h2 className="truncate text-sm font-bold text-gray-900">{v.storeName}</h2>
+                        <BadgeCheck className="h-4 w-4 shrink-0 text-[#007185]" />
+                      </div>
+                      {(v.upazila || v.district) && (
+                        <p className="mt-0.5 flex items-center gap-1 text-xs text-gray-500 truncate">
+                          <MapPin className="h-3 w-3 text-[#C45500]" /> {[v.upazila, v.district].filter(Boolean).join(", ")}
+                        </p>
+                      )}
+                      <p className="mt-1 text-xs font-semibold text-[#DE7921]">★ {v.rating.toFixed(1)} <span className="text-gray-600 font-normal">• {v.productCount} Products</span></p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </SafeBoundary>
+  );
+}
+
+===== PATH: D:\howabazar-web\howabazar-web\src\components\mall\deals\AmazonDealsDesktop.tsx =====
+"use client";
+
+import Link from "next/link";
+import { memo, useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Star } from "lucide-react";
+import type { MallProduct } from "@/core/domain/mall/Product";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import { ProductCardMobile } from "@/components/mall/home/ProductCardMobile";
+import { formatTaka, formatCompactCount } from "@/core/utils/priceFormatter";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+const DEAL_CAROUSEL_TABS = [
+  { key: "all", labelEn: "Top Deals", labelBn: "টপ ডিলস", image: "/images/mall/flash_deals.webp" },
+  { key: "combo", labelEn: "Super Combos", labelBn: "সুপার কম্বো", image: "/images/mall/cat_combo.webp" },
+  { key: "woman", labelEn: "For Her", labelBn: "মেয়েদের ডিল", image: "/images/mall/cat_w_kurti.webp" },
+  { key: "man", labelEn: "For Him", labelBn: "ছেলেদের ডিল", image: "/images/mall/cat_man_panjabi.webp" },
+  { key: "electronics", labelEn: "Electronics", labelBn: "ইলেকট্রনিক্স", image: "/images/mall/cat_e_smartwatch.webp" },
+  { key: "home", labelEn: "Home & Decor", labelBn: "হোম ও ডেকর", image: "/images/mall/cat_h_kitchen.webp" },
+  { key: "beauty", labelEn: "Beauty Glow", labelBn: "বিউটি গ্লো", image: "/images/mall/cat_b_serum.webp" },
+  { key: "top_rated", labelEn: "4+ Stars", labelBn: "৪+ স্টার", image: "/images/mall/cat_s_sneakers.webp" },
+];
+
+const RECIPIENT_PILLS = [
+  { key: "woman", labelEn: "For her", labelBn: "মেয়েদের জন্য" },
+  { key: "man", labelEn: "For him", labelBn: "ছেলেদের জন্য" },
+  { key: "combo", labelEn: "Combo packs", labelBn: "কম্বো প্যাক" },
+  { key: "kids", labelEn: "For kids", labelBn: "বাচ্চাদের জন্য" },
+];
+
+const SIDEBAR_FILTERS = [
+  { key: "all", labelEn: "All Deals", labelBn: "সব ডিল" },
+  { key: "woman", labelEn: "Top Deals for Her", labelBn: "মেয়েদের সেরা ডিল" },
+  { key: "man", labelEn: "Top Deals for Him", labelBn: "ছেলেদের সেরা ডিল" },
+  { key: "combo", labelEn: "Super Combo Packages", labelBn: "সুপার কম্বো প্যাকেজ" },
+  { key: "electronics", labelEn: "Top Gadgets & Watches", labelBn: "গ্যাজেট ও স্মার্টওয়াচ" },
+  { key: "beauty", labelEn: "Skincare & Beauty", labelBn: "স্কিনকেয়ার ও বিউটি" },
+  { key: "home", labelEn: "Home & Cozy Finds", labelBn: "হোম ও লিভিং" },
+  { key: "kids", labelEn: "Kids & Toys", labelBn: "কিডস ও খেলনা" },
+  { key: "high_discount", labelEn: "30% OFF or more", labelBn: "৩০%+ ছাড়" },
+  { key: "top_rated", labelEn: "4+ Star Rated", labelBn: "৪+ স্টার রেটিং" },
+];
+
+export const AmazonDealsDesktop = memo(function AmazonDealsDesktop({
+  products,
+  pageTitle,
+  pageSubtitle,
+  defaultFilter = "all",
+}: {
+  products: MallProduct[];
+  pageTitle: string;
+  pageSubtitle: string;
+  defaultFilter?: string;
+}) {
+  const { lang, pick } = useTranslation();
+  const [filter, setFilter] = useState(defaultFilter);
+  const [sortBy, setSortBy] = useState<"featured" | "price_low" | "price_high" | "discount">("featured");
+
+  const topCarouselRef = useRef<HTMLDivElement>(null);
+  const greenRailRef = useRef<HTMLDivElement>(null);
+
+  const filtered = useMemo(() => {
+    const list = products.filter((p) => {
+      if (filter === "all") return true;
+      if (filter === "combo") return p.isCombo;
+      if (filter === "high_discount") return (p.discountPercent ?? 0) >= 30;
+      if (filter === "top_rated") return (p.rating ?? 4.8) >= 4.5;
+      const hay = `${p.title} ${p.categoryId ?? ""} ${p.comboTarget ?? ""}`.toLowerCase();
+      if (filter === "woman") return hay.includes("woman") || hay.includes("kurti") || hay.includes("saree") || hay.includes("jamdani") || hay.includes("handbag") || hay.includes("ladies") || hay.includes("three-piece") || hay.includes("beauty");
+      if (filter === "man") return hay.includes("man") || hay.includes("shirt") || hay.includes("panjabi") || hay.includes("thobe") || hay.includes("sneaker") || hay.includes("polo");
+      if (filter === "electronics") return hay.includes("watch") || hay.includes("headphone") || hay.includes("earbud") || hay.includes("phone") || hay.includes("speaker") || hay.includes("laptop");
+      if (filter === "beauty") return hay.includes("serum") || hay.includes("skin") || hay.includes("beauty") || hay.includes("makeup") || hay.includes("perfume");
+      if (filter === "home") return hay.includes("home") || hay.includes("kitchen") || hay.includes("decor") || hay.includes("bedding");
+      if (filter === "kids") return hay.includes("kid") || hay.includes("toy") || hay.includes("baby") || hay.includes("family");
+      return true;
+    });
+
+    const base = list.length > 0 ? [...list] : [...products];
+    if (sortBy === "price_low") return base.sort((a, b) => a.price - b.price);
+    if (sortBy === "price_high") return base.sort((a, b) => b.price - a.price);
+    if (sortBy === "discount") return base.sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0));
+    return base;
+  }, [products, filter, sortBy]);
+
+  return (
+    <>
+      {/* ───── DESKTOP VIEW (Full-Width Amazon Deals Hub — Zero Side Gaps) ───── */}
+      <div className="hidden lg:block bg-white min-h-screen w-full">
+        <div className="w-full px-5 pt-4 pb-10 space-y-5">
+          {/* Top Category Carousel (Amazon Screenshot 21:36 "The Holiday Shop") */}
+          <section>
+            <div className="mb-2.5 flex items-baseline justify-between">
+              <h1 className="text-[22px] font-extrabold text-gray-900">{pageTitle}</h1>
+              <span className="text-xs text-gray-600">{pageSubtitle}</span>
+            </div>
+
+            <div className="relative flex items-center">
+              <button
+                type="button"
+                onClick={() => topCarouselRef.current?.scrollBy({ left: -500, behavior: "smooth" })}
+                aria-label="Scroll categories left"
+                className="mr-2 flex h-12 w-8 shrink-0 items-center justify-center rounded border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+
+              <div
+                ref={topCarouselRef}
+                className="flex flex-1 gap-3 overflow-x-auto no-scrollbar scroll-smooth py-1"
+              >
+                {DEAL_CAROUSEL_TABS.map((tab) => {
+                  const active = filter === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setFilter(tab.key)}
+                      className={`group flex w-[180px] shrink-0 flex-col overflow-hidden rounded-lg border-2 text-left transition ${
+                        active
+                          ? "border-[#007185] ring-2 ring-[#007185]/30"
+                          : "border-transparent hover:border-gray-300"
+                      }`}
+                    >
+                      <div className="relative h-[126px] w-full overflow-hidden bg-gradient-to-br from-[#025E4E] via-[#047857] to-[#064E3B] p-2">
+                        <div className="relative h-full w-full overflow-hidden rounded-md bg-white/95">
+                          <LazyWebPImage
+                            src={tab.image}
+                            alt={tab.labelEn}
+                            fill
+                            sizes="180px"
+                            className="object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                        </div>
+                      </div>
+                      <div className="bg-white py-2 text-center text-xs font-bold text-gray-900">
+                        {lang === "bn" ? tab.labelBn : tab.labelEn}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => topCarouselRef.current?.scrollBy({ left: 500, behavior: "smooth" })}
+                aria-label="Scroll categories right"
+                className="ml-2 flex h-12 w-8 shrink-0 items-center justify-center rounded border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+          </section>
+
+          {/* Shop by Recipient Full-Width Forest Green Pills */}
+          <section>
+            <h2 className="mb-2 text-base font-extrabold text-gray-900">
+              {pick("Shop by category", "ক্যাটাগরি অনুযায়ী দেখুন")}
+            </h2>
+            <div className="grid grid-cols-4 gap-3">
+              {RECIPIENT_PILLS.map((pill) => {
+                const active = filter === pill.key;
+                return (
+                  <button
+                    key={pill.key}
+                    type="button"
+                    onClick={() => setFilter(active ? "all" : pill.key)}
+                    className={`rounded-md py-3.5 text-center text-sm font-bold transition shadow-sm ${
+                      active
+                        ? "bg-[#B5286B] text-white ring-2 ring-[#00453E]"
+                        : "bg-[#00453E] text-white hover:bg-[#065F54]"
+                    }`}
+                  >
+                    {lang === "bn" ? pill.labelBn : pill.labelEn}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Dark Green Horizontal Product Carousel ("Our Top Deals") */}
+          <section className="rounded-md bg-[#0A6A56] p-4 shadow-sm">
+            <div className="mb-3 flex items-center gap-3 text-white">
+              <h2 className="text-lg font-extrabold">
+                {pick("Our Top 100+ Deals", "আমাদের সেরা ১০০+ ডিল")}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setFilter("all")}
+                className="text-xs font-semibold text-emerald-100 hover:underline"
+              >
+                {pick("Shop all", "সব দেখুন")}
+              </button>
+            </div>
+
+            <div className="relative group/green">
+              <button
+                type="button"
+                onClick={() => greenRailRef.current?.scrollBy({ left: -640, behavior: "smooth" })}
+                aria-label="Scroll top deals left"
+                className="absolute left-0 top-1/2 z-10 -translate-y-1/2 flex h-14 w-9 items-center justify-center rounded-r bg-white/95 text-gray-800 shadow-lg opacity-0 group-hover/green:opacity-100"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+
+              <div
+                ref={greenRailRef}
+                className="flex gap-3 overflow-x-auto no-scrollbar scroll-smooth"
+              >
+                {products.slice(0, 12).map((p) => (
+                  <Link
+                    key={`top_${p.id}`}
+                    href={`/product/${p.id}`}
+                    className="group flex w-[210px] shrink-0 flex-col rounded-md bg-white p-3 shadow-sm hover:shadow-md transition"
+                  >
+                    <div className="relative aspect-square w-full overflow-hidden rounded bg-gray-50">
+                      <LazyWebPImage
+                        src={p.imageUrl}
+                        alt={p.title}
+                        fill
+                        sizes="210px"
+                        className="object-contain p-1 transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="mt-2 line-clamp-2 text-xs font-medium text-gray-800 group-hover:text-[#007185] min-h-[32px]">
+                      {p.title}
+                    </div>
+                    <div className="mt-1 flex items-baseline gap-1.5">
+                      <span className="text-sm font-extrabold text-gray-900">
+                        {formatTaka(p.price)}
+                      </span>
+                      {p.oldPrice && (
+                        <span className="text-[11px] text-gray-400 line-through">
+                          {formatTaka(p.oldPrice)}
+                        </span>
+                      )}
+                    </div>
+                  </Link>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => greenRailRef.current?.scrollBy({ left: 640, behavior: "smooth" })}
+                aria-label="Scroll top deals right"
+                className="absolute right-0 top-1/2 z-10 -translate-y-1/2 flex h-14 w-9 items-center justify-center rounded-l bg-white/95 text-gray-800 shadow-lg"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+          </section>
+
+          {/* Amazon Screenshot 21:37 — Left Radio Sidebar + Right 4-Col Grid */}
+          <section className="pt-2">
+            <div className="mb-3 flex items-center justify-between border-b border-gray-200 pb-2.5">
+              <h2 className="text-lg font-extrabold text-gray-900">
+                {pick("Shop all", "সব প্রোডাক্ট দেখুন")} ({filtered.length})
+              </h2>
+              <div className="flex items-center gap-2 text-xs">
+                <label htmlFor="deals-sort" className="font-semibold text-gray-600">
+                  {pick("Sort by:", "সাজান:")}
+                </label>
+                <select
+                  id="deals-sort"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                  className="rounded-lg border border-gray-300 bg-[#F0F2F2] px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-sm outline-none cursor-pointer"
+                >
+                  <option value="featured">{pick("Featured", "জনপ্রিয়")}</option>
+                  <option value="discount">{pick("Biggest Discount", "সর্বোচ্চ ছাড়")}</option>
+                  <option value="price_low">{pick("Price: Low to High", "কম দাম থেকে")}</option>
+                  <option value="price_high">{pick("Price: High to Low", "বেশি দাম থেকে")}</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex gap-6 items-start">
+              {/* Left Sidebar Radio List */}
+              <aside className="w-[225px] shrink-0 space-y-4 sticky top-20">
+                <div>
+                  <h3 className="text-sm font-extrabold text-gray-900 mb-2">
+                    {pick("Shop by", "ক্যাটাগরি ফিল্টার")}
+                  </h3>
+                  <div className="space-y-1.5">
+                    {SIDEBAR_FILTERS.map((f) => {
+                      const active = filter === f.key;
+                      return (
+                        <button
+                          key={f.key}
+                          type="button"
+                          onClick={() => setFilter(f.key)}
+                          className="flex w-full items-center gap-2 text-left text-xs py-0.5 hover:text-[#C7511F] transition"
+                        >
+                          <span
+                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                              active ? "border-[#007185]" : "border-gray-400"
+                            }`}
+                          >
+                            {active && <span className="h-2 w-2 rounded-full bg-[#007185]" />}
+                          </span>
+                          <span className={active ? "font-bold text-gray-900" : "text-gray-700"}>
+                            {lang === "bn" ? f.labelBn : f.labelEn}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </aside>
+
+              {/* Right 4-Column Amazon Product Cards */}
+              <div className="flex-1 grid grid-cols-4 gap-4">
+                {filtered.map((p) => {
+                  const origPrice =
+                    p.oldPrice ??
+                    (p.discountPercent && p.discountPercent > 0
+                      ? Math.round(p.price / (1 - p.discountPercent / 100))
+                      : null);
+
+                  return (
+                    <Link
+                      key={p.id}
+                      href={`/product/${p.id}`}
+                      className="group flex flex-col rounded-md border border-gray-200 bg-white p-3 hover:shadow-md transition"
+                    >
+                      <div className="relative aspect-square w-full overflow-hidden rounded bg-[#F7F8F8]">
+                        <LazyWebPImage
+                          src={p.imageUrl}
+                          alt={p.title}
+                          fill
+                          sizes="260px"
+                          className="object-contain p-2 transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+
+                      <div className="mt-2.5 text-[11px] font-medium text-[#007185]">
+                        {p.isCombo
+                          ? pick("Combo Bundle Included", "কম্বো প্যাকেজ অফার")
+                          : pick("+Multiple variants available", "+একাধিক কালার ও সাইজ")}
+                      </div>
+
+                      <h3 className="mt-1 line-clamp-2 text-[14px] font-medium leading-snug text-gray-900 group-hover:text-[#C7511F] min-h-[40px]">
+                        {p.title}
+                      </h3>
+
+                      <div className="mt-1.5 flex items-center gap-1 text-xs">
+                        <span className="font-semibold text-gray-900">
+                          {(p.rating ?? 4.8).toFixed(1)}
+                        </span>
+                        <div className="flex text-[#DE7921]">
+                          {[1, 2, 3, 4, 5].map((s) => (
+                            <Star key={s} className="h-3.5 w-3.5 fill-[#DE7921]" />
+                          ))}
+                        </div>
+                        <span className="text-[#007185]">
+                          ({formatCompactCount(p.soldCount ?? 150)})
+                        </span>
+                      </div>
+
+                      <div className="mt-0.5 text-[11px] text-gray-600">
+                        {formatCompactCount(p.soldCount ?? 200)}+ {pick("bought in past month", "টি বিক্রি হয়েছে")}
+                      </div>
+
+                      {(p.discountPercent || p.isCombo) && (
+                        <span className="mt-1.5 inline-block w-fit rounded bg-[#CC0C39] px-2 py-0.5 text-[11px] font-bold text-white">
+                          {p.isCombo
+                            ? pick("Super Combo Deal", "সুপার কম্বো ডিল")
+                            : pick("Limited time deal", "সীমিত সময়ের ডিল")}
+                        </span>
+                      )}
+
+                      <div className="mt-2 flex items-baseline gap-2">
+                        <span className="text-xl font-bold text-gray-900">
+                          {formatTaka(p.price)}
+                        </span>
+                        {origPrice && origPrice > p.price && (
+                          <span className="text-xs text-gray-500">
+                            List: <span className="line-through">{formatTaka(origPrice)}</span>
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="mt-1 text-xs text-gray-700">
+                        {pick("FREE Express Delivery in Kushtia & COD nationwide", "কুষ্টিয়ায় দ্রুত ডেলিভারি ও সারা দেশে ক্যাশ অন ডেলিভারি")}
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      {/* ───── MOBILE VIEW (Clean 2-Column Mobile Grid) ───── */}
+      <div className="lg:hidden px-3 py-4">
+        <div className="mb-3 rounded-2xl bg-gradient-to-r from-brand-red to-orange-500 p-4 text-white">
+          <h1 className="text-lg font-black">{pageTitle}</h1>
+          <p className="text-[11px] text-white/90 mt-0.5">{pageSubtitle}</p>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          {products.map((p) => (
+            <ProductCardMobile key={p.id} product={p} />
+          ))}
+        </div>
+      </div>
+    </>
+  );
+});
+
+===== PATH: D:\howabazar-web\howabazar-web\src\components\mall\home\AmazonDesktopHome.tsx =====
+"use client";
+
+import Link from "next/link";
+import { memo, useRef } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { MallTab } from "@/core/domain/mall/Category";
+import type { MallProduct } from "@/core/domain/mall/Product";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import { ProductCardDesktop } from "./ProductCardDesktop";
+import { formatTaka } from "@/core/utils/priceFormatter";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+interface QuadTile {
+  labelEn: string;
+  labelBn: string;
+  image: string;
+  href: string;
+}
+
+interface QuadCardConfig {
+  titleEn: string;
+  titleBn: string;
+  href: string;
+  items: QuadTile[];
+}
+
+type HeroCard =
+  | {
+      id: string;
+      type: "single";
+      bg: string;
+      textColor: string;
+      eyebrowEn: string;
+      eyebrowBn: string;
+      titleEn: string;
+      titleBn: string;
+      image: string;
+      href: string;
+    }
+  | {
+      id: string;
+      type: "quad";
+      bg: string;
+      textColor: string;
+      titleEn: string;
+      titleBn: string;
+      href: string;
+      miniTiles: Array<{ image: string; label: string; href: string }>;
+    };
+
+// ALL 15 Categories + Deals inside the Amazon Hero Banner Shelf (Clean Uncropped Photos!)
+const HERO_CARDS: HeroCard[] = [
+  {
+    id: "deals",
+    type: "single",
+    bg: "bg-[#F41840]",
+    textColor: "text-white",
+    eyebrowEn: "Shop deals by category",
+    eyebrowBn: "ক্যাটাগরি অনুযায়ী সেরা ডিল",
+    titleEn: "Mega deals for all",
+    titleBn: "সবার জন্য মেগা ডিল",
+    image: "/images/mall/cat_g_hamper.webp",
+    href: "/deals",
+  },
+  {
+    id: "combo",
+    type: "quad",
+    bg: "bg-[#8ECAE6]",
+    textColor: "text-gray-950",
+    titleEn: "Combo Value Zone",
+    titleBn: "কম্বো ভ্যালু জোন",
+    href: "/combos",
+    miniTiles: [
+      { image: "/images/mall/cat_combo_man.webp", label: "Man Combo", href: "/combos" },
+      { image: "/images/mall/cat_combo_woman.webp", label: "Woman Combo", href: "/combos" },
+      { image: "/images/mall/cat_combo_beauty.webp", label: "Beauty Pack", href: "/combos" },
+      { image: "/images/mall/cat_combo_electronics.webp", label: "Tech Pack", href: "/combos" },
+    ],
+  },
+  {
+    id: "home",
+    type: "single",
+    bg: "bg-[#EAE5DC]",
+    textColor: "text-gray-950",
+    eyebrowEn: "Home & Living",
+    eyebrowBn: "হোম ও লিভিং",
+    titleEn: "Shop kitchen must-haves",
+    titleBn: "ঘর ও রান্নাঘরের পণ্য",
+    image: "/images/mall/cat_h_kitchen.webp",
+    href: "/category/home",
+  },
+  {
+    id: "woman",
+    type: "single",
+    bg: "bg-[#02473E]",
+    textColor: "text-white",
+    eyebrowEn: "Trending Ethnic & Western",
+    eyebrowBn: "মেয়েদের ট্রেন্ডিং ফ্যাশন",
+    titleEn: "Woman's Fashion",
+    titleBn: "ওমেন কালেকশন",
+    image: "/images/mall/style_woman_1.webp",
+    href: "/category/woman",
+  },
+  {
+    id: "beauty",
+    type: "single",
+    bg: "bg-[#FAD2C5]",
+    textColor: "text-gray-950",
+    eyebrowEn: "Glow & Skincare",
+    eyebrowBn: "গ্লো ও স্কিনকেয়ার",
+    titleEn: "Shop all things beauty",
+    titleBn: "বিউটি ও কসমেটিকস",
+    image: "/images/mall/cat_b_makeup.webp",
+    href: "/category/beauty",
+  },
+  {
+    id: "man",
+    type: "single",
+    bg: "bg-[#1E293B]",
+    textColor: "text-white",
+    eyebrowEn: "Sharp & Classic",
+    eyebrowBn: "ছেলেদের কালেকশন",
+    titleEn: "Man's Wardrobe",
+    titleBn: "ম্যানস ফ্যাশন",
+    image: "/images/mall/style_man_1.webp",
+    href: "/category/man",
+  },
+  {
+    id: "electronics",
+    type: "quad",
+    bg: "bg-[#047857]",
+    textColor: "text-white",
+    titleEn: "Electronics & Tech",
+    titleBn: "ইলেকট্রনিক্স ও টেক",
+    href: "/category/electronics",
+    miniTiles: [
+      { image: "/images/mall/cat_e_laptop.webp", label: "Laptop", href: "/category/electronics" },
+      { image: "/images/mall/cat_e_smartwatch.webp", label: "Watch", href: "/category/electronics" },
+      { image: "/images/mall/cat_e_speaker.webp", label: "Speaker", href: "/category/electronics" },
+      { image: "/images/mall/cat_e_gaming.webp", label: "Gaming", href: "/category/electronics" },
+    ],
+  },
+  {
+    id: "mobile",
+    type: "single",
+    bg: "bg-[#0F172A]",
+    textColor: "text-white",
+    eyebrowEn: "Smartphones & TWS",
+    eyebrowBn: "স্মার্টফোন ও গ্যাজেট",
+    titleEn: "Mobile & Accessories",
+    titleBn: "মোবাইল ও অ্যাক্সেসরিজ",
+    image: "/images/mall/style_mobile_1.webp",
+    href: "/category/mobile",
+  },
+  {
+    id: "kids",
+    type: "single",
+    bg: "bg-[#FEF3C7]",
+    textColor: "text-gray-950",
+    eyebrowEn: "Cute & Comfy",
+    eyebrowBn: "বাচ্চাদের বিশ্ব",
+    titleEn: "Kids & Baby World",
+    titleBn: "কিডস ও বেবি",
+    image: "/images/mall/style_kids_1.webp",
+    href: "/category/kids",
+  },
+  {
+    id: "shoes",
+    type: "single",
+    bg: "bg-[#991B1B]",
+    textColor: "text-white",
+    eyebrowEn: "Step in Style",
+    eyebrowBn: "স্নিকার্স ও জুতা",
+    titleEn: "Shoes & Sneakers",
+    titleBn: "জুতা ও স্যান্ডেল",
+    image: "/images/mall/style_shoes_1.webp",
+    href: "/category/shoes",
+  },
+  {
+    id: "bags",
+    type: "single",
+    bg: "bg-[#581C87]",
+    textColor: "text-white",
+    eyebrowEn: "Carry Everyday",
+    eyebrowBn: "হ্যান্ডব্যাগ ও ব্যাকপ্যাক",
+    titleEn: "Bags & Backpacks",
+    titleBn: "ব্যাগ কালেকশন",
+    image: "/images/mall/style_bags_1.webp",
+    href: "/category/bags",
+  },
+  {
+    id: "jewellery",
+    type: "single",
+    bg: "bg-[#78350F]",
+    textColor: "text-white",
+    eyebrowEn: "Bridal & Everyday",
+    eyebrowBn: "অলংকার ও ঘড়ি",
+    titleEn: "Jewellery & Watches",
+    titleBn: "গহনা ও জুয়েলারি",
+    image: "/images/mall/style_jewellery_1.webp",
+    href: "/category/jewellery",
+  },
+  {
+    id: "sports",
+    type: "single",
+    bg: "bg-[#0C4A6E]",
+    textColor: "text-white",
+    eyebrowEn: "Active & Outdoor",
+    eyebrowBn: "ফিটনেস ও খেলাধুলা",
+    titleEn: "Sports & Fitness",
+    titleBn: "স্পোর্টস গিয়ার",
+    image: "/images/mall/style_sports_1.webp",
+    href: "/category/sports",
+  },
+  {
+    id: "gifts",
+    type: "single",
+    bg: "bg-[#BE185D]",
+    textColor: "text-white",
+    eyebrowEn: "Celebrate Every Moment",
+    eyebrowBn: "স্পেশাল গিফট বক্স",
+    titleEn: "Gifts & Hampers",
+    titleBn: "গিফট ও হ্যাম্পার",
+    image: "/images/mall/style_gifts_1.webp",
+    href: "/category/gifts",
+  },
+  {
+    id: "underwear",
+    type: "single",
+    bg: "bg-[#3F3F46]",
+    textColor: "text-white",
+    eyebrowEn: "Soft Comfort",
+    eyebrowBn: "কম্ফোর্ট ও লাউঞ্জ",
+    titleEn: "Underwear & Lounge",
+    titleBn: "ইনার ও নাইটওয়্যার",
+    image: "/images/mall/style_underwear_1.webp",
+    href: "/category/underwear",
+  },
+  {
+    id: "others",
+    type: "single",
+    bg: "bg-[#14532D]",
+    textColor: "text-white",
+    eyebrowEn: "Daily Needs",
+    eyebrowBn: "নিত্যপ্রয়োজনীয়",
+    titleEn: "Grocery & More",
+    titleBn: "অন্যান্য কালেকশন",
+    image: "/images/mall/style_others_1.webp",
+    href: "/category/others",
+  },
+];
+
+const QUAD_ROW_1: QuadCardConfig[] = [
+  {
+    titleEn: "Score the top Electronics & Tech",
+    titleBn: "সেরা ইলেকট্রনিক্স ও গ্যাজেট",
+    href: "/category/electronics",
+    items: [
+      { labelEn: "Laptops", labelBn: "ল্যাপটপ", image: "/images/mall/cat_e_laptop.webp", href: "/category/electronics" },
+      { labelEn: "Smartwatches", labelBn: "স্মার্টওয়াচ", image: "/images/mall/cat_e_smartwatch.webp", href: "/category/electronics" },
+      { labelEn: "Speakers", labelBn: "স্পিকার", image: "/images/mall/cat_e_speaker.webp", href: "/category/electronics" },
+      { labelEn: "Gaming", labelBn: "গেমিং", image: "/images/mall/cat_e_gaming.webp", href: "/category/electronics" },
+    ],
+  },
+  {
+    titleEn: "Gear up to get fit",
+    titleBn: "ফিটনেস ও স্পোর্টস গিয়ার",
+    href: "/category/sports",
+    items: [
+      { labelEn: "Activewear", labelBn: "অ্যাক্টিভওয়্যার", image: "/images/mall/cat_sp_active_m.webp", href: "/category/sports" },
+      { labelEn: "Fitness Gear", labelBn: "ফিটনেস", image: "/images/mall/cat_sp_fitness.webp", href: "/category/sports" },
+      { labelEn: "Cricket", labelBn: "ক্রিকেট", image: "/images/mall/cat_sp_cricket.webp", href: "/category/sports" },
+      { labelEn: "Sports Shoes", labelBn: "স্পোর্টস সুজ", image: "/images/mall/cat_sp_shoes.webp", href: "/category/sports" },
+    ],
+  },
+  {
+    titleEn: "Apparel & Fashion Deals",
+    titleBn: "ফ্যাশন ও পোশাক কালেকশন",
+    href: "/category/woman",
+    items: [
+      { labelEn: "Women Kurti", labelBn: "কুর্তি", image: "/images/mall/cat_w_kurti.webp", href: "/category/woman" },
+      { labelEn: "Men Panjabi", labelBn: "পাঞ্জাবি", image: "/images/mall/cat_man_panjabi.webp", href: "/category/man" },
+      { labelEn: "Kids Dress", labelBn: "কিডস ড্রেস", image: "/images/mall/cat_k_dress.webp", href: "/category/kids" },
+      { labelEn: "Classic Saree", labelBn: "শাড়ি", image: "/images/mall/cat_w_saree.webp", href: "/category/woman" },
+    ],
+  },
+  {
+    titleEn: "Fantastic Finds for Home",
+    titleBn: "ঘর সাজানোর সেরা পণ্য",
+    href: "/category/home",
+    items: [
+      { labelEn: "Kitchen", labelBn: "কিচেন", image: "/images/mall/cat_h_kitchen.webp", href: "/category/home" },
+      { labelEn: "Home Decor", labelBn: "হোম ডেকর", image: "/images/mall/cat_h_decor.webp", href: "/category/home" },
+      { labelEn: "Bedding", labelBn: "বেডিং", image: "/images/mall/cat_h_bedding.webp", href: "/category/home" },
+      { labelEn: "Lighting", labelBn: "লাইটিং", image: "/images/mall/cat_h_lighting.webp", href: "/category/home" },
+    ],
+  },
+];
+
+const QUAD_ROW_2: QuadCardConfig[] = [
+  {
+    titleEn: "Beauty & Glow Essentials",
+    titleBn: "বিউটি ও স্কিনকেয়ার",
+    href: "/category/beauty",
+    items: [
+      { labelEn: "Skincare", labelBn: "স্কিনকেয়ার", image: "/images/mall/cat_b_skincare.webp", href: "/category/beauty" },
+      { labelEn: "Makeup", labelBn: "মেকআপ", image: "/images/mall/cat_b_makeup.webp", href: "/category/beauty" },
+      { labelEn: "Perfumes", labelBn: "পারফিউম", image: "/images/mall/cat_b_perfume.webp", href: "/category/beauty" },
+      { labelEn: "Serums", labelBn: "সিরাম", image: "/images/mall/cat_b_serum.webp", href: "/category/beauty" },
+    ],
+  },
+  {
+    titleEn: "Bags, Shoes & Jewellery",
+    titleBn: "ব্যাগ, জুতা ও গহনা",
+    href: "/category/bags",
+    items: [
+      { labelEn: "Handbags", labelBn: "হ্যান্ডব্যাগ", image: "/images/mall/cat_bg_handbag.webp", href: "/category/bags" },
+      { labelEn: "Sneakers", labelBn: "স্নিকার্স", image: "/images/mall/cat_s_sneakers.webp", href: "/category/shoes" },
+      { labelEn: "Necklaces", labelBn: "নেকলেস", image: "/images/mall/cat_j_necklace.webp", href: "/category/jewellery" },
+      { labelEn: "Watches", labelBn: "ঘড়ি", image: "/images/mall/cat_j_watch.webp", href: "/category/jewellery" },
+    ],
+  },
+  {
+    titleEn: "Best-Selling Combo Packs",
+    titleBn: "সেরা ভ্যালু কম্বো প্যাক",
+    href: "/combos",
+    items: [
+      { labelEn: "Men Combo", labelBn: "মেন কম্বো", image: "/images/mall/cat_combo_man.webp", href: "/combos" },
+      { labelEn: "Women Combo", labelBn: "ওমেন কম্বো", image: "/images/mall/cat_combo_woman.webp", href: "/combos" },
+      { labelEn: "Couple Combo", labelBn: "কাপল কম্বো", image: "/images/mall/cat_combo_couple.webp", href: "/combos" },
+      { labelEn: "Gift Box", labelBn: "গিফট বক্স", image: "/images/mall/cat_combo_gifts.webp", href: "/combos" },
+    ],
+  },
+  {
+    titleEn: "Kids, Mobile & Daily Needs",
+    titleBn: "কিডস, মোবাইল ও অন্যান্য",
+    href: "/category/kids",
+    items: [
+      { labelEn: "Smartphones", labelBn: "স্মার্টফোন", image: "/images/mall/cat_m_smartphone.jpg", href: "/category/mobile" },
+      { labelEn: "TWS & Audio", labelBn: "টিডব্লিউএস", image: "/images/mall/cat_m_tws.jpg", href: "/category/mobile" },
+      { labelEn: "Toys & Kids", labelBn: "খেলনা", image: "/images/mall/cat_k_toys.webp", href: "/category/kids" },
+      { labelEn: "Gifts & Decor", labelBn: "গিফটস", image: "/images/mall/cat_g_box.webp", href: "/category/gifts" },
+    ],
+  },
+];
+
+const AmazonColoredRail = memo(function AmazonColoredRail({
+  title,
+  href,
+  bgClass,
+  leadImage,
+  leadLabel,
+  products,
+}: {
+  title: string;
+  href: string;
+  bgClass: string;
+  leadImage: string;
+  leadLabel: string;
+  products: MallProduct[];
+}) {
+  const railRef = useRef<HTMLDivElement>(null);
+
+  const scrollRail = (dir: number) => {
+    railRef.current?.scrollBy({ left: dir * 680, behavior: "smooth" });
+  };
+
+  if (!products || products.length === 0) return null;
+
+  return (
+    <section className={`relative rounded-md p-3.5 shadow-sm ${bgClass}`}>
+      <div className="mb-2.5 flex items-center justify-between">
+        <Link
+          href={href}
+          className="group inline-flex items-center gap-1 text-[19px] font-extrabold text-gray-950 hover:underline"
+        >
+          <span>{title}</span>
+          <ChevronRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      </div>
+
+      <div className="relative group/rail">
+        <button
+          type="button"
+          onClick={() => scrollRail(-1)}
+          aria-label="Scroll left"
+          className="absolute left-0 top-1/2 z-10 -translate-y-1/2 flex h-16 w-9 items-center justify-center rounded-r bg-white/95 text-gray-800 shadow-lg opacity-0 group-hover/rail:opacity-100 hover:bg-white transition"
+        >
+          <ChevronLeft className="h-6 w-6" />
+        </button>
+
+        <div
+          ref={railRef}
+          className="flex gap-2.5 overflow-x-auto no-scrollbar scroll-smooth pb-1"
+        >
+          <Link
+            href={href}
+            className="relative w-[185px] shrink-0 overflow-hidden rounded-md bg-black/15 shadow-sm group"
+          >
+            <LazyWebPImage
+              src={leadImage}
+              alt={leadLabel}
+              fill
+              sizes="190px"
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+            <span className="absolute bottom-2.5 left-2.5 right-2.5 text-sm font-extrabold text-white leading-tight drop-shadow">
+              {leadLabel}
+            </span>
+          </Link>
+
+          {products.slice(0, 14).map((p) => {
+            const origPrice =
+              p.oldPrice ??
+              (p.discountPercent && p.discountPercent > 0
+                ? Math.round(p.price / (1 - p.discountPercent / 100))
+                : null);
+
+            return (
+              <Link
+                key={p.id}
+                href={`/product/${p.id}`}
+                className="flex w-[185px] shrink-0 flex-col rounded-md bg-white p-2.5 shadow-sm hover:shadow-md transition group"
+              >
+                <div className="relative aspect-square w-full overflow-hidden rounded bg-gray-50">
+                  <LazyWebPImage
+                    src={p.imageUrl}
+                    alt={p.title}
+                    fill
+                    sizes="190px"
+                    className="object-contain p-1 transition-transform duration-300 group-hover:scale-105"
+                  />
+                  {p.discountPercent && p.discountPercent > 0 && (
+                    <span className="absolute left-1 top-1 rounded bg-brand-red px-1.5 py-0.5 text-[10px] font-extrabold text-white">
+                      -{p.discountPercent}%
+                    </span>
+                  )}
+                </div>
+                <div className="mt-2 line-clamp-1 text-[13px] font-medium text-gray-800 group-hover:text-brand-red">
+                  {p.title}
+                </div>
+                <div className="mt-1 flex items-baseline gap-1.5">
+                  <span className="text-[15px] font-extrabold text-gray-900">
+                    {formatTaka(p.price)}
+                  </span>
+                  {origPrice && origPrice > p.price && (
+                    <span className="text-[11px] text-gray-400 line-through">
+                      {formatTaka(origPrice)}
+                    </span>
+                  )}
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => scrollRail(1)}
+          aria-label="Scroll right"
+          className="absolute right-0 top-1/2 z-10 -translate-y-1/2 flex h-16 w-9 items-center justify-center rounded-l bg-white/95 text-gray-800 shadow-lg hover:bg-white transition"
+        >
+          <ChevronRight className="h-6 w-6" />
+        </button>
+      </div>
+    </section>
+  );
+});
+
+const AmazonQuadRow = memo(function AmazonQuadRow({
+  cards,
+}: {
+  cards: QuadCardConfig[];
+}) {
+  const { lang } = useTranslation();
+
+  return (
+    <section className="grid grid-cols-4 gap-3.5">
+      {cards.map((card) => (
+        <div
+          key={card.titleEn}
+          className="flex flex-col rounded-md bg-white p-4 shadow-sm"
+        >
+          <Link
+            href={card.href}
+            className="mb-3 flex items-start justify-between gap-2 text-[17px] font-extrabold leading-snug text-gray-900 hover:text-brand-red transition"
+          >
+            <span>{lang === "bn" ? card.titleBn : card.titleEn}</span>
+            <ChevronRight className="h-5 w-5 shrink-0 text-gray-600 mt-0.5" />
+          </Link>
+          <div className="grid grid-cols-2 gap-2.5 flex-1">
+            {card.items.map((item) => (
+              <Link
+                key={item.labelEn}
+                href={item.href}
+                className="group flex flex-col"
+              >
+                <div className="relative aspect-[1.08] w-full overflow-hidden rounded bg-gray-100">
+                  <LazyWebPImage
+                    src={item.image}
+                    alt={item.labelEn}
+                    fill
+                    sizes="200px"
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                </div>
+                <span className="mt-1.5 text-xs font-semibold text-gray-800 group-hover:text-brand-red truncate">
+                  {lang === "bn" ? item.labelBn : item.labelEn}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+});
+
+export const AmazonDesktopHome = memo(function AmazonDesktopHome({
+  tabs,
+  products,
+  flashSale,
+}: {
+  tabs: MallTab[];
+  products: MallProduct[];
+  flashSale: { id: string; title: string; endsAt: string; products: MallProduct[] } | null;
+}) {
+  const { lang, label, t, pick } = useTranslation();
+  const heroRef = useRef<HTMLDivElement>(null);
+
+  const scrollHero = (dir: number) => {
+    heroRef.current?.scrollBy({ left: dir * 640, behavior: "smooth" });
+  };
+
+  const dealProducts =
+    flashSale && flashSale.products.length > 0 ? flashSale.products : products;
+  const herProducts = [...products].reverse();
+  const techProducts = products.slice(2).concat(products.slice(0, 2));
+  const himProducts = products.slice(4).concat(products.slice(0, 4));
+
+  return (
+    <div className="hidden lg:block bg-[#E3E6E6] pb-8 w-full">
+      <div className="w-full px-3.5 pt-3 space-y-4">
+        {/* Exact Amazon 5.2-Card Hero Banner Shelf featuring ALL 15 Categories */}
+        <section className="relative group/hero">
+          <button
+            type="button"
+            onClick={() => scrollHero(-1)}
+            aria-label="Previous categories"
+            className="absolute left-0 top-1/2 z-20 -translate-y-1/2 flex h-20 w-10 items-center justify-center rounded-r-md bg-white/95 text-gray-800 shadow-lg opacity-0 group-hover/hero:opacity-100 hover:bg-white transition"
+          >
+            <ChevronLeft className="h-7 w-7" />
+          </button>
+
+          <div
+            ref={heroRef}
+            className="flex gap-3 overflow-x-auto no-scrollbar scroll-smooth"
+          >
+            {HERO_CARDS.map((card) =>
+              card.type === "quad" ? (
+                <div
+                  key={card.id}
+                  className={`flex h-[375px] w-[calc((100vw-88px)/5.15)] min-w-[245px] shrink-0 flex-col justify-between rounded-lg p-4 shadow-sm ${card.bg} ${card.textColor}`}
+                >
+                  <Link
+                    href={card.href}
+                    className="text-[22px] font-extrabold leading-[1.15] hover:underline"
+                  >
+                    {lang === "bn" ? card.titleBn : card.titleEn}
+                  </Link>
+                  <div className="grid grid-cols-2 gap-2.5 mt-2">
+                    {card.miniTiles.map((m) => (
+                      <Link
+                        key={m.label}
+                        href={m.href}
+                        className="relative aspect-square overflow-hidden rounded-md bg-white p-1 shadow-sm hover:scale-[1.03] transition"
+                      >
+                        <LazyWebPImage
+                          src={m.image}
+                          alt={m.label}
+                          fill
+                          priority
+                          sizes="130px"
+                          className="object-cover rounded"
+                        />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <Link
+                  key={card.id}
+                  href={card.href}
+                  className={`group relative flex h-[375px] w-[calc((100vw-88px)/5.15)] min-w-[245px] shrink-0 flex-col justify-between overflow-hidden rounded-lg p-4 shadow-sm ${card.bg} ${card.textColor}`}
+                >
+                  <div className="relative z-10">
+                    <div className="text-[12px] font-medium opacity-90">
+                      {lang === "bn" ? card.eyebrowBn : card.eyebrowEn}
+                    </div>
+                    <h2 className="mt-0.5 text-[22px] font-extrabold leading-[1.15]">
+                      {lang === "bn" ? card.titleBn : card.titleEn}
+                    </h2>
+                  </div>
+                  <div className="relative mt-3 flex-1 w-full overflow-hidden rounded-md bg-white/95 shadow-inner">
+                    <LazyWebPImage
+                      src={card.image}
+                      alt={card.titleEn}
+                      fill
+                      priority
+                      sizes="280px"
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                </Link>
+              )
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => scrollHero(1)}
+            aria-label="Next categories"
+            className="absolute right-0 top-1/2 z-20 -translate-y-1/2 flex h-20 w-10 items-center justify-center rounded-l-md bg-white/95 text-gray-800 shadow-lg hover:bg-white transition"
+          >
+            <ChevronRight className="h-7 w-7" />
+          </button>
+        </section>
+
+        <AmazonColoredRail
+          title={
+            flashSale?.title
+              ? flashSale.title
+              : pick("Our Top 75+ Hot Deals & Finds", "আমাদের সেরা ৭৫+ হট ডিল ও অফার")
+          }
+          href="/deals"
+          bgClass="bg-[#56B194]"
+          leadImage="/images/mall/flash_deals.webp"
+          leadLabel={pick("Flash Deals Up to 70% OFF", "৭০% পর্যন্ত ফ্ল্যাশ ডিল")}
+          products={dealProducts}
+        />
+
+        <AmazonQuadRow cards={QUAD_ROW_1} />
+
+        <AmazonColoredRail
+          title={pick("Our Top 100+ Picks for Her", "মেয়েদের জন্য সেরা ১০০+ কালেকশন")}
+          href="/category/woman"
+          bgClass="bg-[#F472B6]"
+          leadImage="/images/mall/banner_woman_2.webp"
+          leadLabel={pick("Woman Fashion & Saree", "ওমেন ফ্যাশন ও শাড়ি")}
+          products={herProducts}
+        />
+
+        <AmazonColoredRail
+          title={pick("Top Electronics & Smart Gadgets", "সেরা ইলেকট্রনিক্স ও স্মার্ট গ্যাজেট")}
+          href="/category/electronics"
+          bgClass="bg-[#489A80]"
+          leadImage="/images/mall/banner_electronics_1.webp"
+          leadLabel={pick("Smart Tech Deals", "স্মার্ট টেক ডিলস")}
+          products={techProducts}
+        />
+
+        <AmazonQuadRow cards={QUAD_ROW_2} />
+
+        <AmazonColoredRail
+          title={pick("Our Top 100+ Picks for Him", "ছেলেদের জন্য সেরা ১০০+ কালেকশন")}
+          href="/category/man"
+          bgClass="bg-[#5BB398]"
+          leadImage="/images/mall/banner_man_1.webp"
+          leadLabel={pick("Men's Panjabi & Shirts", "পাঞ্জাবি, শার্ট ও টি-শার্ট")}
+          products={himProducts}
+        />
+
+        {tabs.length > 0 && (
+          <section className="rounded-md bg-white p-3.5 shadow-sm">
+            <div className="mb-2.5 flex items-center justify-between">
+              <h2 className="text-base font-extrabold text-gray-900">
+                {pick("Browse All 15 Departments", "সবগুলো ১৫টি ডিপার্টমেন্ট দেখুন")}
+              </h2>
+              <Link href="/category/all" className="text-xs font-bold text-[#007185] hover:underline">
+                {pick("See all categories ›", "সব ক্যাটাগরি দেখুন ›")}
+              </Link>
+            </div>
+            <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              {tabs.map((tab) => (
+                <Link
+                  key={tab.slug}
+                  href={tab.slug === "all" ? "/category/all" : `/category/${tab.slug}`}
+                  className="flex shrink-0 items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-3.5 py-1.5 text-xs font-bold text-gray-800 hover:border-[#00453E] hover:bg-emerald-50 hover:text-[#00453E] transition"
+                >
+                  <span>{label(tab.title, tab.slug)}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="rounded-md bg-white p-4 shadow-sm">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <span className="rounded bg-brand-red px-3 py-1 text-sm font-black italic text-white">
+                {t("hugePriceDrop")}
+              </span>
+              <h2 className="text-lg font-extrabold text-gray-900">
+                {t("justForYou")}
+              </h2>
+            </div>
+            <Link
+              href="/category/all"
+              className="rounded-full bg-[#00453E] px-4 py-1.5 text-xs font-bold text-white hover:bg-brand-red transition"
+            >
+              {t("shopDeals")}
+            </Link>
+          </div>
+          <div className="grid grid-cols-5 xl:grid-cols-6 gap-3">
+            {products.map((p) => (
+              <ProductCardDesktop key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+});
+
+===== PATH: D:\howabazar-web\howabazar-web\src\components\mall\home\ProductCardDesktop.tsx =====
+"use client";
+import Link from "next/link";
+import { Heart, Plus, Check, Star } from "lucide-react";
+import { useState } from "react";
+import type { MallProduct } from "@/core/domain/mall/Product";
+import { formatTaka, formatCompactCount } from "@/core/utils/priceFormatter";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import { useCartStore } from "@/state/useCartStore";
+import { useWishlistStore } from "@/state/useWishlistStore";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+export function ProductCardDesktop({ product }: { product: MallProduct }) {
+  const { t, pick } = useTranslation();
+  const addItem = useCartStore((s) => s.addItem);
+  const toggleWish = useWishlistStore((s) => s.toggle);
+  const wished = useWishlistStore((s) => s.items.some((p) => p.id === product.id));
+  const [justAdded, setJustAdded] = useState(false);
+
+  const handleQuickAdd = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addItem({ productId: product.id, variantId: null, title: product.title, imageUrl: product.imageUrl, variantLabel: null, unitPrice: product.price, quantity: 1, maxQuantity: 10, vendorId: product.vendorId ?? null });
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1200);
+  };
+
+  return (
+    <Link href={`/product/${product.id}`} className="group relative flex flex-col rounded-xl bg-white border border-gray-200/80 p-2.5 transition hover:shadow-lg hover:border-gray-300">
+      <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-gray-50">
+        <LazyWebPImage src={product.imageUrl} alt={product.title} fill className="object-cover transition duration-300 group-hover:scale-105" />
+        {(product.isCombo || (product.soldCount ?? 0) >= 500) && (
+          <span className={`absolute left-2 top-2 rounded px-2 py-0.5 text-[10px] font-extrabold text-white ${product.isCombo ? "bg-purple-700" : "bg-emerald-800"}`}>
+            {product.isCombo ? "COMBO" : t("bestSeller")}
+          </span>
+        )}
+        <button type="button" aria-label="Toggle wishlist" onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleWish(product); }} className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 shadow-sm hover:scale-110 transition">
+          <Heart className={`h-4 w-4 ${wished ? "fill-brand-red text-brand-red" : "text-gray-500"}`} />
+        </button>
+        <button type="button" aria-label="Add to cart" onClick={handleQuickAdd} className={`absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-lg border shadow-md transition ${justAdded ? "border-emerald-600 bg-emerald-600 text-white" : "border-gray-200 bg-white text-gray-800 hover:bg-brand-red hover:text-white hover:border-brand-red"}`}>
+          {justAdded ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+        </button>
+      </div>
+      <div className="mt-2.5 flex flex-1 flex-col">
+        <h3 className="line-clamp-2 text-[13px] font-medium leading-snug text-gray-900 min-h-[36px]">{product.title}</h3>
+        <div className="mt-1.5 flex items-center gap-1 text-[11px]">
+          <span className="inline-flex items-center gap-0.5 rounded bg-emerald-50 px-1.5 py-0.5 font-bold text-emerald-700"><Star className="h-3 w-3 fill-emerald-600 text-emerald-600" />{(product.rating ?? 4.8).toFixed(1)}</span>
+          <span className="text-gray-400">({formatCompactCount(product.soldCount ?? 120)})</span>
+        </div>
+        <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
+          <span className="text-base font-extrabold text-gray-900">{formatTaka(product.price)}</span>
+          {product.oldPrice && <span className="text-xs text-gray-400 line-through">{formatTaka(product.oldPrice)}</span>}
+          {product.discountPercent && <span className="text-xs font-extrabold text-emerald-600">{product.discountPercent}% {pick("off", "ছাড়")}</span>}
+        </div>
+        <div className="mt-2 flex items-center justify-between">
+          <span className="inline-block rounded bg-brand-gold px-2 py-0.5 text-[10px] font-black italic text-gray-900">{t("express")}</span>
+          <span className="text-[10px] font-semibold text-gray-400">COD</span>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+===== PATH: D:\howabazar-web\howabazar-web\src\components\mall\home\ProductCardMobile.tsx =====
+"use client";
+import Link from "next/link";
+import type { MallProduct } from "@/core/domain/mall/Product";
+import { formatTaka, formatCompactCount } from "@/core/utils/priceFormatter";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+export function ProductCardMobile({ product }: { product: MallProduct }) {
+  const { pick } = useTranslation();
+  const save = product.oldPrice && product.oldPrice > product.price ? product.oldPrice - product.price : null;
+  return (
+    <Link href={`/product/${product.id}`} className="flex flex-col overflow-hidden rounded bg-white shadow-sm">
+      <div className="relative aspect-[0.84] w-full bg-gray-100">
+        <LazyWebPImage src={product.imageUrl} alt={product.title} fill className="object-cover" />
+        {(product.discountPercent || product.isCombo) && (
+          <div className={`absolute bottom-0 left-0 right-0 px-1.5 py-0.5 text-[9.5px] font-extrabold text-white ${product.isCombo ? "bg-purple-700/90" : "bg-brand-orange/90"}`}>
+            {product.isCombo && product.discountPercent ? `⚡ COMBO -${product.discountPercent}%` : product.isCombo ? "⚡ COMBO" : `-${product.discountPercent}%`}
+          </div>
+        )}
+      </div>
+      <div className="p-1.5">
+        <div className="mb-1 flex items-center gap-1">
+          <span className="rounded bg-purple-100 px-1 py-0.5 text-[9px] font-extrabold italic text-purple-700">{product.isCombo ? pick("Combo", "কম্বো") : pick("Trends", "ট্রেন্ডস")}</span>
+          <span className="rounded bg-gray-100 px-1 py-0.5 text-[9px] text-gray-600">{pick("HowaMall ›", "হাওয়ামল ›")}</span>
+        </div>
+        <h3 className="truncate text-[11.5px] text-gray-900">{product.title}</h3>
+        <p className="mt-0.5 truncate text-[10px] font-medium text-amber-700">{save ? pick(`🔥 Save ${formatTaka(save)}`, `🔥 সাশ্রয় ${formatTaka(save)}`) : pick("✨ Trending New Arrival", "✨ নতুন ট্রেন্ডিং কালেকশন")}</p>
+        <p className="mt-0.5 text-[10px] text-gray-500">{product.soldCount ? pick(`${formatCompactCount(product.soldCount)}+ sold`, `${formatCompactCount(product.soldCount)}+ বিক্রি`) : pick("New arrival", "নতুন পণ্য")}</p>
+        {product.oldPrice && (
+          <div className="mt-0.5 flex items-center gap-1">
+            <span className="text-[10.5px] text-gray-400 line-through">{formatTaka(product.oldPrice)}</span>
+            {product.discountPercent && <span className="text-[10px] font-bold text-brand-orange">-{product.discountPercent}%</span>}
+          </div>
+        )}
+        <div className="mt-1 inline-flex items-baseline gap-1 rounded bg-[#FFF1EC] px-1.5 py-0.5">
+          <span className="text-[13.5px] font-extrabold text-brand-orange">{formatTaka(product.price)}</span>
+          <span className="text-[9.5px] text-brand-orange">{product.isCombo ? pick("combo deal", "কম্বো ডিল") : pick("best price", "সেরা দাম")}</span>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+===== PATH: D:\howabazar-web\howabazar-web\src\components\mall\product\AmazonProductDesktop.tsx =====
+"use client";
+
+import Link from "next/link";
+import { memo, useRef, useState } from "react";
+import {
+  Star,
+  Share2,
+  Heart,
+  MapPin,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  CheckCircle2,
+  ShieldCheck,
+  RotateCcw,
+  Truck,
+  Lock,
+  X,
+  ZoomIn,
+} from "lucide-react";
+import type { MallProduct, ProductDetail } from "@/core/domain/mall/Product";
+import type { ProductReview } from "@/core/domain/mall/Review";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import { resolveMallImageUrl, smartProductImageFallback } from "@/core/utils/localImages";
+import { formatTaka, formatCompactCount } from "@/core/utils/priceFormatter";
+import { useAppPrefsStore } from "@/state/useAppPrefsStore";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+interface Props {
+  detail: ProductDetail;
+  related: MallProduct[];
+  reviews: ProductReview[];
+  images: (string | null)[];
+  imgIdx: number;
+  setImgIdx: (i: number) => void;
+  selectedVariantId: string | null;
+  setSelectedVariantId: (id: string) => void;
+  qty: number;
+  setQty: (q: number) => void;
+  addedToast: boolean;
+  wished: boolean;
+  onToggleWish: () => void;
+  onAdd: (buyNow: boolean) => void;
+}
+
+function isSafeBgUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  const t = url.trim();
+  return t.startsWith("/") || t.startsWith("https://") || t.startsWith("http://");
+}
+
+export const AmazonProductDesktop = memo(function AmazonProductDesktop({
+  detail,
+  related,
+  reviews,
+  images,
+  imgIdx,
+  setImgIdx,
+  selectedVariantId,
+  setSelectedVariantId,
+  qty,
+  setQty,
+  addedToast,
+  wished,
+  onToggleWish,
+  onAdd,
+}: Props) {
+  const { pick, t } = useTranslation();
+  const regionName = useAppPrefsStore((s) => s.regionName);
+
+  const p = detail.product;
+  const selectedVariant =
+    detail.variants.find((v) => v.id === selectedVariantId) ?? null;
+  const activePrice = selectedVariant?.price ?? p.price;
+  const maxStock = Math.min(
+    10,
+    Math.max(1, selectedVariant?.stock ?? p.stock ?? 10)
+  );
+  const colors = Array.from(
+    new Set(detail.variants.map((v) => v.color).filter((c): c is string => Boolean(c)))
+  );
+  const sizes = Array.from(
+    new Set(detail.variants.map((v) => v.size).filter((s): s is string => Boolean(s)))
+  );
+
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const [openSection, setOpenSection] = useState<string>("highlights");
+  const relatedRef = useRef<HTMLDivElement>(null);
+
+  // Amazon Hover Zoom Lens State
+  const imgBoxRef = useRef<HTMLDivElement>(null);
+  const [hoverZoom, setHoverZoom] = useState(false);
+  const [lens, setLens] = useState({ x: 50, y: 50, px: 0, py: 0, w: 420, h: 420 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = imgBoxRef.current?.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) return;
+    const px = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+    const py = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+    setLens({
+      x: (px / rect.width) * 100,
+      y: (py / rect.height) * 100,
+      px,
+      py,
+      w: rect.width,
+      h: rect.height,
+    });
+  };
+
+  const activeImgRaw = images[imgIdx] ?? null;
+  const resolvedZoomSrc =
+    resolveMallImageUrl(activeImgRaw) ?? smartProductImageFallback(p.title);
+  const safeZoomSrc = isSafeBgUrl(resolvedZoomSrc) ? resolvedZoomSrc : null;
+
+  const lensSize = 150;
+  const lensLeft = Math.max(0, Math.min(lens.w - lensSize, lens.px - lensSize / 2));
+  const lensTop = Math.max(0, Math.min(lens.h - lensSize, lens.py - lensSize / 2));
+
+  const scrollRelated = (dir: number) => {
+    relatedRef.current?.scrollBy({ left: dir * 720, behavior: "smooth" });
+  };
+
+  const ratingValue = p.rating ?? 4.8;
+  const reviewCount = p.reviewCount ?? reviews.length;
+
+  return (
+    <div className="hidden lg:block bg-white min-h-screen w-full">
+      {/* Top Official Store Strip */}
+      <div className="border-b border-gray-200 bg-[#F7F8F8] w-full">
+        <div className="flex w-full items-center justify-between px-6 py-2 text-xs">
+          <div className="flex items-center gap-3">
+            <span className="font-bold text-gray-900">
+              {p.isCombo
+                ? pick("HowaMall Super Value Combo Collection", "হাওয়ামল সুপার ভ্যালু কম্বো কালেকশন")
+                : pick("Verified HowaMall Official Selection", "ভেরিফাইড হাওয়ামল অফিসিয়াল সিলেকশন")}
+            </span>
+            <span className="rounded bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
+              {pick("100% Authentic • Fast COD", "১০০% আসল • দ্রুত ক্যাশ অন ডেলিভারি")}
+            </span>
+          </div>
+          <Link
+            href={p.vendorId ? `/shop/${p.vendorId}` : "/shop"}
+            className="font-semibold text-[#007185] hover:underline"
+          >
+            {pick("Visit Official Store ›", "অফিসিয়াল স্টোর দেখুন ›")}
+          </Link>
+        </div>
+      </div>
+
+      {/* Breadcrumb */}
+      <div className="w-full px-6 pt-3 pb-2 text-xs text-gray-600 flex items-center gap-1.5">
+        <Link href="/" className="hover:underline text-[#007185]">
+          {pick("Home", "হোম")}
+        </Link>
+        <span>›</span>
+        <Link
+          href={p.categoryId ? `/category/${p.categoryId}` : "/category/all"}
+          className="hover:underline text-[#007185] capitalize"
+        >
+          {p.categoryId ? p.categoryId.replace(/_/g, " ") : pick("All Categories", "সব ক্যাটাগরি")}
+        </Link>
+        <span>›</span>
+        <span className="truncate max-w-xl text-gray-800 font-medium">{p.title}</span>
+      </div>
+
+      {/* Full-Width Amazon 3-Column Core Product Grid */}
+      <div className="w-full px-6 py-4 grid grid-cols-12 gap-7 items-start">
+        {/* LEFT COLUMN (5 cols): Vertical Thumbnails + Main Image + Amazon Hover Zoom Lens */}
+        <div className="col-span-5 sticky top-20 flex gap-3">
+          {/* Vertical Thumbnails */}
+          <div className="flex w-14 shrink-0 flex-col gap-2">
+            {images.slice(0, 6).map((u, idx) => (
+              <button
+                key={`${u ?? "img"}_${idx}`}
+                type="button"
+                onMouseEnter={() => setImgIdx(idx)}
+                onClick={() => setImgIdx(idx)}
+                className={`relative h-14 w-14 overflow-hidden rounded-md border bg-white transition ${
+                  imgIdx === idx
+                    ? "border-[#007185] ring-2 ring-[#007185]/30"
+                    : "border-gray-300 hover:border-gray-500"
+                }`}
+              >
+                <LazyWebPImage
+                  src={u}
+                  alt={`${p.title} ${idx + 1}`}
+                  fill
+                  sizes="60px"
+                  className="object-contain p-0.5"
+                />
+              </button>
+            ))}
+          </div>
+
+          {/* Main Image + Hover Lens + Flyout Zoom Panel */}
+          <div className="relative flex-1 flex flex-col items-center">
+            <div
+              ref={imgBoxRef}
+              onMouseEnter={() => setHoverZoom(true)}
+              onMouseLeave={() => setHoverZoom(false)}
+              onMouseMove={handleMouseMove}
+              onClick={() => setZoomOpen(true)}
+              className="relative aspect-square w-full cursor-crosshair overflow-hidden rounded-lg border border-gray-200 bg-white"
+            >
+              <LazyWebPImage
+                src={activeImgRaw}
+                alt={p.title}
+                fill
+                priority
+                sizes="(max-width: 1440px) 40vw, 560px"
+                className="object-contain p-2"
+              />
+
+              {/* Amazon Blue Dotted Hover Lens */}
+              {hoverZoom && safeZoomSrc && (
+                <div
+                  className="pointer-events-none absolute border border-[#007185] bg-sky-400/20 shadow-inner"
+                  style={{
+                    width: `${lensSize}px`,
+                    height: `${lensSize}px`,
+                    left: `${lensLeft}px`,
+                    top: `${lensTop}px`,
+                    backgroundImage:
+                      "radial-gradient(rgba(0,113,133,0.35) 1px, transparent 1px)",
+                    backgroundSize: "6px 6px",
+                  }}
+                />
+              )}
+
+              <button
+                type="button"
+                aria-label="Share product"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigator.share?.({ title: p.title, url: window.location.href }).catch(() => {});
+                }}
+                className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white/95 text-gray-700 shadow-sm hover:bg-gray-100"
+              >
+                <Share2 className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Amazon Right-Side Live 2.4x Zoom Flyout Preview */}
+            {hoverZoom && safeZoomSrc && (
+              <div className="pointer-events-none absolute left-[calc(100%+18px)] top-0 z-50 h-[520px] w-[540px] overflow-hidden rounded-lg border border-gray-300 bg-white shadow-2xl">
+                <div
+                  className="h-full w-full bg-no-repeat"
+                  style={{
+                    backgroundImage: `url("${safeZoomSrc}")`,
+                    backgroundSize: "240%",
+                    backgroundPosition: `${lens.x}% ${lens.y}%`,
+                  }}
+                />
+              </div>
+            )}
+
+            <div className="mt-2.5 flex items-center gap-3 text-xs">
+              <span className="text-gray-500">
+                {pick("Roll over image to zoom in", "জুম করতে ছবির ওপর মাউস রাখুন")}
+              </span>
+              <span className="text-gray-300">|</span>
+              <button
+                type="button"
+                onClick={() => setZoomOpen(true)}
+                className="inline-flex items-center gap-1 font-medium text-[#007185] hover:underline"
+              >
+                <ZoomIn className="h-3.5 w-3.5" />
+                <span>{pick("Click to see full view", "বড় করে দেখুন")}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* MIDDLE COLUMN (4 cols) */}
+        <div className="col-span-4 space-y-3">
+          <div>
+            <h1 className="text-[22px] font-semibold leading-snug text-gray-900">
+              {p.title}
+            </h1>
+            <Link
+              href={p.vendorId ? `/shop/${p.vendorId}` : "/shop"}
+              className="mt-1 inline-block text-xs font-medium text-[#007185] hover:underline"
+            >
+              {pick("Visit the HowaMall Official Store", "হাওয়ামল অফিসিয়াল স্টোর ভিজিট করুন")}
+            </Link>
+
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-semibold text-gray-900">{ratingValue.toFixed(1)}</span>
+              <div className="flex text-[#DE7921]">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <Star key={i} className="h-4 w-4 fill-[#DE7921]" />
+                ))}
+              </div>
+              <a href="#desktop-reviews" className="text-[#007185] hover:underline">
+                ({reviewCount} {pick("ratings", "রিভিউ")})
+              </a>
+              <span className="text-gray-300">|</span>
+              <span className="font-medium text-gray-700">
+                {p.soldCount
+                  ? `${formatCompactCount(p.soldCount)}+ ${pick("bought in past month", "টি বিক্রি হয়েছে")}`
+                  : pick("Popular New Arrival", "নতুন জনপ্রিয় পণ্য")}
+              </span>
+            </div>
+
+            <div className="mt-2 flex items-center gap-2">
+              <span className="inline-flex items-center rounded bg-[#232F3E] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                HowaMall&apos;s <span className="ml-1 text-[#FF9900]">Choice</span>
+              </span>
+              {p.isCombo && (
+                <span className="rounded bg-purple-700 px-2 py-0.5 text-[11px] font-bold text-white">
+                  ⚡ SUPER COMBO
+                </span>
+              )}
+            </div>
+          </div>
+
+          <hr className="border-gray-200" />
+
+          <div className="space-y-1">
+            <div className="flex items-baseline gap-2.5">
+              {p.discountPercent && p.discountPercent > 0 && (
+                <span className="text-2xl font-light text-[#CC0C39]">
+                  -{p.discountPercent}%
+                </span>
+              )}
+              <span className="text-[28px] font-semibold text-gray-900 leading-none">
+                {formatTaka(activePrice)}
+              </span>
+            </div>
+            {p.oldPrice && !selectedVariant && (
+              <div className="text-xs text-gray-500">
+                {pick("List Price:", "পূর্বমূল্য:")}{" "}
+                <span className="line-through">{formatTaka(p.oldPrice)}</span>
+              </div>
+            )}
+            <div className="text-xs text-gray-700">
+              {pick("Inclusive of all taxes • Pay via COD, bKash, or Nagad", "সকল চার্জ অন্তর্ভুক্ত • ক্যাশ অন ডেলিভারি ও বিকাশ সুবিধা")}
+            </div>
+          </div>
+
+          {p.comboItems.length > 0 && (
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3">
+              <p className="text-xs font-bold text-gray-900 mb-2">
+                {pick(
+                  `Package Includes (${p.comboItems.length} Items)`,
+                  `প্যাকেজে থাকছে (${p.comboItems.length}টি আইটেম)`
+                )}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {p.comboItems.map((item) => (
+                  <span
+                    key={item}
+                    className="inline-flex items-center gap-1 rounded border border-gray-200 bg-white px-2.5 py-1 text-xs font-semibold text-gray-800"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {(colors.length > 0 || sizes.length > 0) && (
+            <div className="space-y-3 border-t border-gray-200 pt-3">
+              {colors.length > 0 && (
+                <div>
+                  <div className="text-xs text-gray-700 mb-1.5">
+                    {pick("Color:", "কালার:")}{" "}
+                    <span className="font-bold text-gray-900">
+                      {selectedVariant?.color ?? colors[0]}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {colors.map((c) => {
+                      const match = detail.variants.find((v) => v.color === c);
+                      const active = selectedVariant?.color === c;
+                      return (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => match && setSelectedVariantId(match.id)}
+                          className={`rounded-md px-3 py-1.5 text-xs font-semibold border transition ${
+                            active
+                              ? "border-[#007185] bg-sky-50 text-gray-900 ring-1 ring-[#007185]"
+                              : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                          }`}
+                        >
+                          {c}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {sizes.length > 0 && (
+                <div>
+                  <div className="text-xs text-gray-700 mb-1.5">
+                    {pick("Size:", "সাইজ:")}{" "}
+                    <span className="font-bold text-gray-900">
+                      {selectedVariant?.size ?? sizes[0]}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {sizes.map((s) => {
+                      const match =
+                        detail.variants.find(
+                          (v) =>
+                            v.size === s &&
+                            (!selectedVariant?.color || v.color === selectedVariant.color)
+                        ) ?? detail.variants.find((v) => v.size === s);
+                      const active = selectedVariant?.size === s;
+                      return (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={() => match && setSelectedVariantId(match.id)}
+                          className={`rounded-md px-3.5 py-1.5 text-xs font-semibold border transition ${
+                            active
+                              ? "border-[#007185] bg-sky-50 text-gray-900 ring-1 ring-[#007185]"
+                              : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                          }`}
+                        >
+                          {s}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="divide-y divide-gray-200 border-t border-b border-gray-200 mt-3">
+            <div>
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenSection(openSection === "highlights" ? "" : "highlights")
+                }
+                className="flex w-full items-center justify-between py-3 text-left text-sm font-bold text-gray-900 hover:text-[#007185]"
+              >
+                <span>{pick("Top highlights", "মূল বৈশিষ্ট্য")}</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${
+                    openSection === "highlights" ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+              {openSection === "highlights" && (
+                <ul className="pb-3 pl-4 list-disc space-y-1.5 text-xs text-gray-700">
+                  <li>{pick("100% Authentic & Quality Checked by HowaMall", "১০০% আসল এবং হাওয়ামল কোয়ালিটি চেকড পণ্য")}</li>
+                  <li>{pick("Express Delivery in Kushtia & fast shipping all over Bangladesh", "কুষ্টিয়ায় এক্সপ্রেস ডেলিভারি ও সারা বাংলাদেশে দ্রুত হোম ডেলিভারি")}</li>
+                  <li>{pick("Easy 7-Day Return & Replacement Guarantee", "৭ দিনের সহজ রিটার্ন ও রিপ্লেসমেন্ট গ্যারান্টি")}</li>
+                  <li>{pick("Cash on Delivery (COD) available nationwide", "সারা দেশে ক্যাশ অন ডেলিভারি সুবিধা")}</li>
+                </ul>
+              )}
+            </div>
+
+            <div>
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenSection(openSection === "details" ? "" : "details")
+                }
+                className="flex w-full items-center justify-between py-3 text-left text-sm font-bold text-gray-900 hover:text-[#007185]"
+              >
+                <span>{pick("Item details", "পণ্যের বিস্তারিত")}</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${
+                    openSection === "details" ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+              {openSection === "details" && (
+                <p className="pb-3 text-xs leading-relaxed text-gray-700 whitespace-pre-line">
+                  {p.description ||
+                    pick(
+                      "Premium quality product curated for everyday comfort and durability. Verified merchant stock ready for immediate dispatch.",
+                      "প্রিমিয়াম কোয়ালিটির পণ্য — দ্রুত ডেলিভারি ও সহজ পেমেন্ট সুবিধাসহ।"
+                    )}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenSection(openSection === "warranty" ? "" : "warranty")
+                }
+                className="flex w-full items-center justify-between py-3 text-left text-sm font-bold text-gray-900 hover:text-[#007185]"
+              >
+                <span>{pick("Warranty & Returns", "ওয়ারেন্টি ও রিটার্ন")}</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${
+                    openSection === "warranty" ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+              {openSection === "warranty" && (
+                <div className="pb-3 grid grid-cols-3 gap-2 text-[11px] text-gray-700">
+                  <div className="flex items-center gap-1.5 rounded bg-gray-50 p-2">
+                    <ShieldCheck className="h-4 w-4 text-emerald-700 shrink-0" />
+                    <span>{pick("Buyer Protection", "ক্রেতা সুরক্ষা")}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 rounded bg-gray-50 p-2">
+                    <RotateCcw className="h-4 w-4 text-[#007185] shrink-0" />
+                    <span>{pick("7 Days Return", "৭ দিন রিটার্ন")}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 rounded bg-gray-50 p-2">
+                    <Truck className="h-4 w-4 text-amber-700 shrink-0" />
+                    <span>{pick("Fast Shipping", "দ্রুত ডেলিভারি")}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN (3 cols): Amazon Buy Box */}
+        <div className="col-span-3 sticky top-20 rounded-lg border border-gray-300 bg-white p-4 shadow-sm space-y-3">
+          <div className="text-[26px] font-bold text-gray-900 leading-none">
+            {formatTaka(activePrice)}
+          </div>
+
+          <div className="text-xs text-gray-700 space-y-1">
+            <p>
+              <span className="font-semibold text-[#007185]">
+                {pick("Express Delivery", "এক্সপ্রেস ডেলিভারি")}
+              </span>{" "}
+              {pick("available in Kushtia & nationwide across Bangladesh.", "কুষ্টিয়া ও সারা বাংলাদেশে।")}
+            </p>
+            <div className="flex items-center gap-1 text-xs font-medium text-[#007185] pt-1">
+              <MapPin className="h-3.5 w-3.5 shrink-0" />
+              <span>
+                {pick("Deliver to", "ডেলিভারি:")} <strong>{regionName}</strong>
+              </span>
+            </div>
+          </div>
+
+          <div className="text-base font-semibold text-[#007600]">
+            {pick("In Stock", "স্টকে আছে")}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label htmlFor="desktop-qty" className="text-xs font-medium text-gray-700">
+              {pick("Quantity:", "পরিমাণ:")}
+            </label>
+            <select
+              id="desktop-qty"
+              value={qty}
+              onChange={(e) => setQty(Number(e.target.value))}
+              className="flex-1 rounded-lg border border-gray-300 bg-[#F0F2F2] px-2.5 py-1.5 text-xs font-semibold text-gray-900 shadow-sm outline-none hover:bg-gray-200 cursor-pointer"
+            >
+              {Array.from({ length: maxStock }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-2 pt-1">
+            <button
+              type="button"
+              onClick={() => onAdd(false)}
+              className="w-full rounded-full bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] py-2.5 text-[13px] font-semibold text-gray-900 shadow-sm transition cursor-pointer"
+            >
+              {addedToast ? `✓ ${t("added")}` : t("addToCart")}
+            </button>
+            <button
+              type="button"
+              onClick={() => onAdd(true)}
+              className="w-full rounded-full bg-[#FFA41C] hover:bg-[#FA8900] border border-[#FF8F00] py-2.5 text-[13px] font-semibold text-gray-900 shadow-sm transition cursor-pointer"
+            >
+              {t("buyNow")}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-y-1.5 pt-2 text-[11px] text-gray-600 border-t border-gray-200">
+            <span>{pick("Ships from", "পাঠাবে")}</span>
+            <span className="font-medium text-gray-900">HowaBazar Express</span>
+
+            <span>{pick("Sold by", "বিক্রেতা")}</span>
+            <Link
+              href={p.vendorId ? `/shop/${p.vendorId}` : "/shop"}
+              className="font-medium text-[#007185] hover:underline truncate"
+            >
+              HowaMall Verified
+            </Link>
+
+            <span>{pick("Returns", "রিটার্ন")}</span>
+            <span className="font-medium text-[#007185]">
+              {pick("7-day easy return", "৭ দিনের সহজ রিটার্ন")}
+            </span>
+
+            <span>{pick("Payment", "পেমেন্ট")}</span>
+            <span className="inline-flex items-center gap-1 font-medium text-gray-900">
+              <Lock className="h-3 w-3 text-gray-500" />
+              COD / bKash
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={onToggleWish}
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white py-2 text-xs font-semibold text-gray-800 hover:bg-gray-50 transition"
+          >
+            <Heart
+              className={`h-3.5 w-3.5 ${
+                wished ? "fill-brand-red text-brand-red" : "text-gray-600"
+              }`}
+            />
+            <span>
+              {wished
+                ? pick("Saved in Wishlist", "উইশলিস্টে সেভ আছে")
+                : pick("Add to List", "উইশলিস্টে সেভ করুন")}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* Related Products Carousel (Full Width) */}
+      {related.length > 0 && (
+        <section className="w-full px-6 py-6 border-t border-gray-200 mt-4">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-bold text-gray-900">
+              {pick("Products related to this item", "এই পণ্যের সাথে সম্পর্কিত আরও পণ্য")}
+            </h2>
+            <span className="text-xs text-gray-500">
+              {pick("HowaMall Recommendations", "হাওয়ামল রেকমেন্ডেশন")}
+            </span>
+          </div>
+
+          <div className="relative flex items-center">
+            <button
+              type="button"
+              onClick={() => scrollRelated(-1)}
+              aria-label="Scroll related left"
+              className="mr-2 flex h-10 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+
+            <div
+              ref={relatedRef}
+              className="flex flex-1 gap-4 overflow-x-auto no-scrollbar scroll-smooth py-1"
+            >
+              {related.map((item, idx) => (
+                <Link
+                  key={item.id}
+                  href={`/product/${item.id}`}
+                  className="group flex w-[205px] shrink-0 flex-col"
+                >
+                  <div className="relative aspect-square w-full overflow-hidden rounded border border-gray-100 bg-gray-50">
+                    <LazyWebPImage
+                      src={item.imageUrl}
+                      alt={item.title}
+                      fill
+                      sizes="210px"
+                      className="object-contain p-2 transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <h3 className="mt-2 line-clamp-2 text-[13px] font-medium text-[#007185] group-hover:text-[#C7511F] group-hover:underline leading-snug min-h-[36px]">
+                    {item.title}
+                  </h3>
+                  <div className="mt-1 flex items-center gap-1 text-xs">
+                    <div className="flex text-[#DE7921]">
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <Star key={s} className="h-3.5 w-3.5 fill-[#DE7921]" />
+                      ))}
+                    </div>
+                    <span className="text-[#007185]">
+                      {formatCompactCount(item.soldCount ?? 120)}
+                    </span>
+                  </div>
+                  {idx % 3 === 0 && (
+                    <span className="mt-1 inline-block w-fit rounded bg-[#232F3E] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                      HowaMall&apos;s <span className="text-[#FF9900]">Choice</span>
+                    </span>
+                  )}
+                  <div className="mt-1 flex items-baseline gap-1.5">
+                    {item.discountPercent && (
+                      <span className="text-xs font-semibold text-[#CC0C39]">
+                        -{item.discountPercent}%
+                      </span>
+                    )}
+                    <span className="text-base font-bold text-gray-900">
+                      {formatTaka(item.price)}
+                    </span>
+                  </div>
+                  {item.oldPrice && (
+                    <div className="text-[11px] text-gray-500">
+                      List: <span className="line-through">{formatTaka(item.oldPrice)}</span>
+                    </div>
+                  )}
+                  <div className="mt-0.5 text-[11px] text-gray-600">
+                    {pick("Express Delivery in BD", "সারা দেশে দ্রুত ডেলিভারি")}
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => scrollRelated(1)}
+              aria-label="Scroll related right"
+              className="ml-2 flex h-10 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* Customer Reviews Section */}
+      <section
+        id="desktop-reviews"
+        className="w-full px-6 py-6 border-t border-gray-200"
+      >
+        <div className="grid grid-cols-12 gap-8">
+          <div className="col-span-4 space-y-2">
+            <h2 className="text-lg font-bold text-gray-900">
+              {pick("Customer reviews", "ক্রেতাদের রিভিউ")}
+            </h2>
+            <div className="flex items-center gap-2">
+              <div className="flex text-[#DE7921]">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <Star key={i} className="h-5 w-5 fill-[#DE7921]" />
+                ))}
+              </div>
+              <span className="text-base font-bold text-gray-900">
+                {ratingValue.toFixed(1)} out of 5
+              </span>
+            </div>
+            <p className="text-xs text-gray-600">
+              {reviewCount} {pick("verified customer ratings", "ভেরিফাইড রেটিং")}
+            </p>
+          </div>
+
+          <div className="col-span-8">
+            {reviews.length === 0 ? (
+              <div className="rounded-lg border border-gray-200 bg-gray-50 p-5 text-sm text-gray-600">
+                {pick(
+                  "No written reviews yet. Order now and be the first to share your experience!",
+                  "এখনো কোনো রিভিউ নেই। অর্ডার করে প্রথম রিভিউ দিন!"
+                )}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {reviews.slice(0, 6).map((r) => (
+                  <div key={r.id} className="border-b border-gray-200 pb-3 last:border-0">
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-200 font-bold text-gray-700">
+                        {r.userName.slice(0, 1).toUpperCase()}
+                      </span>
+                      <span className="font-semibold text-gray-900">{r.userName}</span>
+                      <span className="text-[#DE7921]">{"★".repeat(r.rating)}</span>
+                      <span className="text-[11px] font-semibold text-[#C45500]">
+                        {pick("Verified Purchase", "ভেরিফাইড ক্রেতা")}
+                      </span>
+                    </div>
+                    {r.comment && (
+                      <p className="mt-1.5 text-sm text-gray-700">{r.comment}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Lightbox Modal */}
+      {zoomOpen && (
+        <div
+          onClick={() => setZoomOpen(false)}
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-3xl rounded-xl bg-white p-4 shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setZoomOpen(false)}
+              aria-label="Close full view"
+              className="absolute right-3 top-3 z-10 rounded-full bg-gray-100 p-2 hover:bg-gray-200"
+            >
+              <X className="h-5 w-5 text-gray-800" />
+            </button>
+            <div className="relative aspect-square max-h-[75vh] w-full overflow-hidden rounded-lg bg-white">
+              <LazyWebPImage
+                src={activeImgRaw}
+                alt={p.title}
+                fill
+                sizes="800px"
+                className="object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+});
+
+===== PATH: D:\howabazar-web\howabazar-web\src\components\mall\search\AmazonResultsView.tsx =====
+"use client";
+
+import Link from "next/link";
+import { memo, useMemo, useRef, useState } from "react";
+import { Star, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import type { MallProduct } from "@/core/domain/mall/Product";
+import type { MallCategoryNode } from "@/core/domain/mall/Category";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import { ProductCardMobile } from "@/components/mall/home/ProductCardMobile";
+import { formatTaka, formatCompactCount } from "@/core/utils/priceFormatter";
+import { useCartStore } from "@/state/useCartStore";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+interface Props {
+  products: MallProduct[];
+  resultLabel: string;
+  subcategories?: MallCategoryNode[];
+  currentSlug?: string;
+  parentSlug?: string | null;
+  initialSort?: string;
+}
+
+const POPULAR_IDEAS = [
+  { slug: "woman", en: "Women's Kurti & Saree", bn: "মেয়েদের কুর্তি ও শাড়ি" },
+  { slug: "man", en: "Men's Panjabi & Shirts", bn: "ছেলেদের পাঞ্জাবি ও শার্ট" },
+  { slug: "combo", en: "Super Combo Packages", bn: "সুপার কম্বো প্যাকেজ" },
+  { slug: "electronics", en: "Smartwatches & Audio", bn: "স্মার্টওয়াচ ও অডিও" },
+  { slug: "beauty", en: "Skincare & Serums", bn: "স্কিনকেয়ার ও সিরাম" },
+  { slug: "shoes", en: "Sneakers & Footwear", bn: "স্নিকার্স ও জুতা" },
+];
+
+const TARGET_FILTERS = [
+  { key: "woman", en: "Women", bn: "নারী" },
+  { key: "man", en: "Men", bn: "পুরুষ" },
+  { key: "kids", en: "Kids & Baby", bn: "কিডস ও বেবি" },
+  { key: "electronics", en: "Electronics & Tech", bn: "ইলেকট্রনিক্স" },
+  { key: "beauty", en: "Beauty & Care", bn: "বিউটি ও কেয়ার" },
+  { key: "home", en: "Home & Kitchen", bn: "হোম ও কিচেন" },
+];
+
+const PRICE_RANGES = [
+  { key: "all", en: "Any Price", bn: "যেকোনো দাম" },
+  { key: "under_1000", en: "Under ৳1,000", bn: "৳১,০০০ এর নিচে" },
+  { key: "1000_2500", en: "৳1,000 to ৳2,500", bn: "৳১,০০০ থেকে ৳২,৫০০" },
+  { key: "above_2500", en: "৳2,500 & Above", bn: "৳২,৫০০ বা তার বেশি" },
+];
+
+export const AmazonResultsView = memo(function AmazonResultsView({
+  products,
+  resultLabel,
+  subcategories = [],
+  currentSlug,
+  parentSlug,
+  initialSort = "featured",
+}: Props) {
+  const { lang, pick, t } = useTranslation();
+  const addItem = useCartStore((s) => s.addItem);
+
+  const [sortBy, setSortBy] = useState<string>(initialSort);
+  const [expressOnly, setExpressOnly] = useState(false);
+  const [selectedTargets, setSelectedTargets] = useState<string[]>([]);
+  const [minRating, setMinRating] = useState<number>(0);
+  const [discountFilter, setDiscountFilter] = useState<"all" | "combo" | "30plus">("all");
+  const [priceRange, setPriceRange] = useState<string>("all");
+  const [addedId, setAddedId] = useState<string | null>(null);
+  const subStripRef = useRef<HTMLDivElement>(null);
+
+  const toggleTarget = (key: string) => {
+    setSelectedTargets((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+    );
+  };
+
+  const resetFilters = () => {
+    setExpressOnly(false);
+    setSelectedTargets([]);
+    setMinRating(0);
+    setDiscountFilter("all");
+    setPriceRange("all");
+  };
+
+  const hasActiveFilters =
+    expressOnly ||
+    selectedTargets.length > 0 ||
+    minRating > 0 ||
+    discountFilter !== "all" ||
+    priceRange !== "all";
+
+  const filtered = useMemo(() => {
+    const list = products.filter((p) => {
+      if (minRating > 0 && (p.rating ?? 4.8) < minRating) return false;
+      if (discountFilter === "combo" && !p.isCombo) return false;
+      if (discountFilter === "30plus" && (p.discountPercent ?? 0) < 30) return false;
+      if (priceRange === "under_1000" && p.price >= 1000) return false;
+      if (priceRange === "1000_2500" && (p.price < 1000 || p.price > 2500)) return false;
+      if (priceRange === "above_2500" && p.price < 2500) return false;
+
+      if (selectedTargets.length > 0) {
+        const hay = `${p.title} ${p.categoryId ?? ""} ${p.comboTarget ?? ""}`.toLowerCase();
+        const matchesAny = selectedTargets.some((tKey) => {
+          if (tKey === "woman") return hay.includes("woman") || hay.includes("kurti") || hay.includes("saree") || hay.includes("ladies") || hay.includes("handbag") || hay.includes("three-piece");
+          if (tKey === "man") return hay.includes("man") || hay.includes("shirt") || hay.includes("panjabi") || hay.includes("thobe") || hay.includes("polo") || hay.includes("sneaker");
+          if (tKey === "kids") return hay.includes("kid") || hay.includes("toy") || hay.includes("baby") || hay.includes("family");
+          if (tKey === "electronics") return hay.includes("watch") || hay.includes("headphone") || hay.includes("earbud") || hay.includes("phone") || hay.includes("speaker") || hay.includes("laptop");
+          if (tKey === "beauty") return hay.includes("serum") || hay.includes("skin") || hay.includes("beauty") || hay.includes("makeup") || hay.includes("perfume");
+          if (tKey === "home") return hay.includes("home") || hay.includes("kitchen") || hay.includes("decor") || hay.includes("bedding");
+          return true;
+        });
+        if (!matchesAny) return false;
+      }
+
+      return true;
+    });
+
+    const sorted = [...list];
+    if (sortBy === "price_low") return sorted.sort((a, b) => a.price - b.price);
+    if (sortBy === "price_high") return sorted.sort((a, b) => b.price - a.price);
+    if (sortBy === "rating") return sorted.sort((a, b) => (b.rating ?? 4.8) - (a.rating ?? 4.8));
+    if (sortBy === "discount") return sorted.sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0));
+    return sorted;
+  }, [products, minRating, discountFilter, priceRange, selectedTargets, sortBy]);
+
+  const handleQuickAdd = (e: React.MouseEvent, p: MallProduct) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addItem({
+      productId: p.id,
+      variantId: null,
+      title: p.title,
+      imageUrl: p.imageUrl,
+      variantLabel: null,
+      unitPrice: p.price,
+      quantity: 1,
+      maxQuantity: 10,
+      vendorId: p.vendorId ?? null,
+    });
+    setAddedId(p.id);
+    setTimeout(() => setAddedId(null), 1300);
+  };
+
+  return (
+    <>
+      {/* ───── DESKTOP VIEW (Subcategory Strip at Top -> Results/Sort Bar Below -> Sidebar + 5-Col Grid) ───── */}
+      <div className="hidden lg:block bg-white min-h-screen w-full">
+        {/* 1. Visual Subcategory Image Cards Strip (Top Position Right Below Navbar) */}
+        {subcategories.length > 0 && (
+          <div className="relative border-b border-gray-200 bg-[#FAFAFA] px-5 py-2.5">
+            <div className="mb-1.5 flex items-center justify-between">
+              <span className="text-[11px] font-extrabold uppercase tracking-wide text-gray-700">
+                {pick("Shop by Category", "ক্যাটাগরি বেছে নিন")}
+              </span>
+              {parentSlug && (
+                <Link
+                  href={`/category/${parentSlug}`}
+                  className="text-xs font-bold text-[#007185] hover:underline"
+                >
+                  ‹ {pick(`All ${parentSlug.replace(/_/g, " ")}`, "সবগুলো দেখুন")}
+                </Link>
+              )}
+            </div>
+
+            <div className="relative flex items-center">
+              <button
+                type="button"
+                onClick={() => subStripRef.current?.scrollBy({ left: -420, behavior: "smooth" })}
+                aria-label="Scroll subcategories left"
+                className="mr-2 flex h-9 w-8 shrink-0 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-100"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+
+              <div
+                ref={subStripRef}
+                className="flex flex-1 gap-3 overflow-x-auto no-scrollbar scroll-smooth py-0.5"
+              >
+                {subcategories.map((sub) => {
+                  const subName = lang === "bn" && sub.nameBn ? sub.nameBn : sub.nameEn;
+                  const active = currentSlug === sub.slug;
+                  return (
+                    <Link
+                      key={sub.slug}
+                      href={`/category/${sub.slug}`}
+                      className={`group flex w-[96px] shrink-0 flex-col items-center rounded-xl border p-1.5 text-center transition ${
+                        active
+                          ? "border-[#00453E] bg-emerald-50/70 ring-1 ring-[#00453E]"
+                          : "border-gray-200 bg-white hover:border-[#007185] hover:shadow-sm"
+                      }`}
+                    >
+                      <div className="relative h-[68px] w-[68px] overflow-hidden rounded-lg bg-gray-100">
+                        <LazyWebPImage
+                          src={sub.imageUrl}
+                          fallbackKey={`cat_${sub.slug}`}
+                          alt={subName}
+                          fill
+                          sizes="80px"
+                          fallbackEmoji={sub.emoji ?? "✨"}
+                          className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                      <span
+                        className={`mt-1.5 line-clamp-1 w-full text-[11px] leading-tight ${
+                          active
+                            ? "font-extrabold text-[#00453E]"
+                            : "font-semibold text-gray-800 group-hover:text-[#C7511F]"
+                        }`}
+                      >
+                        {subName}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => subStripRef.current?.scrollBy({ left: 420, behavior: "smooth" })}
+                aria-label="Scroll subcategories right"
+                className="ml-2 flex h-9 w-8 shrink-0 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-100"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* 2. Results Summary + Sort Bar (Directly Below Subcategory Strip) */}
+        <div className="flex w-full items-center justify-between border-b border-gray-200 bg-white px-5 py-2 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          <div className="text-[13px] text-gray-800">
+            {filtered.length > 0 ? `1-${filtered.length}` : "0"} {pick("of", "এর মধ্যে")}{" "}
+            {filtered.length} {pick("results for", "টি ফলাফল")}{" "}
+            <span className="font-bold text-[#C45500]">&ldquo;{resultLabel}&rdquo;</span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label htmlFor="amazon-results-sort" className="text-xs text-gray-600">
+              {pick("Sort by:", "সাজান:")}
+            </label>
+            <select
+              id="amazon-results-sort"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="rounded-lg border border-gray-300 bg-[#F0F2F2] px-3 py-1 text-xs font-medium text-gray-900 shadow-sm outline-none hover:bg-gray-200 cursor-pointer"
+            >
+              <option value="featured">{pick("Featured", "জনপ্রিয়")}</option>
+              <option value="price_low">{pick("Price: Low to High", "কম দাম থেকে বেশি")}</option>
+              <option value="price_high">{pick("Price: High to Low", "বেশি দাম থেকে কম")}</option>
+              <option value="rating">{pick("Avg. Customer Review", "সেরা রেটিং")}</option>
+              <option value="discount">{pick("Biggest Discount", "সর্বোচ্চ ছাড়")}</option>
+            </select>
+          </div>
+        </div>
+
+        {/* 3. Full-Width 2-Column Body */}
+        <div className="flex w-full gap-6 px-5 py-4 items-start">
+          {/* LEFT FILTER SIDEBAR */}
+          <aside className="w-[225px] shrink-0 space-y-5 text-[13px] sticky top-20">
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="text-xs font-semibold text-[#007185] hover:text-[#C7511F] hover:underline"
+              >
+                ‹ {pick("Clear all filters", "সব ফিল্টার মুছুন")}
+              </button>
+            )}
+
+            <div>
+              <h3 className="font-bold text-gray-900 mb-1.5">
+                {subcategories.length > 0
+                  ? pick("Subcategories", "সাব-ক্যাটাগরি")
+                  : pick("Popular Shopping Ideas", "জনপ্রিয় কালেকশন")}
+              </h3>
+              <ul className="space-y-1">
+                {subcategories.length > 0
+                  ? subcategories.slice(0, 12).map((sub) => (
+                      <li key={sub.slug}>
+                        <Link
+                          href={`/category/${sub.slug}`}
+                          className={`block py-0.5 hover:text-[#C7511F] ${
+                            currentSlug === sub.slug
+                              ? "font-bold text-[#C45500]"
+                              : "text-gray-800"
+                          }`}
+                        >
+                          {lang === "bn" && sub.nameBn ? sub.nameBn : sub.nameEn}
+                        </Link>
+                      </li>
+                    ))
+                  : POPULAR_IDEAS.map((idea) => (
+                      <li key={idea.slug}>
+                        <Link
+                          href={`/category/${idea.slug}`}
+                          className="block py-0.5 text-gray-800 hover:text-[#C7511F]"
+                        >
+                          {lang === "bn" ? idea.bn : idea.en}
+                        </Link>
+                      </li>
+                    ))}
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="font-bold text-gray-900 mb-1.5">
+                {pick("Delivery by HowaBazar", "হোম ডেলিভারি সুবিধা")}
+              </h3>
+              <label className="flex items-center gap-2 cursor-pointer text-gray-800 hover:text-[#C7511F]">
+                <input
+                  type="checkbox"
+                  checked={expressOnly}
+                  onChange={(e) => setExpressOnly(e.target.checked)}
+                  className="h-4 w-4 rounded border-gray-400 accent-[#007185]"
+                />
+                <span>{pick("Kushtia Express & COD", "কুষ্টিয়া এক্সপ্রেস ও COD")}</span>
+              </label>
+            </div>
+
+            <div>
+              <h3 className="font-bold text-gray-900 mb-1.5">
+                {pick("Department", "ডিপার্টমেন্ট")}
+              </h3>
+              <div className="space-y-1.5">
+                {TARGET_FILTERS.map((tf) => (
+                  <label
+                    key={tf.key}
+                    className="flex items-center gap-2 cursor-pointer text-gray-800 hover:text-[#C7511F]"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedTargets.includes(tf.key)}
+                      onChange={() => toggleTarget(tf.key)}
+                      className="h-4 w-4 rounded border-gray-400 accent-[#007185]"
+                    />
+                    <span>{lang === "bn" ? tf.bn : tf.en}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-bold text-gray-900 mb-1.5">
+                {pick("Customer Reviews", "ক্রেতাদের রিভিউ")}
+              </h3>
+              <div className="space-y-1">
+                {[4, 3].map((stars) => (
+                  <button
+                    key={stars}
+                    type="button"
+                    onClick={() => setMinRating(minRating === stars ? 0 : stars)}
+                    className={`flex items-center gap-1.5 text-xs py-0.5 hover:text-[#C7511F] ${
+                      minRating === stars ? "font-bold text-[#C45500]" : "text-gray-800"
+                    }`}
+                  >
+                    <span className="flex text-[#DE7921]">
+                      {[1, 2, 3, 4, 5].map((i) => (
+                        <Star
+                          key={i}
+                          className={`h-3.5 w-3.5 ${
+                            i <= stars ? "fill-[#DE7921]" : "text-gray-300"
+                          }`}
+                        />
+                      ))}
+                    </span>
+                    <span>{pick("& Up", "ও বেশি")}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-bold text-gray-900 mb-1.5">
+                {pick("Deals & Discounts", "ডিলস ও ডিসকাউন্ট")}
+              </h3>
+              <div className="space-y-1 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setDiscountFilter("all")}
+                  className={`block py-0.5 hover:text-[#C7511F] ${
+                    discountFilter === "all" ? "font-bold text-gray-950" : "text-gray-700"
+                  }`}
+                >
+                  {pick("All Discounts", "সব ডিসকাউন্ট")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDiscountFilter(discountFilter === "combo" ? "all" : "combo")}
+                  className={`block py-0.5 hover:text-[#C7511F] ${
+                    discountFilter === "combo" ? "font-bold text-[#C45500]" : "text-gray-700"
+                  }`}
+                >
+                  {pick("Super Combo Deals", "সুপার কম্বো ডিলস")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDiscountFilter(discountFilter === "30plus" ? "all" : "30plus")}
+                  className={`block py-0.5 hover:text-[#C7511F] ${
+                    discountFilter === "30plus" ? "font-bold text-[#C45500]" : "text-gray-700"
+                  }`}
+                >
+                  {pick("30% Off or more", "৩০%+ ছাড়")}
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-bold text-gray-900 mb-1.5">
+                {pick("Price", "মূল্য সীমা")}
+              </h3>
+              <div className="space-y-1 text-xs">
+                {PRICE_RANGES.map((pr) => (
+                  <button
+                    key={pr.key}
+                    type="button"
+                    onClick={() => setPriceRange(pr.key)}
+                    className={`block py-0.5 hover:text-[#C7511F] ${
+                      priceRange === pr.key ? "font-bold text-[#C45500]" : "text-gray-700"
+                    }`}
+                  >
+                    {lang === "bn" ? pr.bn : pr.en}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </aside>
+
+          {/* RIGHT RESULTS AREA */}
+          <div className="flex-1 min-w-0">
+            <div className="mb-3">
+              <h1 className="text-xl font-bold text-gray-900">
+                {pick("Results", "ফলাফল")}
+              </h1>
+              <p className="text-xs text-gray-600">
+                {pick(
+                  "Check each product page for other buying options. Price and other details may vary based on product size and color.",
+                  "সাইজ ও কালার অনুযায়ী বিস্তারিত দেখতে প্রতিটি প্রোডাক্ট পেজ ভিজিট করুন।"
+                )}
+              </p>
+            </div>
+
+            {filtered.length === 0 ? (
+              <div className="rounded-lg border border-gray-200 bg-gray-50 p-10 text-center">
+                <p className="text-sm font-semibold text-gray-800">
+                  {pick(
+                    "No products match the selected filters.",
+                    "নির্বাচিত ফিল্টারে কোনো পণ্য পাওয়া যায়নি।"
+                  )}
+                </p>
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="mt-3 rounded-full bg-[#FFD814] hover:bg-[#F7CA00] px-5 py-2 text-xs font-bold text-gray-900"
+                  >
+                    {pick("Reset all filters", "সব ফিল্টার রিসেট করুন")}
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="grid grid-cols-4 xl:grid-cols-5 gap-3.5">
+                {filtered.map((p, idx) => {
+                  const origPrice =
+                    p.oldPrice ??
+                    (p.discountPercent && p.discountPercent > 0
+                      ? Math.round(p.price / (1 - p.discountPercent / 100))
+                      : null);
+                  const isAdded = addedId === p.id;
+
+                  return (
+                    <Link
+                      key={p.id}
+                      href={`/product/${p.id}`}
+                      className="group flex flex-col rounded border border-gray-200 bg-white overflow-hidden hover:shadow-md transition"
+                    >
+                      <div className="relative aspect-[0.95] w-full bg-[#F7F8F8] overflow-hidden">
+                        <LazyWebPImage
+                          src={p.imageUrl}
+                          alt={p.title}
+                          fill
+                          sizes="(max-width: 1440px) 22vw, 260px"
+                          className="object-contain p-2 transition-transform duration-300 group-hover:scale-105"
+                        />
+                        {idx === 0 && (
+                          <span className="absolute left-2 top-2 rounded-sm bg-[#232F3E] px-2 py-0.5 text-[11px] font-bold text-white shadow-sm">
+                            {pick("Overall Pick", "সেরা পছন্দ")}
+                          </span>
+                        )}
+                        {idx > 0 && p.isCombo && (
+                          <span className="absolute left-2 top-2 rounded-sm bg-purple-700 px-2 py-0.5 text-[10px] font-bold text-white">
+                            COMBO
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex flex-1 flex-col p-3">
+                        <h2 className="line-clamp-2 text-[14px] font-normal leading-snug text-gray-900 group-hover:text-[#C7511F] min-h-[40px]">
+                          {p.title}
+                        </h2>
+
+                        <div className="mt-1.5 flex items-center gap-1 text-xs">
+                          <span className="font-semibold text-gray-900">
+                            {(p.rating ?? 4.7).toFixed(1)}
+                          </span>
+                          <div className="flex text-[#DE7921]">
+                            {[1, 2, 3, 4, 5].map((s) => (
+                              <Star key={s} className="h-3.5 w-3.5 fill-[#DE7921]" />
+                            ))}
+                          </div>
+                          <span className="text-[#007185]">
+                            ({formatCompactCount(p.soldCount ?? 150)})
+                          </span>
+                        </div>
+
+                        <div className="mt-0.5 text-[11.5px] text-gray-600">
+                          {formatCompactCount(p.soldCount ?? 200)}+{" "}
+                          {pick("bought in past month", "টি বিক্রি হয়েছে")}
+                        </div>
+
+                        <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
+                          <span className="text-[21px] font-bold text-gray-900 leading-none">
+                            {formatTaka(p.price)}
+                          </span>
+                          {origPrice && origPrice > p.price && (
+                            <span className="text-xs text-gray-500">
+                              Typical: <span className="line-through">{formatTaka(origPrice)}</span>
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="mt-1.5 text-[11.5px] text-gray-700 leading-snug">
+                          {pick(
+                            "FREE delivery Express in Kushtia & COD nationwide",
+                            "কুষ্টিয়ায় দ্রুত ডেলিভারি ও সারা দেশে COD সুবিধা"
+                          )}
+                        </div>
+
+                        <div className="mt-auto pt-3">
+                          <button
+                            type="button"
+                            onClick={(e) => handleQuickAdd(e, p)}
+                            className={`inline-flex items-center justify-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                              isAdded
+                                ? "bg-emerald-600 text-white"
+                                : "bg-[#FFD814] hover:bg-[#F7CA00] text-gray-900 border border-[#FCD200]"
+                            }`}
+                          >
+                            {isAdded ? (
+                              <>
+                                <Check className="h-3.5 w-3.5" />
+                                <span>{t("added")}</span>
+                              </>
+                            ) : (
+                              <span>{t("addToCart")}</span>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ───── MOBILE VIEW (Unchanged 2-Col Mobile Grid) ───── */}
+      <div className="lg:hidden px-2.5 py-3">
+        {filtered.length === 0 ? (
+          <div className="rounded-xl bg-white p-8 text-center text-sm text-gray-500 border">
+            {pick("No products found", "কোনো পণ্য পাওয়া যায়নি")}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            {filtered.map((p) => (
+              <ProductCardMobile key={p.id} product={p} />
+            ))}
+          </div>
+        )}
+      </div>
+    </>
+  );
+});
+

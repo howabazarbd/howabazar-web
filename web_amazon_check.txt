@@ -1,0 +1,787 @@
+=== IMAGES IN public/images/mall ===
+at_combo_kids.webp
+at_j_sunglass.webp
+auction_bull.webp
+banner_1.webp
+banner_2.webp
+banner_3.webp
+banner_4.webp
+banner_5.webp
+banner_all_1.webp
+banner_all_2.webp
+banner_all_3.webp
+banner_all_4.webp
+banner_all_5.webp
+banner_bags_1.webp
+banner_beauty_1.webp
+banner_electronics_1.webp
+banner_gifts_1.webp
+banner_home_1.webp
+banner_howamall.webp
+banner_jewellery_1.webp
+banner_kids_1.webp
+banner_man_1.webp
+banner_others_1.webp
+banner_parcel_send.webp
+banner_ride_parcel.webp
+banner_shoes_1.webp
+banner_sports_1.webp
+banner_woman_1.webp
+banner_woman_2.webp
+banner_woman_3.webp
+banner_woman_4.webp
+banner_woman_5.webp
+cat_bags.webp
+cat_beauty.webp
+cat_bg_backpack.webp
+cat_bg_bridal.webp
+cat_bg_cardholder.webp
+cat_bg_clutch.webp
+cat_bg_handbag.webp
+cat_bg_laptop.webp
+cat_bg_lunch.webp
+cat_bg_office.webp
+cat_bg_organiser.webp
+cat_bg_school.webp
+cat_bg_sling.webp
+cat_bg_tote.webp
+cat_bg_travel.webp
+cat_bg_waist.webp
+cat_bg_wallet.webp
+cat_b_bodycare.webp
+cat_b_eyes.webp
+cat_b_grooming.webp
+cat_b_haircare.webp
+cat_b_health.webp
+cat_b_lips.webp
+cat_b_makeup.webp
+cat_b_mehndi.webp
+cat_b_nails.webp
+cat_b_perfume.webp
+cat_b_serum.webp
+cat_b_skincare.webp
+cat_b_sunscreen.webp
+cat_b_tools.webp
+cat_b_wigs.webp
+cat_combo.webp
+cat_combo_beauty.webp
+cat_combo_couple.webp
+cat_combo_electronics.webp
+cat_combo_gifts.webp
+cat_combo_man.webp
+cat_combo_woman.webp
+cat_electronics.webp
+cat_e_accessories.webp
+cat_e_camera.webp
+cat_e_cctv.webp
+cat_e_fan.webp
+cat_e_gaming.webp
+cat_e_iron.webp
+cat_e_laptop.webp
+cat_e_lights.webp
+cat_e_printer.webp
+cat_e_router.webp
+cat_e_smartwatch.webp
+cat_e_speaker.webp
+cat_e_storage.webp
+cat_e_trimmer.webp
+cat_e_tv.webp
+cat_fashion.webp
+cat_gifts.webp
+cat_g_box.webp
+cat_g_candle.webp
+cat_g_cards.webp
+cat_g_chocolate.webp
+cat_g_couple.webp
+cat_g_flowers.webp
+cat_g_hamper.webp
+cat_g_keychain.webp
+cat_g_mug.webp
+cat_g_perfume.webp
+cat_g_showpiece.webp
+cat_g_showpieces.webp
+cat_g_toys.webp
+cat_home.webp
+cat_h_appliances.webp
+cat_h_bathroom.webp
+cat_h_bedding.webp
+cat_h_cleaning.webp
+cat_h_curtain.webp
+cat_h_decor.webp
+cat_h_dining.webp
+cat_h_furniture.webp
+cat_h_garden.webp
+cat_h_kitchen.webp
+cat_h_lighting.webp
+cat_h_office.webp
+cat_h_party.webp
+cat_h_prayer.webp
+cat_h_storage.webp
+cat_jewellery.png
+cat_j_anklet.webp
+cat_j_bangles.webp
+cat_j_belt.webp
+cat_j_bracelet.webp
+cat_j_bridal.webp
+cat_j_brooch.webp
+cat_j_choker.webp
+cat_j_earrings.webp
+cat_j_hairacc.webp
+cat_j_necklace.webp
+cat_j_nosepin.webp
+cat_j_rings.webp
+cat_j_tikli.webp
+cat_j_watch.webp
+cat_kids.webp
+cat_k_baby.webp
+cat_k_baby_boy.webp
+cat_k_baby_girl.webp
+cat_k_books.webp
+cat_k_boys.webp
+cat_k_dress.webp
+cat_k_ethnic.webp
+cat_k_gifts.webp
+cat_k_girls.webp
+cat_k_health.webp
+cat_k_school.webp
+cat_k_shoes.webp
+cat_k_toys.webp
+cat_k_watch.webp
+cat_k_winter.webp
+cat_man.webp
+cat_man_cap.webp
+cat_man_glasses.webp
+cat_man_hoodie.webp
+cat_man_inner.webp
+cat_man_jacket.webp
+cat_man_pajama.webp
+cat_man_panjabi.webp
+cat_man_pant.webp
+cat_man_polo.webp
+cat_man_shirt.webp
+cat_man_shoes.webp
+cat_man_suit.webp
+cat_man_tshirt.webp
+cat_man_wallet.webp
+cat_man_watch.webp
+cat_mobile.webp
+cat_m_adapter.jpg
+cat_m_buttonphone.jpg
+cat_m_cable.jpg
+cat_m_cooling.jpg
+cat_m_cover.jpg
+cat_m_earphone.jpg
+cat_m_feature.jpg
+cat_m_holder.jpg
+cat_m_memory.jpg
+cat_m_powerbank.jpg
+cat_m_screen.jpg
+cat_m_selfie.jpg
+cat_m_smartphone.jpg
+cat_m_tablet.jpg
+cat_m_tws.jpg
+cat_others.webp
+cat_o_auto.webp
+cat_o_baby.webp
+cat_o_books.webp
+cat_o_garden.webp
+cat_o_grocery.webp
+cat_o_hardware.webp
+cat_o_medical.webp
+cat_o_misc.webp
+cat_o_organic.webp
+cat_o_packaging.webp
+cat_o_pet.webp
+cat_o_service.webp
+cat_o_stationery.webp
+cat_o_tools.webp
+cat_shoes.webp
+cat_sports.webp
+cat_sp_active_m.webp
+cat_sp_active_w.webp
+cat_sp_badminton.webp
+cat_sp_badm_r.webp
+cat_sp_bag.webp
+cat_sp_boots.webp
+cat_sp_bottle.webp
+cat_sp_cricket.webp
+cat_sp_cycling.webp
+cat_sp_fitness.webp
+cat_sp_football.webp
+cat_sp_jersey.webp
+cat_sp_outdoor.webp
+cat_sp_shoes.webp
+cat_sp_swim.webp
+cat_s_boots.webp
+cat_s_clogs.webp
+cat_s_flats.webp
+cat_s_formal.webp
+cat_s_heels.webp
+cat_s_kids.webp
+cat_s_nagra.webp
+cat_s_outdoor.webp
+cat_s_pumps.webp
+cat_s_sandals.webp
+cat_s_slippers.webp
+cat_s_sneakers.webp
+cat_s_socks.webp
+cat_s_sports.webp
+cat_s_wedge.webp
+cat_underwear.webp
+cat_u_bathrobe.webp
+cat_u_boxer.webp
+cat_u_brabralette.webp
+cat_u_camisole.webp
+cat_u_maternity.webp
+cat_u_men.webp
+cat_u_pajama.webp
+cat_u_shapewear.webp
+cat_u_sleepwear.webp
+cat_u_socks.webp
+cat_u_thermal.webp
+cat_u_towel.webp
+cat_u_vest.webp
+cat_u_women.webp
+cat_woman.webp
+cat_w_abaya.webp
+cat_w_bags.webp
+cat_w_beauty.webp
+cat_w_co_ord.webp
+cat_w_hijab.webp
+cat_w_jewellery.webp
+cat_w_kurti.webp
+cat_w_lehenga.webp
+cat_w_nightwear.webp
+cat_w_salwar.webp
+cat_w_saree.webp
+cat_w_shoes.webp
+cat_w_threepiece.webp
+cat_w_tops.webp
+cat_w_watches.webp
+cat_w_winter.webp
+combo_package.webp
+cow_banner.webp
+flash_deals.webp
+howabazar_logo.webp
+ic_agriculture.webp
+ic_beauty.webp
+ic_education.webp
+ic_electronics.webp
+ic_fashion.webp
+ic_food.webp
+ic_furniture.webp
+ic_gifts.webp
+ic_jobs.webp
+ic_land.webp
+ic_medical.webp
+ic_mobile.webp
+ic_others.webp
+ic_sports.webp
+ic_stat_notification.png
+ic_sub_agri_land.webp
+ic_sub_agri_tools.webp
+ic_sub_almari.webp
+ic_sub_bed.webp
+ic_sub_bicycle.webp
+ic_sub_button_phone.webp
+ic_sub_car.webp
+ic_sub_charger.webp
+ic_sub_cover.webp
+ic_sub_cow.webp
+ic_sub_cricket.webp
+ic_sub_easybike_rickshaw.webp
+ic_sub_edu_materials.webp
+ic_sub_exercise.webp
+ic_sub_fan.webp
+ic_sub_flat.webp
+ic_sub_football.webp
+ic_sub_fridge.webp
+ic_sub_gift_items.webp
+ic_sub_goat.webp
+ic_sub_kids_clothing.webp
+ic_sub_laptop.webp
+ic_sub_madrasa_books.webp
+ic_sub_makeup.webp
+ic_sub_medicine.webp
+ic_sub_med_equipment.webp
+ic_sub_mens_clothing.webp
+ic_sub_motorcycle.webp
+ic_sub_others.webp
+ic_sub_part_time.webp
+ic_sub_perfume.webp
+ic_sub_poultry.webp
+ic_sub_private_job.webp
+ic_sub_residential.webp
+ic_sub_school_books.webp
+ic_sub_seeds_fertilizers.webp
+ic_sub_shoes.webp
+ic_sub_shop_rent.webp
+ic_sub_skin_care.webp
+ic_sub_smartphone.webp
+ic_sub_sofa.webp
+ic_sub_sweets_ghee.webp
+ic_sub_table.webp
+ic_sub_toys.webp
+ic_sub_tv.webp
+ic_sub_veg_fruits.webp
+ic_sub_women_clothing.webp
+ic_vehicle.webp
+images.webp
+login_hero_bg.webp
+pantybriefs.webp
+partyballoons.webp
+scentedcandles.webp
+splash_bg.webp
+style_bags_1.webp
+style_bags_2.webp
+style_bags_3.webp
+style_bags_4.webp
+style_bags_5.webp
+style_beauty_1.webp
+style_beauty_2.webp
+style_beauty_4.webp
+style_beauty_5.jpg
+style_electronics_1.webp
+style_electronics_2.webp
+style_electronics_3.webp
+style_electronics_4.webp
+style_electronics_5.webp
+style_gifts_1.webp
+style_gifts_2.webp
+style_gifts_3.webp
+style_gifts_4.webp
+style_gifts_5.jpg
+style_home_1.webp
+style_home_2.webp
+style_home_3.webp
+style_home_4.webp
+style_home_5.webp
+style_jewellery_1.webp
+style_jewellery_2.webp
+style_jewellery_3.webp
+style_jewellery_4.webp
+style_jewellery_5.webp
+style_kids_1.webp
+style_kids_2.webp
+style_kids_3.webp
+style_kids_4.webp
+style_kids_5.webp
+style_man_1.webp
+style_man_2.webp
+style_man_3.webp
+style_man_4.webp
+style_man_5.webp
+style_mobile_1.webp
+style_mobile_2.webp
+style_mobile_3.webp
+style_mobile_4.webp
+style_mobile_5.webp
+style_others_1.webp
+style_others_2.jpg
+style_others_3.webp
+style_others_4.webp
+style_others_5.webp
+style_shoes_1.webp
+style_shoes_2.webp
+style_shoes_3.webp
+style_shoes_4.webp
+style_shoes_5.webp
+style_sports_1.webp
+style_sports_2.webp
+style_sports_3.webp
+style_sports_4.webp
+style_sports_5.webp
+style_underwear_1.webp
+style_underwear_2.webp
+style_underwear_3.webp
+style_underwear_4.webp
+style_underwear_5.webp
+style_woman_1.webp
+style_woman_2.webp
+style_woman_3.webp
+style_woman_4.webp
+style_woman_5.webp
+
+==================== src\app\(mall)\category\[slug]\page.tsx ====================
+import Link from "next/link";
+import { repositories } from "@/infrastructure/RepositoryProvider";
+import { FALLBACK_CATEGORIES, FALLBACK_PRODUCTS } from "@/core/utils/fallbackShowcase";
+import { MegaProductGrid } from "@/components/mall/home/MegaProductGrid";
+import { ShajgojCategoryView } from "@/components/mall/category/ShajgojCategoryView";
+import { MobileMallHeader } from "@/components/layout/MobileMallHeader";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import type { MallCategoryNode } from "@/core/domain/mall/Category";
+
+export const revalidate = 60;
+
+export default async function CategoryPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ sort?: string }>;
+}) {
+  const { slug } = await params;
+  const sp = await searchParams;
+  const sort =
+    sp.sort === "newest" || sp.sort === "price_low" || sp.sort === "price_high"
+      ? sp.sort
+      : "popular";
+
+  const allNodes = await repositories.category.getAll().catch(() => []);
+
+  // /category/all => Exact Shajgoj 4-Col Dark Category Screen
+  if (slug === "all") {
+    const roots = allNodes.filter((n) => !n.parentSlug);
+    const sections =
+      roots.length > 0
+        ? roots.map((root) => ({
+            root,
+            children: allNodes.filter((c) => c.parentSlug === root.slug),
+          }))
+        : FALLBACK_CATEGORIES.map((c, idx) => ({
+            root: {
+              slug: c.id,
+              parentSlug: null,
+              nameEn: c.name,
+              nameBn: c.name,
+              imageUrl: c.imageUrl,
+              emoji: c.emoji,
+              sortOrder: idx,
+            } as MallCategoryNode,
+            children: [],
+          }));
+
+    return <ShajgojCategoryView sections={sections} />;
+  }
+
+  // Specific Category / Subcategory => ProductListView with Sort & Subcategory Circles
+  const [children, subtree] = await Promise.all([
+    repositories.category.getChildren(slug).catch(() => []),
+    repositories.category.getSubtreeSlugs(slug).catch(() => [slug]),
+  ]);
+
+  const live = await repositories.product
+    .listProducts({ categoryIds: subtree, sort, limit: 36 })
+    .catch(() => []);
+  const products = live.length > 0 ? live : FALLBACK_PRODUCTS;
+
+  const sortLinks = [
+    { key: "popular", label: "Popular" },
+    { key: "newest", label: "Newest" },
+    { key: "price_low", label: "Price ↑" },
+    { key: "price_high", label: "Price ↓" },
+  ];
+
+  return (
+    <div className="min-h-screen bg-brand-bg">
+      <MobileMallHeader overlay={false} />
+
+      <div className="mx-auto max-w-[1440px] px-2.5 lg:px-4 py-3 space-y-3">
+        {/* Subcategory Circles */}
+        {children.length > 0 && (
+          <div className="flex gap-3 overflow-x-auto no-scrollbar rounded-xl bg-white p-3 border">
+            {children.map((c) => (
+              <Link
+                key={c.slug}
+                href={`/category/${c.slug}`}
+                className="flex w-16 shrink-0 flex-col items-center text-center"
+              >
+                <div className="relative h-14 w-14 overflow-hidden rounded-full border border-gray-200 bg-gray-50">
+                  <LazyWebPImage
+                    src={c.imageUrl}
+                    fallbackKey={`cat_${c.slug}`}
+                    alt={c.nameEn}
+                    fill
+                    fallbackEmoji={c.emoji ?? "✨"}
+                    className="object-cover"
+                  />
+                </div>
+                <span className="mt-1 line-clamp-1 text-[10.5px] font-medium text-gray-800">
+                  {c.nameEn}
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {/* Sort Bar */}
+        <div className="flex items-center justify-between rounded-xl bg-white px-3 py-2 border">
+          <h1 className="text-sm lg:text-base font-extrabold capitalize text-gray-900">
+            {slug.replace(/_/g, " ")}
+          </h1>
+          <div className="flex items-center gap-1.5">
+            {sortLinks.map((s) => (
+              <Link
+                key={s.key}
+                href={`/category/${slug}?sort=${s.key}`}
+                className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                  sort === s.key
+                    ? "bg-brand-red text-white"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+              >
+                {s.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <MegaProductGrid products={products} />
+      </div>
+    </div>
+  );
+}
+
+==================== src\components\mall\home\MallHomeView.tsx ====================
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import type { MallTab } from "@/core/domain/mall/Category";
+import type { MallSection } from "@/core/domain/mall/HomeSection";
+import type { MallProduct } from "@/core/domain/mall/Product";
+import { MobileMallHeader } from "@/components/layout/MobileMallHeader";
+import { HeroShowcase } from "./HeroShowcase";
+import { DealOfTheDaySection } from "./DealOfTheDaySection";
+import { FlashSaleRail } from "./FlashSaleRail";
+import { CategoryQuadGrid } from "./CategoryQuadGrid";
+import { CategoryCircleStrip } from "./CategoryCircleStrip";
+import { ProductCardDesktop } from "./ProductCardDesktop";
+import { ProductCardMobile } from "./ProductCardMobile";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import { formatTaka } from "@/core/utils/priceFormatter";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+export function MallHomeView({
+  tabs,
+  sections: initialSections,
+  products,
+  flashSale,
+}: {
+  tabs: MallTab[];
+  sections: MallSection[];
+  products: MallProduct[];
+  flashSale: { id: string; title: string; endsAt: string; products: MallProduct[] } | null;
+}) {
+  const { lang, t, pick } = useTranslation();
+  const [selectedTab, setSelectedTab] = useState("all");
+  const [tabCache, setTabCache] = useState<Record<string, MallSection[]>>({ all: initialSections });
+  const [loadingTab, setLoadingTab] = useState(false);
+  const [bannerIdx, setBannerIdx] = useState(0);
+
+  const activeSections = tabCache[selectedTab] ?? initialSections;
+  const bannerSection = activeSections.find((s) => s.type === "banner_carousel");
+  const styleSection = activeSections.find((s) => s.type === "style_cards");
+  const catSection = activeSections.find((s) => s.type === "category_grid");
+  const hotDealsSection = activeSections.find((s) => s.type === "hot_deals");
+  const gridSection = activeSections.find((s) => s.type === "product_grid");
+
+  const banners = bannerSection?.banners ?? [];
+  const currentBanner = banners[bannerIdx % Math.max(1, banners.length)];
+
+  useEffect(() => {
+    setBannerIdx(0);
+    if (banners.length <= 1) return;
+    const id = setInterval(() => setBannerIdx((i) => (i + 1) % banners.length), 3500);
+    return () => clearInterval(id);
+  }, [selectedTab, banners.length]);
+
+  const handleSelectTab = async (slug: string) => {
+    setSelectedTab(slug);
+    if (tabCache[slug]) return;
+    setLoadingTab(true);
+    try {
+      const res = await fetch(`/api/mall/sections?tab=${encodeURIComponent(slug)}&lang=${lang}`);
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json.sections) && json.sections.length > 0) {
+          setTabCache((prev) => ({ ...prev, [slug]: json.sections }));
+        }
+      }
+    } catch {
+      // Keep graceful fallback
+    } finally {
+      setLoadingTab(false);
+    }
+  };
+
+  const mobileProducts =
+    gridSection?.products && gridSection.products.length > 0
+      ? gridSection.products
+      : products;
+
+  return (
+    <div className="min-h-screen bg-brand-bg">
+      {/* ───── MOBILE VIEW (Exact Android MallHomeScreen) ───── */}
+      <MobileMallHeader tabs={tabs} selectedSlug={selectedTab} onSelectTab={handleSelectTab} overlay />
+
+      {/* Mobile 5-Slide Banner Carousel */}
+      <div className="lg:hidden relative aspect-[1.45] w-full bg-[#7B1E2B] overflow-hidden">
+        <LazyWebPImage
+          src={currentBanner?.imageUrl ?? `drawable:banner_${selectedTab}_1`}
+          fallbackKey={`banner_${selectedTab}_1`}
+          alt="HowaMall Banner"
+          fill
+          priority
+          className="object-cover"
+        />
+        {banners.length > 1 && (
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
+            {banners.map((b, i) => (
+              <button
+                key={b.id}
+                type="button"
+                aria-label={`Slide ${i + 1}`}
+                onClick={() => setBannerIdx(i)}
+                className={`h-1.5 rounded-full transition-all ${
+                  i === bannerIdx % banners.length ? "w-4 bg-white" : "w-1.5 bg-white/50"
+                }`}
+              />
+            ))}
+          </div>
+        )}
+        <div className="absolute bottom-0 left-0 right-0 h-2.5 rounded-t-xl bg-brand-bg" />
+      </div>
+
+      {/* Mobile Style Cards Strip (Woman/Man/Kids/Sports etc.) */}
+      {selectedTab !== "all" && styleSection && styleSection.banners.length > 0 && (
+        <div className="lg:hidden flex gap-1.5 overflow-x-auto no-scrollbar bg-white px-2 pt-2 pb-1.5">
+          {styleSection.banners.map((item) => (
+            <Link
+              key={item.id}
+              href={`/category/${item.actionValue || selectedTab}`}
+              className="w-20 shrink-0 overflow-hidden rounded bg-[#F5F4F7]"
+            >
+              <div className="relative h-[88px] w-full">
+                <LazyWebPImage
+                  src={item.imageUrl}
+                  alt={item.title ?? "Style"}
+                  fill
+                  className="object-cover"
+                />
+              </div>
+              <div className="flex h-[26px] items-center justify-center bg-[#2B2B2B] px-1 text-center text-[10px] font-semibold text-white truncate">
+                {item.title}
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      {/* Mobile 5x3 Category / Subcategory Circles */}
+      {catSection && <CategoryCircleStrip categories={catSection.categories} />}
+
+      {/* Mobile Dual Promo Cards (All Tab) */}
+      {selectedTab === "all" && (
+        <div className="lg:hidden grid grid-cols-2 gap-2.5 px-3 py-2">
+          <Link href="/deals" className="rounded-2xl bg-gradient-to-r from-[#D90429] to-[#FF4D6D] p-3 text-white text-center shadow-sm">
+            <div className="text-sm font-extrabold">🔥 {pick("Big Sale", "বিগ সেল")}</div>
+            <div className="mt-1 inline-block rounded-full bg-black/25 px-2.5 py-0.5 text-[11px] font-bold text-[#FFF3B0]">
+              {pick("Up to 70% OFF", "৭০% পর্যন্ত ছাড়")}
+            </div>
+          </Link>
+          <Link href="/combos" className="rounded-2xl bg-gradient-to-r from-[#4C1D95] to-[#8B5CF6] p-3 text-white text-center shadow-sm">
+            <div className="text-sm font-extrabold">🚚 {pick("Free Delivery", "ফ্রি ডেলিভারি")}</div>
+            <div className="mt-1 inline-block rounded-full bg-black/25 px-2.5 py-0.5 text-[11px] font-bold text-[#FFF3B0]">
+              {pick("All Over Bangladesh", "সারা বাংলাদেশে")}
+            </div>
+          </Link>
+        </div>
+      )}
+
+      {/* Mobile Hot Deals Red Card (Android HotDealsSection) */}
+      {hotDealsSection && hotDealsSection.products.length > 0 && (
+        <div className="lg:hidden mx-2 my-1.5 overflow-hidden rounded-2xl bg-white shadow-sm">
+          <div className="flex items-center justify-between bg-gradient-to-r from-[#E8001C] to-[#FF6A3D] px-3 py-2.5 text-white">
+            <div className="flex items-center gap-2">
+              <span className="text-xl">🔥</span>
+              <span className="text-base font-extrabold">{hotDealsSection.title || "Hot Deals"}</span>
+            </div>
+            <Link href="/deals" className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-brand-red">
+              {t("seeAll")} ›
+            </Link>
+          </div>
+          <div className="flex gap-1.5 overflow-x-auto no-scrollbar p-2">
+            {hotDealsSection.products.slice(0, 8).map((p) => (
+              <Link key={p.id} href={`/product/${p.id}`} className="w-[82px] shrink-0">
+                <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-gray-100">
+                  <LazyWebPImage src={p.imageUrl} alt={p.title} fill className="object-cover" />
+                  {p.discountPercent && (
+                    <span className="absolute bottom-0 left-0 right-0 bg-brand-red/90 px-1 py-0.5 text-[8.5px] font-extrabold text-white">
+                      -{p.discountPercent}%
+                    </span>
+                  )}
+                </div>
+                <div className="mt-1 text-[11.5px] font-bold text-brand-red">{formatTaka(p.price)}</div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ───── DESKTOP VIEW (Amazon + Noon + Alibaba) ───── */}
+      <HeroShowcase tabs={tabs} />
+      <DealOfTheDaySection products={products} />
+      {flashSale && (
+        <FlashSaleRail title={flashSale.title} endsAt={flashSale.endsAt} products={flashSale.products} />
+      )}
+      <CategoryQuadGrid />
+
+      <section className="hidden lg:block mx-auto max-w-[1440px] px-4 mt-6 pb-8">
+        <div className="mb-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <span className="rounded bg-brand-red px-3 py-1 text-sm font-black italic text-white">{t("hugePriceDrop")}</span>
+            <h2 className="text-lg font-extrabold text-gray-900">{t("justForYou")}</h2>
+          </div>
+          <Link href="/category/all" className="rounded-full bg-gray-900 px-4 py-1.5 text-xs font-bold text-white hover:bg-brand-red transition">
+            {t("shopDeals")}
+          </Link>
+        </div>
+        <div className="grid grid-cols-5 xl:grid-cols-6 gap-3">
+          {products.map((p) => <ProductCardDesktop key={p.id} product={p} />)}
+        </div>
+      </section>
+
+      {/* Mobile 2-Column SHEIN Grid */}
+      <section className="lg:hidden px-1.5 pt-2 pb-6">
+        <div className="flex items-center justify-center gap-2 py-2">
+          <span className="h-[1px] flex-1 bg-brand-red/40" />
+          <span className="text-lg font-extrabold text-brand-red">💖 {t("justForYou")} 💖</span>
+          <span className="h-[1px] flex-1 bg-brand-red/40" />
+        </div>
+        {loadingTab ? (
+          <div className="grid grid-cols-2 gap-2">
+            {[1, 2, 3, 4].map((i) => <div key={i} className="h-56 animate-pulse rounded bg-white" />)}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-1.5">
+            {mobileProducts.map((p) => <ProductCardMobile key={p.id} product={p} />)}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+==================== src\app\(mall)\page.tsx ====================
+import { repositories } from "@/infrastructure/RepositoryProvider";
+import { MallHomeView } from "@/components/mall/home/MallHomeView";
+import { FALLBACK_PRODUCTS, FALLBACK_TABS, getFallbackSections } from "@/core/utils/fallbackShowcase";
+
+export const revalidate = 60;
+
+export default async function HowaMallHomePage() {
+  const [tabsRaw, sectionsRaw, liveProducts, flashSale] = await Promise.all([
+    repositories.home.getTabs().catch(() => []),
+    repositories.home.getSections("all", "en").catch(() => []),
+    repositories.product.listProducts({ sort: "popular", limit: 24 }).catch(() => []),
+    repositories.product.getActiveFlashSale().catch(() => null),
+  ]);
+
+  const tabs = tabsRaw.length > 0 ? tabsRaw : FALLBACK_TABS;
+  const sections = sectionsRaw.length > 0 ? sectionsRaw : getFallbackSections();
+  const products = liveProducts.length > 0 ? liveProducts : FALLBACK_PRODUCTS;
+
+  return <MallHomeView tabs={tabs} sections={sections} products={products} flashSale={flashSale} />;
+}

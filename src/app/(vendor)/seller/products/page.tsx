@@ -1,0 +1,189 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowLeft, Plus, Trash2, Eye, EyeOff, Upload } from "lucide-react";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+import { formatTaka } from "@/core/utils/priceFormatter";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+
+interface ProductRow {
+  id: string;
+  title: string;
+  image_url: string | null;
+  price: number;
+  stock: number;
+  active: boolean;
+}
+
+const CAT_SLUGS = ["woman", "man", "kids", "shoes", "bags", "jewellery", "beauty", "mobile", "electronics", "home", "sports", "gifts", "underwear", "others"];
+
+async function compressToWebP(file: File): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1080 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve) => {
+    canvas.toBlob((b) => resolve(b ?? file), "image/webp", 0.82);
+  });
+}
+
+export default function SellerProductsPage() {
+  const [rows, setRows] = useState<ProductRow[]>([]);
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [desc, setDesc] = useState("");
+  const [cat, setCat] = useState("woman");
+  const [price, setPrice] = useState("");
+  const [oldPrice, setOldPrice] = useState("");
+  const [stock, setStock] = useState("10");
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const load = async () => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    const { data } = await sb.rpc("vendor_product_rows", { p_offset: 0, p_limit: 50 });
+    if (Array.isArray(data)) setRows(data as ProductRow[]);
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const handleUpload = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    const { data: auth } = await sb.auth.getUser();
+    const uid = auth.user?.id;
+    if (!uid) return;
+    setUploading(true);
+    const uploaded: string[] = [];
+    for (const f of Array.from(files).slice(0, 6)) {
+      const webp = await compressToWebP(f);
+      const path = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.webp`;
+      const { error } = await sb.storage.from("mall-vendor").upload(path, webp, { contentType: "image/webp" });
+      if (!error) {
+        const { data } = sb.storage.from("mall-vendor").getPublicUrl(path);
+        if (data?.publicUrl) uploaded.push(data.publicUrl);
+      }
+    }
+    setImageUrls((prev) => [...prev, ...uploaded].slice(0, 8));
+    setUploading(false);
+  };
+
+  const saveProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    if (imageUrls.length === 0) { setMsg("Upload at least 1 product image."); return; }
+    setSaving(true);
+    setMsg(null);
+    const { error } = await sb.rpc("save_vendor_product", {
+      p_id: null,
+      p_title: title.trim(),
+      p_description: desc.trim(),
+      p_category_id: cat,
+      p_price: Number(price),
+      p_old_price: oldPrice ? Number(oldPrice) : null,
+      p_stock: Number(stock),
+      p_image_urls: imageUrls,
+      p_active: true,
+    });
+    setSaving(false);
+    if (error) { setMsg(error.message); return; }
+    setOpen(false);
+    setTitle(""); setDesc(""); setPrice(""); setOldPrice(""); setStock("10"); setImageUrls([]);
+    load();
+  };
+
+  const toggleActive = async (r: ProductRow) => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    await sb.rpc("vendor_set_product_active", { p_id: r.id, p_active: !r.active });
+    load();
+  };
+
+  const deleteProd = async (id: string) => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    await sb.rpc("vendor_delete_product", { p_id: id });
+    load();
+  };
+
+  return (
+    <div className="min-h-screen bg-[#EAEDED] py-6 px-4 lg:px-8">
+      <div className="mx-auto max-w-[1280px] space-y-4">
+        <div className="flex items-center justify-between rounded-xl bg-white p-4 border border-gray-200">
+          <div className="flex items-center gap-3">
+            <Link href="/seller/dashboard" className="p-1.5 rounded-lg hover:bg-gray-100"><ArrowLeft className="h-5 w-5" /></Link>
+            <h1 className="text-lg font-extrabold text-gray-900">Manage Products ({rows.length})</h1>
+          </div>
+          <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 rounded-full bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] px-4 py-2 text-xs font-bold text-gray-900">
+            <Plus className="h-4 w-4" /> Add Product
+          </button>
+        </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {rows.map((r) => (
+            <div key={r.id} className="flex gap-3 rounded-xl bg-white p-3.5 border border-gray-200">
+              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-gray-100">
+                <LazyWebPImage src={r.image_url} alt={r.title} fill sizes="90px" className="object-cover" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="truncate text-sm font-bold text-gray-900">{r.title}</div>
+                <div className="text-sm font-black text-[#B12704] mt-0.5">{formatTaka(r.price)}</div>
+                <div className="text-xs text-gray-500 mt-0.5">Stock: {r.stock} • {r.active ? "Active" : "Hidden"}</div>
+                <div className="mt-2 flex gap-2">
+                  <button type="button" onClick={() => toggleActive(r)} className="inline-flex items-center gap-1 rounded border px-2.5 py-1 text-[11px] font-semibold hover:bg-gray-50">
+                    {r.active ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                    {r.active ? "Hide" : "Show"}
+                  </button>
+                  <button type="button" onClick={() => deleteProd(r.id)} className="inline-flex items-center gap-1 rounded border border-red-200 px-2.5 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50">
+                    <Trash2 className="h-3 w-3" /> Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {open && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
+          <form onSubmit={saveProduct} className="w-full max-w-lg rounded-xl bg-white p-5 space-y-3 shadow-2xl">
+            <div className="flex justify-between border-b pb-2">
+              <h2 className="font-bold text-gray-900">Add New Product (Auto WebP)</h2>
+              <button type="button" onClick={() => setOpen(false)} className="text-xs font-bold text-gray-500">Close</button>
+            </div>
+            <input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Product Title *" className="w-full rounded border px-3 py-2 text-sm" />
+            <div className="grid grid-cols-2 gap-2">
+              <select value={cat} onChange={(e) => setCat(e.target.value)} className="rounded border px-2 py-2 text-sm capitalize">
+                {CAT_SLUGS.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+              <input required type="number" min={0} value={stock} onChange={(e) => setStock(e.target.value)} placeholder="Stock *" className="rounded border px-3 py-2 text-sm" />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <input required type="number" min={1} value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Selling Price (৳) *" className="rounded border px-3 py-2 text-sm" />
+              <input type="number" min={1} value={oldPrice} onChange={(e) => setOldPrice(e.target.value)} placeholder="Old Price (optional)" className="rounded border px-3 py-2 text-sm" />
+            </div>
+            <textarea value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Description" rows={3} className="w-full rounded border px-3 py-2 text-sm" />
+            <label className="flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-gray-300 p-4 text-xs font-bold text-gray-700 cursor-pointer hover:bg-gray-50">
+              <Upload className="h-4 w-4 text-[#00453E]" />
+              <span>{uploading ? "Compressing & Uploading WebP..." : `Upload Photos (${imageUrls.length}/8)`}</span>
+              <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => handleUpload(e.target.files)} />
+            </label>
+            {msg && <p className="text-xs font-bold text-red-600">{msg}</p>}
+            <button type="submit" disabled={saving || uploading} className="w-full rounded-full bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] py-2.5 text-sm font-bold text-gray-900">
+              {saving ? "Saving..." : "Publish Product"}
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

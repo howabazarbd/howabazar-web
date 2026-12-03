@@ -1,0 +1,357 @@
+
+==================== src\components\mall\category\ShajgojCategoryView.tsx ====================
+"use client";
+
+import Link from "next/link";
+import { LayoutGrid } from "lucide-react";
+import type { MallCategoryNode } from "@/core/domain/mall/Category";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import { MobileMallHeader } from "@/components/layout/MobileMallHeader";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+interface CategoryTheme {
+  accent: string;
+  darkTile: string;
+}
+
+const PALETTES: CategoryTheme[] = [
+  { accent: "#D63E83", darkTile: "#2B081B" },
+  { accent: "#0096A6", darkTile: "#002124" },
+  { accent: "#3E5F5C", darkTile: "#101918" },
+  { accent: "#204C8E", darkTile: "#071326" },
+  { accent: "#D48800", darkTile: "#261800" },
+  { accent: "#009963", darkTile: "#032619" },
+  { accent: "#949818", darkTile: "#1F2004" },
+  { accent: "#916152", darkTile: "#261814" },
+];
+
+function paletteAt(i: number): CategoryTheme {
+  return PALETTES[i % PALETTES.length] ?? { accent: "#D63E83", darkTile: "#2B081B" };
+}
+
+export function ShajgojCategoryView({
+  sections,
+}: {
+  sections: Array<{ root: MallCategoryNode; children: MallCategoryNode[] }>;
+}) {
+  const { lang, pick } = useTranslation();
+
+  return (
+    <div className="min-h-screen bg-white">
+      <MobileMallHeader overlay={false} />
+
+      <div className="mx-auto max-w-[1280px] px-3.5 lg:px-4 py-4 space-y-7">
+        {sections.map(({ root, children }, idx) => {
+          const theme = paletteAt(idx);
+          const rootTitle = lang === "bn" && root.nameBn ? root.nameBn : root.nameEn;
+
+          return (
+            <section key={root.slug}>
+              {/* Header Row: Title + Subtitle (left), Hero Image (right) */}
+              <div className="flex items-end justify-between px-1">
+                <div className="pb-2.5 pr-2">
+                  <h2
+                    className="text-[22px] lg:text-2xl font-extrabold leading-tight"
+                    style={{ color: theme.accent }}
+                  >
+                    {rootTitle}
+                  </h2>
+                  <p className="mt-1 text-xs text-gray-600 leading-snug">
+                    {pick(
+                      `Wide Range of ${rootTitle} Collection for Every Need`,
+                      `${rootTitle}-এর বিশাল কালেকশন আপনার প্রতিটি প্রয়োজনে`
+                    )}
+                  </p>
+                </div>
+
+                <Link
+                  href={`/category/${root.slug}`}
+                  className="relative h-24 w-28 shrink-0"
+                >
+                  <LazyWebPImage
+                    src={root.imageUrl}
+                    fallbackKey={`cat_${root.slug}`}
+                    alt={rootTitle}
+                    fill
+                    fallbackEmoji={root.emoji ?? "🛍️"}
+                    className="object-contain object-bottom"
+                  />
+                </Link>
+              </div>
+
+              {/* 4-Column Shajgoj Dark Tile Grid (8-col on Desktop) */}
+              <div className="grid grid-cols-4 lg:grid-cols-8 gap-2">
+                {/* 1st Tile: View All */}
+                <Link
+                  href={`/category/${root.slug}`}
+                  className="flex aspect-[0.84] flex-col items-center rounded-[10px] px-1.5 py-2 text-white shadow-sm"
+                  style={{ backgroundColor: theme.accent }}
+                >
+                  <div className="flex flex-1 items-center justify-center">
+                    <LayoutGrid className="h-8 w-8 text-white/95" />
+                  </div>
+                  <div className="h-[0.5px] w-full bg-white/40" />
+                  <span className="mt-1.5 text-[11px] font-semibold">
+                    {pick("View All", "সব দেখুন")}
+                  </span>
+                </Link>
+
+                {/* Subcategory Dark Tiles */}
+                {children.map((sub) => {
+                  const subTitle = lang === "bn" && sub.nameBn ? sub.nameBn : sub.nameEn;
+                  return (
+                    <Link
+                      key={sub.slug}
+                      href={`/category/${sub.slug}`}
+                      className="flex aspect-[0.84] flex-col items-center rounded-[10px] px-1.5 py-2 text-white shadow-sm hover:opacity-95 transition"
+                      style={{ backgroundColor: theme.darkTile }}
+                    >
+                      <div className="flex flex-1 items-center justify-center w-full">
+                        <div className="relative h-12 w-12 overflow-hidden rounded-lg bg-white p-0.5">
+                          <LazyWebPImage
+                            src={sub.imageUrl}
+                            fallbackKey={`cat_${sub.slug}`}
+                            alt={subTitle}
+                            fill
+                            fallbackEmoji={sub.emoji ?? "✨"}
+                            className="object-contain"
+                          />
+                        </div>
+                      </div>
+                      <div className="h-[0.5px] w-full bg-white/25" />
+                      <span className="mt-1.5 w-full truncate text-center text-[10.5px] font-medium">
+                        {subTitle}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+==================== src\components\layout\DesktopHeader.tsx ====================
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { MapPin, Search, ShoppingCart, Heart, User, Globe, ChevronDown, X } from "lucide-react";
+import { useTranslation } from "@/core/i18n/useTranslation";
+import { KUSHTIA_UPAZILAS, BD_DIVISIONS } from "@/core/config/regions";
+import { useAppPrefsStore } from "@/state/useAppPrefsStore";
+import { useCartStore } from "@/state/useCartStore";
+import { useWishlistStore } from "@/state/useWishlistStore";
+import { sanitizeSearchQuery } from "@/core/security/sanitizer";
+
+export function DesktopHeader() {
+  const router = useRouter();
+  const { lang, setLang, t, pick } = useTranslation();
+  const regionName = useAppPrefsStore((s) => s.regionName);
+  const setRegionName = useAppPrefsStore((s) => s.setRegionName);
+  const cartCount = useCartStore((s) => s.items.reduce((sum, i) => sum + i.quantity, 0));
+  const wishCount = useWishlistStore((s) => s.items.length);
+  const [query, setQuery] = useState("");
+  const [catFilter, setCatFilter] = useState("all");
+  const [regionOpen, setRegionOpen] = useState(false);
+
+  const onSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = sanitizeSearchQuery(query, 60);
+    const params = new URLSearchParams();
+    if (clean) params.set("q", clean);
+    if (catFilter !== "all") params.set("cat", catFilter);
+    router.push(`/search?${params.toString()}`);
+  };
+
+  return (
+    <>
+      <header className="hidden lg:block bg-brand-navy text-white sticky top-0 z-50 shadow-md">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4">
+          <Link href="/" className="flex items-center gap-2 shrink-0 rounded px-2 py-1 hover:ring-1 hover:ring-white/40">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-red text-sm font-black text-white">HB</span>
+            <div className="leading-tight">
+              <div className="text-lg font-black tracking-tight"><span className="text-brand-red">Howa</span><span className="text-white">Mall</span></div>
+              <div className="text-[10px] text-amber-300 font-semibold -mt-0.5">by HowaBazar</div>
+            </div>
+          </Link>
+
+          <button type="button" onClick={() => setRegionOpen(true)} className="flex items-center gap-1.5 rounded px-2.5 py-1.5 text-left hover:ring-1 hover:ring-white/40 shrink-0">
+            <MapPin className="h-4 w-4 text-amber-400 shrink-0" />
+            <div className="leading-tight">
+              <div className="text-[11px] text-gray-300">{t("deliverTo")}</div>
+              <div className="flex items-center gap-0.5 text-xs font-bold text-white"><span>{regionName}</span><ChevronDown className="h-3.5 w-3.5" /></div>
+            </div>
+          </button>
+
+          <form onSubmit={onSearch} className="flex flex-1 h-10 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-amber-400">
+            <select value={catFilter} onChange={(e) => setCatFilter(e.target.value)} aria-label="Category filter" className="bg-gray-100 px-3 text-xs font-semibold text-gray-700 border-r border-gray-200 outline-none cursor-pointer">
+              <option value="all">{t("all")}</option>
+              <option value="woman">{t("woman")}</option>
+              <option value="man">{t("man")}</option>
+              <option value="electronics">{t("electronics")}</option>
+              <option value="home">{t("homeLiving")}</option>
+              <option value="beauty">{t("beauty")}</option>
+              <option value="combo">{t("combo")}</option>
+            </select>
+            <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("searchPlaceholder")} maxLength={80} className="flex-1 px-3 text-sm text-gray-900 placeholder:text-gray-400 outline-none" />
+            <button type="submit" aria-label="Search" className="flex items-center justify-center bg-brand-red hover:bg-brand-redDark px-4 text-white transition"><Search className="h-5 w-5" /></button>
+          </form>
+
+          <button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")} className="flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-bold hover:ring-1 hover:ring-white/40 shrink-0">
+            <Globe className="h-4 w-4 text-amber-300" />
+            <span>{lang === "en" ? "EN" : "বাংলা"}</span>
+          </button>
+
+          <Link href="/account" className="rounded px-2.5 py-1 hover:ring-1 hover:ring-white/40 shrink-0 leading-tight">
+            <div className="text-[11px] text-gray-300">{t("login")}</div>
+            <div className="flex items-center gap-1 text-xs font-bold"><User className="h-3.5 w-3.5" /><span>{t("account")}</span></div>
+          </Link>
+
+          <Link href="/account/wishlist" className="relative rounded p-2 hover:ring-1 hover:ring-white/40 shrink-0">
+            <Heart className="h-5 w-5" />
+            {wishCount > 0 && <span className="absolute -right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-black text-gray-900">{wishCount}</span>}
+          </Link>
+
+          <Link href="/cart" className="flex items-center gap-1.5 rounded px-2.5 py-1.5 hover:ring-1 hover:ring-white/40 shrink-0">
+            <div className="relative">
+              <ShoppingCart className="h-6 w-6" />
+              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-red px-1 text-[11px] font-extrabold text-white">{cartCount}</span>
+            </div>
+            <span className="text-xs font-bold mt-2">{t("cart")}</span>
+          </Link>
+        </div>
+      </header>
+
+      {regionOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="text-base font-extrabold text-gray-900">{pick("Choose Delivery Location", "ডেলিভারি এলাকা বেছে নিন")}</h3>
+              <button type="button" onClick={() => setRegionOpen(false)} className="rounded p-1 hover:bg-gray-100"><X className="h-5 w-5 text-gray-500" /></button>
+            </div>
+            <div className="mt-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-red mb-2">{pick("Kushtia Express Delivery Zone", "কুষ্টিয়া এক্সপ্রেস ডেলিভারি জোন")}</p>
+              <div className="grid grid-cols-2 gap-2">
+                {KUSHTIA_UPAZILAS.map((u) => {
+                  const lbl = lang === "bn" ? u.nameBn : u.nameEn;
+                  return (
+                    <button key={u.id} type="button" onClick={() => { setRegionName(lbl); setRegionOpen(false); }} className={`rounded-lg border px-3 py-2 text-left text-xs font-semibold transition ${regionName === lbl ? "border-brand-red bg-brand-redSoft text-brand-red" : "border-gray-200 hover:border-gray-300 text-gray-800"}`}>
+                      📍 {lbl}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="mt-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">{pick("All Bangladesh Divisions", "সারা বাংলাদেশ (বিভাগ)")}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {BD_DIVISIONS.map((d) => {
+                  const lbl = lang === "bn" ? d.bn : d.en;
+                  return (
+                    <button key={d.slug} type="button" onClick={() => { setRegionName(lbl); setRegionOpen(false); }} className="rounded-full border border-gray-200 px-3 py-1 text-xs font-medium text-gray-700 hover:border-brand-red hover:text-brand-red">{lbl}</button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+==================== src\components\layout\DesktopSubNav.tsx ====================
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, Store, Flame, PackageCheck, Sparkles, Tag } from "lucide-react";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+export function DesktopSubNav() {
+  const pathname = usePathname();
+  const { t, pick } = useTranslation();
+  const isMarket = pathname.startsWith("/market");
+
+  return (
+    <nav className="hidden lg:block bg-brand-navyLight text-white border-t border-white/10">
+      <div className="mx-auto flex h-10 max-w-[1440px] items-center gap-1 px-4 text-[13px] font-medium overflow-x-auto no-scrollbar">
+        <Link href="/category/all" className="flex items-center gap-1.5 rounded px-2.5 py-1 font-bold hover:bg-white/10 shrink-0"><Menu className="h-4 w-4" /><span>{t("allCategories")}</span></Link>
+        <Link href="/" className={`flex items-center gap-1.5 rounded px-3 py-1 font-bold transition shrink-0 ${!isMarket ? "bg-brand-red text-white" : "hover:bg-white/10"}`}><span>{t("howamall")}</span></Link>
+        
+        <Link href="/deals" className="flex items-center gap-1 rounded px-2.5 py-1 hover:bg-white/10 shrink-0"><Flame className="h-3.5 w-3.5 text-orange-400" /><span>{t("hotDeals")}</span></Link>
+        <Link href="/combos" className="flex items-center gap-1 rounded px-2.5 py-1 hover:bg-white/10 shrink-0"><PackageCheck className="h-3.5 w-3.5 text-purple-300" /><span>{t("comboZone")}</span></Link>
+        <Link href="/shop" className="flex items-center gap-1 rounded px-2.5 py-1 hover:bg-white/10 shrink-0"><Store className="h-3.5 w-3.5 text-emerald-300" /><span>{t("officialStores")}</span></Link>
+        <Link href="/trending" className="flex items-center gap-1 rounded px-2.5 py-1 hover:bg-white/10 shrink-0"><Sparkles className="h-3.5 w-3.5 text-pink-300" /><span>{t("trendingReels")}</span></Link>
+        <div className="flex-1" />
+        <Link href="/seller" className="rounded border border-amber-400/50 px-3 py-0.5 text-xs font-bold text-amber-300 hover:bg-amber-400 hover:text-gray-900 transition shrink-0">{t("sellOnHowa")}</Link>
+      </div>
+    </nav>
+  );
+}
+
+==================== src\components\common\LazyWebPImage.tsx ====================
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+import { resolveMallImageUrl } from "@/core/utils/localImages";
+
+interface Props {
+  src: string | null | undefined;
+  fallbackKey?: string | null;
+  alt: string;
+  fill?: boolean;
+  width?: number;
+  height?: number;
+  className?: string;
+  priority?: boolean;
+  sizes?: string;
+  fallbackEmoji?: string;
+}
+
+export function LazyWebPImage({
+  src,
+  fallbackKey,
+  alt,
+  fill = false,
+  width,
+  height,
+  className = "",
+  priority = false,
+  sizes = "(max-width: 768px) 50vw, 22vw",
+  fallbackEmoji = "🛍️",
+}: Props) {
+  const [failed, setFailed] = useState(false);
+  const resolved = resolveMallImageUrl(src, fallbackKey);
+
+  if (!resolved || failed) {
+    return (
+      <div
+        className={`flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200 text-2xl select-none ${
+          fill ? "absolute inset-0" : ""
+        } ${className}`}
+      >
+        <span>{fallbackEmoji}</span>
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      src={resolved}
+      alt={alt}
+      fill={fill}
+      width={fill ? undefined : width ?? 400}
+      height={fill ? undefined : height ?? 400}
+      sizes={sizes}
+      priority={priority}
+      loading={priority ? "eager" : "lazy"}
+      onError={() => setFailed(true)}
+      className={className}
+    />
+  );
+}

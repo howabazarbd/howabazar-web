@@ -1,0 +1,628 @@
+
+==================== next.config.ts ====================
+import type { NextConfig } from "next";
+
+const securityHeaders = [
+  { key: "X-DNS-Prefetch-Control", value: "on" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
+];
+
+const nextConfig: NextConfig = {
+  devIndicators: false,
+  poweredByHeader: false,
+  compress: true,
+  images: {
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 60 * 60 * 24 * 7,
+    remotePatterns: [
+      { protocol: "https", hostname: "**.supabase.co" },
+      { protocol: "https", hostname: "**" },
+    ],
+  },
+  async headers() {
+    return [{ source: "/(.*)", headers: securityHeaders }];
+  },
+};
+
+export default nextConfig;
+
+==================== src\components\layout\MobileBottomNav.tsx ====================
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Home, LayoutGrid, Store, Flame, User, PlusCircle, ShoppingBag } from "lucide-react";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+export function MobileBottomNav() {
+  const pathname = usePathname();
+  const { t, pick } = useTranslation();
+  const isMarket = pathname.startsWith("/market");
+
+  const items = isMarket
+    ? [
+        { href: "/market", label: t("home"), icon: Home, match: (p: string) => p === "/market" },
+        { href: "/market/category/all", label: t("category"), icon: LayoutGrid, match: (p: string) => p.startsWith("/market/category") },
+        { href: "/market/post-ad", label: pick("Sell", "বিক্রয়"), icon: PlusCircle, match: (p: string) => p.startsWith("/market/post-ad") },
+        { href: "/", label: t("howamall"), icon: ShoppingBag, match: () => false },
+        { href: "/account", label: t("account"), icon: User, match: (p: string) => p.startsWith("/account") },
+      ]
+    : [
+        { href: "/", label: t("home"), icon: Home, match: (p: string) => p === "/" },
+        { href: "/category/all", label: t("category"), icon: LayoutGrid, match: (p: string) => p.startsWith("/category") },
+        { href: "/shop", label: t("shop"), icon: Store, match: (p: string) => p.startsWith("/shop") },
+        { href: "/trending", label: t("trending"), icon: Flame, match: (p: string) => p.startsWith("/trending") },
+        { href: "/account", label: t("account"), icon: User, match: (p: string) => p.startsWith("/account") },
+      ];
+
+  return (
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 h-14 bg-white border-t border-gray-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] pb-[env(safe-area-inset-bottom)]">
+      <div className="grid h-full grid-cols-5">
+        {items.map((item) => {
+          const active = item.match(pathname);
+          const Icon = item.icon;
+          return (
+            <Link key={item.href + item.label} href={item.href} className={`flex flex-col items-center justify-center gap-0.5 ${active ? "text-brand-red" : "text-gray-500"}`}>
+              <Icon className="h-5 w-5" />
+              <span className={`text-[10.5px] leading-none ${active ? "font-bold" : "font-medium"}`}>{item.label}</span>
+              <span className={`mt-0.5 h-0.5 w-5 rounded ${active ? "bg-brand-red" : "bg-transparent"}`} />
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
+==================== src\components\layout\AppShell.tsx ====================
+"use client";
+import { DesktopHeader } from "./DesktopHeader";
+import { DesktopSubNav } from "./DesktopSubNav";
+import { DesktopFooter } from "./DesktopFooter";
+import { DesktopQuickDock } from "./DesktopQuickDock";
+import { MobileBottomNav } from "./MobileBottomNav";
+import { ScrollToTopButton } from "@/components/common/ScrollToTopButton";
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen flex flex-col bg-brand-bg">
+      <DesktopHeader />
+      <DesktopSubNav />
+      <main className="flex-1 pb-16 lg:pb-0">{children}</main>
+      <DesktopQuickDock />
+      <ScrollToTopButton />
+      <DesktopFooter />
+      <MobileBottomNav />
+    </div>
+  );
+}
+
+==================== src\app\(mall)\category\[slug]\page.tsx ====================
+import Link from "next/link";
+import { repositories } from "@/infrastructure/RepositoryProvider";
+import { FALLBACK_CATEGORIES, FALLBACK_PRODUCTS } from "@/core/utils/fallbackShowcase";
+import { MegaProductGrid } from "@/components/mall/home/MegaProductGrid";
+import { ShajgojCategoryView } from "@/components/mall/category/ShajgojCategoryView";
+import { MobileMallHeader } from "@/components/layout/MobileMallHeader";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import type { MallCategoryNode } from "@/core/domain/mall/Category";
+
+export const revalidate = 60;
+
+export default async function CategoryPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ sort?: string }>;
+}) {
+  const { slug } = await params;
+  const sp = await searchParams;
+  const sort =
+    sp.sort === "newest" || sp.sort === "price_low" || sp.sort === "price_high"
+      ? sp.sort
+      : "popular";
+
+  const allNodes = await repositories.category.getAll().catch(() => []);
+
+  // /category/all => Exact Shajgoj 4-Col Dark Category Screen
+  if (slug === "all") {
+    const roots = allNodes.filter((n) => !n.parentSlug);
+    const sections =
+      roots.length > 0
+        ? roots.map((root) => ({
+            root,
+            children: allNodes.filter((c) => c.parentSlug === root.slug),
+          }))
+        : FALLBACK_CATEGORIES.map((c, idx) => ({
+            root: {
+              slug: c.id,
+              parentSlug: null,
+              nameEn: c.name,
+              nameBn: c.name,
+              imageUrl: c.imageUrl,
+              emoji: c.emoji,
+              sortOrder: idx,
+            } as MallCategoryNode,
+            children: [],
+          }));
+
+    return <ShajgojCategoryView sections={sections} />;
+  }
+
+  // Specific Category / Subcategory => ProductListView with Sort & Subcategory Circles
+  const [children, subtree] = await Promise.all([
+    repositories.category.getChildren(slug).catch(() => []),
+    repositories.category.getSubtreeSlugs(slug).catch(() => [slug]),
+  ]);
+
+  const live = await repositories.product
+    .listProducts({ categoryIds: subtree, sort, limit: 36 })
+    .catch(() => []);
+  const products = live.length > 0 ? live : FALLBACK_PRODUCTS;
+
+  const sortLinks = [
+    { key: "popular", label: "Popular" },
+    { key: "newest", label: "Newest" },
+    { key: "price_low", label: "Price ↑" },
+    { key: "price_high", label: "Price ↓" },
+  ];
+
+  return (
+    <div className="min-h-screen bg-brand-bg">
+      <MobileMallHeader overlay={false} />
+
+      <div className="mx-auto max-w-[1440px] px-2.5 lg:px-4 py-3 space-y-3">
+        {/* Subcategory Circles */}
+        {children.length > 0 && (
+          <div className="flex gap-3 overflow-x-auto no-scrollbar rounded-xl bg-white p-3 border">
+            {children.map((c) => (
+              <Link
+                key={c.slug}
+                href={`/category/${c.slug}`}
+                className="flex w-16 shrink-0 flex-col items-center text-center"
+              >
+                <div className="relative h-14 w-14 overflow-hidden rounded-full border border-gray-200 bg-gray-50">
+                  <LazyWebPImage
+                    src={c.imageUrl}
+                    fallbackKey={`cat_${c.slug}`}
+                    alt={c.nameEn}
+                    fill
+                    fallbackEmoji={c.emoji ?? "✨"}
+                    className="object-cover"
+                  />
+                </div>
+                <span className="mt-1 line-clamp-1 text-[10.5px] font-medium text-gray-800">
+                  {c.nameEn}
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {/* Sort Bar */}
+        <div className="flex items-center justify-between rounded-xl bg-white px-3 py-2 border">
+          <h1 className="text-sm lg:text-base font-extrabold capitalize text-gray-900">
+            {slug.replace(/_/g, " ")}
+          </h1>
+          <div className="flex items-center gap-1.5">
+            {sortLinks.map((s) => (
+              <Link
+                key={s.key}
+                href={`/category/${slug}?sort=${s.key}`}
+                className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                  sort === s.key
+                    ? "bg-brand-red text-white"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+              >
+                {s.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <MegaProductGrid products={products} />
+      </div>
+    </div>
+  );
+}
+
+==================== src\app\(mall)\shop\page.tsx ====================
+import Link from "next/link";
+import { MapPin, BadgeCheck, Store } from "lucide-react";
+import { repositories } from "@/infrastructure/RepositoryProvider";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import { MobileMallHeader } from "@/components/layout/MobileMallHeader";
+
+export const revalidate = 60;
+
+export default async function ShopsPage() {
+  const shops = await repositories.vendor.getShops({ filter: "popular", limit: 30 }).catch(() => []);
+
+  return (
+    <div className="min-h-screen bg-brand-bg">
+      <MobileMallHeader overlay={false} />
+
+      <div className="mx-auto max-w-[1440px] px-2.5 lg:px-4 py-3 space-y-3">
+        <div className="flex items-center justify-between rounded-xl bg-white p-3.5 border">
+          <div>
+            <h1 className="text-base lg:text-lg font-extrabold text-gray-900">Official HowaMall Stores</h1>
+            <p className="text-xs text-gray-500">Verified shops in Kushtia &amp; Bangladesh</p>
+          </div>
+          <Link href="/seller" className="rounded-full bg-brand-red px-4 py-1.5 text-xs font-bold text-white">
+            Join Vendor
+          </Link>
+        </div>
+
+        {shops.length === 0 ? (
+          <div className="rounded-xl bg-white p-10 text-center border">
+            <Store className="mx-auto h-10 w-10 text-gray-300" />
+            <p className="mt-2 text-sm text-gray-500">No stores loaded yet.</p>
+          </div>
+        ) : (
+          <>
+            {/* Mobile 5-Column Android Shop Circles */}
+            <div className="lg:hidden rounded-xl bg-white p-3 grid grid-cols-5 gap-2">
+              {shops.map((v) => (
+                <Link key={v.id} href={`/shop/${v.id}`} className="flex flex-col items-center text-center">
+                  <div className="relative h-14 w-14 overflow-hidden rounded-full border border-gray-200 bg-gray-50">
+                    <LazyWebPImage src={v.logoUrl} alt={v.storeName} fill fallbackEmoji={v.storeName.slice(0, 1)} className="object-cover" />
+                  </div>
+                  <span className="mt-1 line-clamp-2 text-[10px] font-semibold text-gray-800 leading-tight">{v.storeName}</span>
+                </Link>
+              ))}
+            </div>
+
+            {/* Desktop Grid */}
+            <div className="hidden lg:grid grid-cols-4 gap-3">
+              {shops.map((v) => (
+                <Link key={v.id} href={`/shop/${v.id}`} className="flex items-center gap-3 rounded-xl bg-white p-3.5 border border-gray-200 hover:shadow-md transition">
+                  <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-gray-100 border">
+                    <LazyWebPImage src={v.logoUrl} alt={v.storeName} fill fallbackEmoji={v.storeName.slice(0, 1)} className="object-cover" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1">
+                      <h2 className="truncate text-sm font-bold text-gray-900">{v.storeName}</h2>
+                      <BadgeCheck className="h-4 w-4 shrink-0 text-blue-500" />
+                    </div>
+                    {(v.upazila || v.district) && (
+                      <p className="mt-0.5 flex items-center gap-1 text-xs text-gray-500 truncate">
+                        <MapPin className="h-3 w-3 text-brand-red" /> {[v.upazila, v.district].filter(Boolean).join(", ")}
+                      </p>
+                    )}
+                    <p className="mt-1 text-[11px] font-semibold text-gray-600">★ {v.rating.toFixed(1)} • {v.productCount} Products</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+==================== src\app\(mall)\trending\page.tsx ====================
+import { repositories } from "@/infrastructure/RepositoryProvider";
+import { FALLBACK_PRODUCTS } from "@/core/utils/fallbackShowcase";
+import { MegaProductGrid } from "@/components/mall/home/MegaProductGrid";
+
+export const revalidate = 60;
+
+export default async function TrendingPage() {
+  const live = await repositories.product.listProducts({ sort: "popular", limit: 30 }).catch(() => []);
+  return (
+    <div className="mx-auto max-w-[1440px] px-3 lg:px-4 py-5">
+      <div className="mb-4 rounded-2xl bg-gradient-to-r from-pink-600 to-brand-red p-5 text-white">
+        <h1 className="text-2xl font-black">🔥 Trending Products &amp; Reels</h1>
+        <p className="text-xs text-white/90 mt-1">Most loved products across Kushtia &amp; Bangladesh</p>
+      </div>
+      <MegaProductGrid products={live.length > 0 ? live : FALLBACK_PRODUCTS} />
+    </div>
+  );
+}
+
+==================== src\app\(account)\account\page.tsx ====================
+"use client";
+
+import Link from "next/link";
+import {
+  ShoppingBag, Heart, Tag, MapPin, Star, MessageSquare, RotateCcw,
+  Bell, Settings, HelpCircle, Store, Globe, Home, LogIn
+} from "lucide-react";
+import { useWishlistStore } from "@/state/useWishlistStore";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+export default function AccountPage() {
+  const wishCount = useWishlistStore((s) => s.items.length);
+  const { lang, setLang, pick } = useTranslation();
+
+  const services = [
+    { href: "/account/orders", label: pick("Orders", "অর্ডার"), icon: ShoppingBag, bg: "bg-pink-50 text-pink-600" },
+    { href: "/account/wishlist", label: pick("Wishlist", "পছন্দ"), icon: Heart, bg: "bg-red-50 text-brand-red" },
+    { href: "/account/coupons", label: pick("Coupons", "কুপন"), icon: Tag, bg: "bg-orange-50 text-orange-600" },
+    { href: "/account/addresses", label: pick("Addresses", "ঠিকানা"), icon: MapPin, bg: "bg-rose-50 text-brand-red" },
+    { href: "/account/reviews", label: pick("Reviews", "রিভিউ"), icon: Star, bg: "bg-amber-50 text-amber-600" },
+    { href: "/account/messages", label: pick("Messages", "মেসেজ"), icon: MessageSquare, bg: "bg-purple-50 text-purple-700" },
+    { href: "/account/orders", label: pick("Returns", "রিটার্ন"), icon: RotateCcw, bg: "bg-blue-50 text-blue-600" },
+    { href: "/deals", label: pick("Deals", "ডিলস"), icon: Bell, bg: "bg-yellow-50 text-amber-600" },
+    { href: "/login", label: pick("Sign In", "লগইন"), icon: LogIn, bg: "bg-emerald-50 text-emerald-600" },
+    { href: "/market", label: pick("HowaMarket", "হাওয়ামার্কেট"), icon: Home, bg: "bg-sky-50 text-sky-600" },
+  ];
+
+  return (
+    <div className="min-h-screen bg-brand-bg pb-6">
+      <div className="mx-auto max-w-[960px]">
+        {/* Ash Gradient Header (Exact Android MallAccountScreen) */}
+        <div className="rounded-b-3xl bg-gradient-to-b from-[#F1F2F6] to-[#EAECEF] px-4 pt-4 pb-10 border-b border-gray-200">
+          <div className="flex items-center justify-between">
+            <h1 className="text-lg font-extrabold text-gray-900">{pick("My Account", "আমার অ্যাকাউন্ট")}</h1>
+            <button
+              type="button"
+              onClick={() => setLang(lang === "en" ? "bn" : "en")}
+              className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-gray-800 border"
+            >
+              <Globe className="h-3.5 w-3.5 text-brand-red" />
+              {lang === "en" ? "English → বাংলা" : "বাংলা → English"}
+            </button>
+          </div>
+          <div className="mt-4 flex items-center gap-3">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-xl font-black text-brand-red border-2 border-white shadow">
+              HB
+            </div>
+            <div>
+              <div className="text-lg font-extrabold text-gray-900">{pick("HowaMall Member", "হাওয়ামল মেম্বার")}</div>
+              <Link href="/login" className="text-xs font-semibold text-brand-red hover:underline">
+                {pick("Tap to Sign in / Sync Orders", "লগইন করে অর্ডার সিঙ্ক করুন →")}
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="-mt-6 px-3 space-y-3">
+          {/* 3-Column Stats Card */}
+          <div className="grid grid-cols-3 rounded-2xl bg-white py-3 text-center shadow-sm border border-gray-100">
+            <Link href="/account/orders" className="border-r border-gray-100">
+              <div className="text-base font-extrabold text-gray-900">{pick("View", "দেখুন")}</div>
+              <div className="text-[11px] text-gray-500">{pick("My Orders", "আমার অর্ডার")}</div>
+            </Link>
+            <Link href="/account/wishlist" className="border-r border-gray-100">
+              <div className="text-base font-extrabold text-brand-red">{wishCount}</div>
+              <div className="text-[11px] text-gray-500">{pick("My Wishlist", "পছন্দের তালিকা")}</div>
+            </Link>
+            <Link href="/account/coupons">
+              <div className="text-base font-extrabold text-gray-900">1</div>
+              <div className="text-[11px] text-gray-500">{pick("Coupons", "কুপন")}</div>
+            </Link>
+          </div>
+
+          {/* 5-Column My Services Grid */}
+          <div className="rounded-2xl bg-white p-3.5 shadow-sm border border-gray-100">
+            <h2 className="text-sm font-extrabold text-gray-900 mb-3 px-1">
+              {pick("My Services", "আমার সার্ভিসসমূহ")}
+            </h2>
+            <div className="grid grid-cols-5 gap-y-4 gap-x-1">
+              {services.map((s) => {
+                const Icon = s.icon;
+                return (
+                  <Link key={s.label} href={s.href} className="flex flex-col items-center text-center">
+                    <div className={`flex h-11 w-11 items-center justify-center rounded-full ${s.bg}`}>
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <span className="mt-1.5 text-[10.5px] font-semibold text-gray-800 leading-tight line-clamp-2">
+                      {s.label}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Dark Vendor Banner */}
+          <Link
+            href="/seller"
+            className="flex items-center justify-between rounded-2xl bg-gradient-to-r from-zinc-900 to-zinc-800 p-4 text-white shadow-sm"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-brand-red">
+                <Store className="h-6 w-6" />
+              </div>
+              <div>
+                <div className="text-sm font-extrabold">{pick("Vendor Dashboard", "সেলার ড্যাশবোর্ড")}</div>
+                <div className="text-[11px] text-gray-300">{pick("Sell your products across Kushtia & BD", "কুষ্টিয়া ও সারাদেশে আপনার পণ্য বিক্রি করুন")}</div>
+              </div>
+            </div>
+            <span className="rounded-full bg-white px-3.5 py-1.5 text-xs font-extrabold text-gray-900">
+              {pick("Open", "খুলুন")}
+            </span>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+==================== src\app\(auth)\login\page.tsx ====================
+"use client";
+import { useState } from "react";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+
+export default function LoginPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const onLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setMsg(null);
+    const sb = getSupabaseBrowserClient();
+    if (!sb) {
+      setMsg("Add NEXT_PUBLIC_SUPABASE_URL & ANON_KEY in .env.local first.");
+      setBusy(false);
+      return;
+    }
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    setMsg(error ? error.message : "Signed in! Redirecting...");
+    if (!error) window.location.href = "/";
+    setBusy(false);
+  };
+
+  return (
+    <div className="mx-auto max-w-md my-10 rounded-2xl bg-white p-6 border shadow-sm">
+      <h1 className="text-xl font-black text-gray-900">Sign in to HowaBazar</h1>
+      <p className="text-xs text-gray-500 mt-1">Same account works on HowaBazar App &amp; Web</p>
+      <form onSubmit={onLogin} className="mt-4 space-y-3">
+        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" className="w-full rounded-lg border px-3 py-2.5 text-sm" />
+        <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" className="w-full rounded-lg border px-3 py-2.5 text-sm" />
+        {msg && <p className="text-xs font-semibold text-brand-red">{msg}</p>}
+        <button type="submit" disabled={busy} className="w-full rounded-lg bg-brand-red py-2.5 text-sm font-bold text-white">{busy ? "Signing in..." : "Sign In"}</button>
+      </form>
+    </div>
+  );
+}
+
+==================== TREE SRC ====================
+src\middleware.ts
+src\app\error.tsx
+src\app\globals.css
+src\app\layout.tsx
+src\app\not-found.tsx
+src\app\(account)\account\page.tsx
+src\app\(account)\account\addresses\page.tsx
+src\app\(account)\account\coupons\page.tsx
+src\app\(account)\account\messages\page.tsx
+src\app\(account)\account\orders\page.tsx
+src\app\(account)\account\orders\[id]\page.tsx
+src\app\(account)\account\reviews\page.tsx
+src\app\(account)\account\wishlist\page.tsx
+src\app\(auth)\login\page.tsx
+src\app\(mall)\page.tsx
+src\app\(mall)\cart\page.tsx
+src\app\(mall)\category\[slug]\page.tsx
+src\app\(mall)\checkout\page.tsx
+src\app\(mall)\combos\page.tsx
+src\app\(mall)\deals\page.tsx
+src\app\(mall)\product\[id]\page.tsx
+src\app\(mall)\search\page.tsx
+src\app\(mall)\shop\page.tsx
+src\app\(mall)\shop\[id]\page.tsx
+src\app\(mall)\trending\page.tsx
+src\app\(market)\market\page.tsx
+src\app\(market)\market\ad\[id]\page.tsx
+src\app\(market)\market\category\[slug]\page.tsx
+src\app\(market)\market\post-ad\page.tsx
+src\app\(market)\market\seller\[id]\page.tsx
+src\app\(vendor)\seller\page.tsx
+src\app\(vendor)\seller\dashboard\page.tsx
+src\app\(vendor)\seller\earnings\page.tsx
+src\app\(vendor)\seller\orders\page.tsx
+src\app\(vendor)\seller\products\page.tsx
+src\app\(vendor)\seller\products\[id]\page.tsx
+src\app\(vendor)\seller\settings\page.tsx
+src\app\api\checkout\route.ts
+src\app\api\health\route.ts
+src\app\api\mall\sections\route.ts
+src\app\api\mall\tab\route.ts
+src\app\api\revalidate\route.ts
+src\components\common\CountdownBadge.tsx
+src\components\common\LazyWebPImage.tsx
+src\components\common\PriceTag.tsx
+src\components\common\ScrollToTopButton.tsx
+src\components\common\SkeletonLoaders.tsx
+src\components\layout\AppShell.tsx
+src\components\layout\DesktopFooter.tsx
+src\components\layout\DesktopHeader.tsx
+src\components\layout\DesktopQuickDock.tsx
+src\components\layout\DesktopSubNav.tsx
+src\components\layout\MobileBottomNav.tsx
+src\components\layout\MobileMallHeader.tsx
+src\components\mall\cart\CartView.tsx
+src\components\mall\category\ShajgojCategoryView.tsx
+src\components\mall\checkout\DarazAddressForm.tsx
+src\components\mall\checkout\DarazCheckoutView.tsx
+src\components\mall\home\CategoryCircleStrip.tsx
+src\components\mall\home\CategoryQuadGrid.tsx
+src\components\mall\home\DealOfTheDaySection.tsx
+src\components\mall\home\FlashSaleRail.tsx
+src\components\mall\home\HeroShowcase.tsx
+src\components\mall\home\MallHomeView.tsx
+src\components\mall\home\MegaProductGrid.tsx
+src\components\mall\home\ProductCardDesktop.tsx
+src\components\mall\home\ProductCardMobile.tsx
+src\components\mall\product\ProductDetailView.tsx
+src\components\mall\product\ProductGallery.tsx
+src\components\mall\product\ReviewSection.tsx
+src\components\mall\product\VariantSelector.tsx
+src\components\mall\vendor\VendorStoreView.tsx
+src\components\market\MarketAdCard.tsx
+src\components\market\MarketHeroBanner.tsx
+src\components\market\MarketHomeView.tsx
+src\core\config\backend.ts
+src\core\config\env.ts
+src\core\config\regions.ts
+src\core\domain\auth\UserSession.ts
+src\core\domain\mall\Address.ts
+src\core\domain\mall\Cart.ts
+src\core\domain\mall\Category.ts
+src\core\domain\mall\Coupon.ts
+src\core\domain\mall\HomeSection.ts
+src\core\domain\mall\Order.ts
+src\core\domain\mall\Product.ts
+src\core\domain\mall\Review.ts
+src\core\domain\mall\Vendor.ts
+src\core\domain\market\MarketAd.ts
+src\core\i18n\dictionary.ts
+src\core\i18n\useTranslation.ts
+src\core\ports\AddressPort.ts
+src\core\ports\AuthPort.ts
+src\core\ports\CartPort.ts
+src\core\ports\CategoryPort.ts
+src\core\ports\CheckoutPort.ts
+src\core\ports\HomePort.ts
+src\core\ports\MarketPort.ts
+src\core\ports\OrderPort.ts
+src\core\ports\ProductPort.ts
+src\core\ports\VendorPort.ts
+src\core\security\headers.ts
+src\core\security\idempotency.ts
+src\core\security\rateLimiter.ts
+src\core\security\sanitizer.ts
+src\core\security\validators.ts
+src\core\utils\discountCalculator.ts
+src\core\utils\fallbackShowcase.ts
+src\core\utils\imageCompressor.ts
+src\core\utils\localAssets.ts
+src\core\utils\localImages.ts
+src\core\utils\priceFormatter.ts
+src\core\utils\seo.ts
+src\hooks\useDebounce.ts
+src\hooks\useIntersectionLazy.ts
+src\infrastructure\RepositoryProvider.ts
+src\infrastructure\cache\memoryCache.ts
+src\infrastructure\rust-api\httpClient.ts
+src\infrastructure\rust-api\repositories\RustHomeRepo.ts
+src\infrastructure\rust-api\repositories\RustOrderRepo.ts
+src\infrastructure\rust-api\repositories\RustProductRepo.ts
+src\infrastructure\supabase\client.ts
+src\infrastructure\supabase\middleware.ts
+src\infrastructure\supabase\server.ts
+src\infrastructure\supabase\mappers\mallMappers.ts
+src\infrastructure\supabase\mappers\marketMappers.ts
+src\infrastructure\supabase\repositories\SupabaseAddressRepo.ts
+src\infrastructure\supabase\repositories\SupabaseCartRepo.ts
+src\infrastructure\supabase\repositories\SupabaseCategoryRepo.ts
+src\infrastructure\supabase\repositories\SupabaseCheckoutRepo.ts
+src\infrastructure\supabase\repositories\SupabaseHomeRepo.ts
+src\infrastructure\supabase\repositories\SupabaseMarketRepo.ts
+src\infrastructure\supabase\repositories\SupabaseOrderRepo.ts
+src\infrastructure\supabase\repositories\SupabaseProductRepo.ts
+src\infrastructure\supabase\repositories\SupabaseVendorRepo.ts
+src\state\useAppPrefsStore.ts
+src\state\useCartStore.ts
+src\state\useWishlistStore.ts

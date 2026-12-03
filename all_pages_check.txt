@@ -1,0 +1,1221 @@
+=== ALL ROUTES IN src/app ===
+src\app\error.tsx
+src\app\globals.css
+src\app\layout.tsx
+src\app\not-found.tsx
+src\app\(account)\account\page.tsx
+src\app\(account)\account\addresses\page.tsx
+src\app\(account)\account\coupons\page.tsx
+src\app\(account)\account\messages\page.tsx
+src\app\(account)\account\orders\page.tsx
+src\app\(account)\account\orders\[id]\page.tsx
+src\app\(account)\account\reviews\page.tsx
+src\app\(account)\account\wishlist\page.tsx
+src\app\(auth)\login\page.tsx
+src\app\(mall)\page.tsx
+src\app\(mall)\cart\page.tsx
+src\app\(mall)\category\[slug]\page.tsx
+src\app\(mall)\checkout\page.tsx
+src\app\(mall)\combos\page.tsx
+src\app\(mall)\deals\page.tsx
+src\app\(mall)\product\[id]\page.tsx
+src\app\(mall)\search\page.tsx
+src\app\(mall)\shop\page.tsx
+src\app\(mall)\shop\[id]\page.tsx
+src\app\(mall)\trending\page.tsx
+src\app\(vendor)\seller\page.tsx
+src\app\(vendor)\seller\dashboard\page.tsx
+src\app\(vendor)\seller\earnings\page.tsx
+src\app\(vendor)\seller\orders\page.tsx
+src\app\(vendor)\seller\products\page.tsx
+src\app\(vendor)\seller\products\[id]\page.tsx
+src\app\(vendor)\seller\settings\page.tsx
+src\app\api\checkout\route.ts
+src\app\api\health\route.ts
+src\app\api\mall\sections\route.ts
+src\app\api\mall\tab\route.ts
+src\app\api\revalidate\route.ts
+src\app\auth\callback\route.ts
+
+=== NEXT CONFIG & MIDDLEWARE ===
+--- next.config.ts ---
+import type { NextConfig } from "next";
+
+const securityHeaders = [
+  { key: "X-DNS-Prefetch-Control", value: "on" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
+];
+
+const nextConfig: NextConfig = {
+  devIndicators: false,
+  poweredByHeader: false,
+  compress: true,
+  images: {
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 60 * 60 * 24 * 7,
+    remotePatterns: [
+      { protocol: "https", hostname: "**.supabase.co" },
+      { protocol: "https", hostname: "**" },
+    ],
+  },
+  async headers() {
+    return [{ source: "/(.*)", headers: securityHeaders }];
+  },
+};
+
+export default nextConfig;
+--- src\middleware.ts ---
+import { NextRequest, NextResponse } from "next/server";
+import { checkRateLimit } from "@/core/security/rateLimiter";
+
+const PROTECTED_PREFIXES = ["/account", "/checkout", "/seller/dashboard", "/seller/products", "/seller/orders", "/seller/earnings", "/seller/settings"];
+
+export function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // 1. Edge Rate Limiting for API routes
+  if (pathname.startsWith("/api/")) {
+    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "anon";
+    const rl = checkRateLimit(`api:${ip}`, 90, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Too many requests. Please slow down." },
+        { status: 429, headers: { "Retry-After": "60" } }
+      );
+    }
+
+    // CSRF Origin guard for state-mutating API calls
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      const origin = request.headers.get("origin");
+      const host = request.headers.get("host");
+      if (origin && host && !origin.includes(host)) {
+        return NextResponse.json({ error: "Forbidden origin" }, { status: 403 });
+      }
+    }
+  }
+
+  // 2. Protected route hint check (full JWT verification happens in Server/Supabase layer)
+  if (PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))) {
+    const hasSessionCookie = request.cookies
+      .getAll()
+      .some((c) => c.name.includes("auth-token") || c.name.includes("hb_session"));
+    if (!hasSessionCookie) {
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("next", pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+};
+
+==================== src\app\(mall)\cart\page.tsx ====================
+"use client";
+
+import Link from "next/link";
+import { Trash2, Minus, Plus, ShieldCheck } from "lucide-react";
+import { useCartStore } from "@/state/useCartStore";
+import { formatTaka } from "@/core/utils/priceFormatter";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+export default function CartPage() {
+  const { pick } = useTranslation();
+  const items = useCartStore((s) => s.items);
+  const updateQty = useCartStore((s) => s.updateQty);
+  const removeItem = useCartStore((s) => s.removeItem);
+
+  const count = items.reduce((s, i) => s + i.quantity, 0);
+  const subtotal = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+
+  return (
+    <div className="mx-auto max-w-[1100px] px-3 py-5">
+      <div className="flex items-center justify-between rounded-t-xl bg-white px-4 py-3 border-b">
+        <h1 className="text-lg font-extrabold text-gray-900">
+          {pick(`Shopping Cart (${count})`, `শপিং কার্ট (${count})`)}
+        </h1>
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700">
+          <ShieldCheck className="h-4 w-4" />
+          {pick("100% Authentic • Cash on Delivery", "১০০% আসল পণ্য • ক্যাশ অন ডেলিভারি")}
+        </span>
+      </div>
+
+      {items.length === 0 ? (
+        <div className="rounded-b-xl bg-white p-12 text-center shadow-sm">
+          <div className="text-5xl mb-3">🛒</div>
+          <p className="text-sm text-gray-500">{pick("Your cart is empty", "আপনার কার্ট খালি")}</p>
+          <Link href="/" className="mt-4 inline-block rounded-lg bg-brand-red px-6 py-2.5 text-sm font-bold text-white">
+            {pick("Start Shopping", "শপিং শুরু করুন")}
+          </Link>
+        </div>
+      ) : (
+        <div className="mt-3 grid lg:grid-cols-12 gap-4">
+          <div className="lg:col-span-8 space-y-2.5">
+            {items.map((item) => (
+              <div key={item.id} className="flex gap-3 rounded-xl bg-white p-3 border border-gray-200">
+                <Link href={`/product/${item.productId}`} className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-gray-100">
+                  <LazyWebPImage src={item.imageUrl} alt={item.title} fill className="object-cover" />
+                </Link>
+                <div className="flex flex-1 flex-col">
+                  <div className="flex items-start justify-between gap-2">
+                    <Link href={`/product/${item.productId}`} className="text-sm font-semibold text-gray-900 line-clamp-2">
+                      {item.title}
+                    </Link>
+                    <button type="button" onClick={() => removeItem(item.id)} className="text-gray-400 hover:text-brand-red p-1">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                  {item.variantLabel && (
+                    <span className="mt-1 w-fit rounded bg-gray-100 px-2 py-0.5 text-[11px] text-gray-600">{item.variantLabel}</span>
+                  )}
+                  <div className="mt-auto pt-2 flex items-center justify-between">
+                    <span className="text-base font-extrabold text-brand-red">{formatTaka(item.unitPrice)}</span>
+                    <div className="flex items-center rounded border border-gray-200 bg-gray-50">
+                      <button type="button" onClick={() => updateQty(item.id, item.quantity - 1)} className="p-1.5"><Minus className="h-3.5 w-3.5" /></button>
+                      <span className="w-8 text-center text-xs font-bold">{item.quantity}</span>
+                      <button type="button" onClick={() => updateQty(item.id, item.quantity + 1)} className="p-1.5"><Plus className="h-3.5 w-3.5" /></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="lg:col-span-4 h-fit rounded-xl bg-white p-4 border border-gray-200 shadow-sm">
+            <h2 className="text-base font-extrabold text-gray-900 mb-3">{pick("Order Summary", "অর্ডার সামারি")}</h2>
+            <div className="flex justify-between text-sm text-gray-600">
+              <span>{pick("Subtotal", "মোট মূল্য")}</span>
+              <span className="font-bold text-gray-900">{formatTaka(subtotal)}</span>
+            </div>
+            <p className="mt-1 text-xs text-gray-400">{pick("Shipping calculated at checkout", "ডেলিভারি চার্জ চেকআউটে যুক্ত হবে")}</p>
+            <Link
+              href="/checkout"
+              className="mt-4 block w-full rounded-lg bg-brand-red py-3 text-center text-sm font-extrabold text-white hover:bg-brand-redDark transition"
+            >
+              {pick(`Check Out (${count})`, `চেকআউট (${count})`)}
+            </Link>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+==================== src\app\(mall)\checkout\page.tsx ====================
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { MapPin, Plus, Truck, Ticket, Banknote, CheckCircle2, ArrowLeft } from "lucide-react";
+import { useCartStore } from "@/state/useCartStore";
+import { formatTaka } from "@/core/utils/priceFormatter";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import { useTranslation } from "@/core/i18n/useTranslation";
+import { AddressSchema } from "@/core/security/validators";
+import { createIdempotencyKey } from "@/core/security/idempotency";
+import { BD_DIVISIONS } from "@/core/config/regions";
+
+export default function CheckoutPage() {
+  const { pick } = useTranslation();
+  const items = useCartStore((s) => s.items);
+  const clearCart = useCartStore((s) => s.clearCart);
+
+  const [address, setAddress] = useState<{
+    fullName: string; phone: string; division: string; district: string; area: string; addressLine: string;
+  } | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [formErr, setFormErr] = useState<string | null>(null);
+  const [form, setForm] = useState({ fullName: "", phone: "", division: "Khulna", district: "Kushtia", area: "", addressLine: "" });
+
+  const [shippingId, setShippingId] = useState<"std" | "exp">("std");
+  const [coupon, setCoupon] = useState("");
+  const [placing, setPlacing] = useState(false);
+  const [orderId, setOrderId] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  const subtotal = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+  const shippingFee = shippingId === "exp" ? 120 : 60;
+  const total = subtotal + shippingFee;
+
+  const saveAddress = (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = AddressSchema.safeParse(form);
+    if (!res.success) {
+      setFormErr(res.error.issues[0]?.message ?? "Invalid address");
+      return;
+    }
+    setAddress(res.data);
+    setFormErr(null);
+    setFormOpen(false);
+  };
+
+  const placeOrder = async () => {
+    if (!address) {
+      setFormOpen(true);
+      return;
+    }
+    setPlacing(true);
+    setErr(null);
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          addressId: "local-address",
+          shippingId,
+          paymentMethod: "cod",
+          couponCode: coupon || null,
+          idempotencyKey: createIdempotencyKey(),
+          items,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setErr(json.error ?? "Order failed");
+      } else {
+        setOrderId(json.orderId);
+        clearCart();
+      }
+    } catch {
+      setErr("Network error. Please try again.");
+    } finally {
+      setPlacing(false);
+    }
+  };
+
+  if (orderId) {
+    return (
+      <div className="mx-auto max-w-md my-12 rounded-2xl bg-white p-8 text-center shadow-sm border">
+        <CheckCircle2 className="mx-auto h-16 w-16 text-emerald-600" />
+        <h1 className="mt-4 text-xl font-extrabold text-gray-900">{pick("Order Placed Successfully!", "অর্ডার সম্পন্ন হয়েছে!")}</h1>
+        <p className="mt-1 text-sm text-gray-500">Order #{orderId}</p>
+        <p className="mt-2 text-sm font-bold text-brand-red">{pick(`Pay ${formatTaka(total)} in Cash on Delivery`, `ডেলিভারির সময় ${formatTaka(total)} পরিশোধ করুন`)}</p>
+        <Link href="/" className="mt-6 block w-full rounded-lg bg-brand-red py-3 text-sm font-bold text-white">
+          {pick("Continue Shopping", "শপিং চালিয়ে যান")}
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-[1100px] px-3 py-4">
+      <div className="flex items-center gap-2 bg-white px-4 py-3 rounded-t-xl border-b">
+        <Link href="/cart" className="p-1 hover:bg-gray-100 rounded"><ArrowLeft className="h-5 w-5" /></Link>
+        <h1 className="text-lg font-bold text-gray-900">{pick("Checkout", "চেকআউট")}</h1>
+      </div>
+
+      {/* Daraz Address Card */}
+      <div className="mt-2 rounded-xl bg-white p-4 border border-gray-200">
+        {!address ? (
+          <button type="button" onClick={() => setFormOpen(true)} className="flex w-full items-center justify-center gap-2 py-2 text-sm font-bold text-blue-600">
+            <Plus className="h-4 w-4" /> {pick("Add Shipping Address", "ডেলিভারি ঠিকানা যোগ করুন")}
+          </button>
+        ) : (
+          <div className="flex items-start justify-between">
+            <div>
+              <div className="flex items-center gap-2 font-bold text-sm text-gray-900">
+                <MapPin className="h-4 w-4 text-blue-600" />
+                <span>{address.fullName}, {address.phone}</span>
+              </div>
+              <div className="mt-1 pl-6 text-xs text-gray-600">
+                <span className="mr-2 rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-blue-700">HOME</span>
+                {address.addressLine}, {address.area}, {address.district}, {address.division}
+              </div>
+            </div>
+            <button type="button" onClick={() => setFormOpen(true)} className="text-xs font-bold text-blue-600">EDIT</button>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-3 grid lg:grid-cols-12 gap-3">
+        <div className="lg:col-span-8 space-y-3">
+          {/* Items & Delivery Option */}
+          <div className="rounded-xl bg-white p-4 border border-gray-200 space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="rounded bg-brand-gold px-2 py-0.5 text-[10px] font-black text-gray-900">CHOICE</span>
+              <span className="text-xs font-bold text-gray-800">{pick("Delivery Option", "ডেলিভারি অপশন")}</span>
+            </div>
+            {items.map((item) => (
+              <div key={item.id} className="flex items-center gap-3 border-b pb-2.5 last:border-0">
+                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded bg-gray-100">
+                  <LazyWebPImage src={item.imageUrl} alt={item.title} fill className="object-cover" />
+                </div>
+                <div className="flex-1 text-xs">
+                  <div className="font-semibold text-gray-900 line-clamp-1">{item.title}</div>
+                  <div className="text-gray-500 mt-0.5">Qty: {item.quantity}</div>
+                </div>
+                <div className="text-sm font-bold text-gray-900">{formatTaka(item.unitPrice * item.quantity)}</div>
+              </div>
+            ))}
+            <div className="grid sm:grid-cols-2 gap-2 pt-1">
+              <button type="button" onClick={() => setShippingId("std")} className={`flex items-center justify-between rounded-lg border p-3 text-left text-xs ${shippingId === "std" ? "border-brand-red bg-brand-redSoft/40" : "border-gray-200"}`}>
+                <div className="flex items-center gap-2"><Truck className="h-4 w-4 text-brand-red" /><div><div className="font-bold">Standard Delivery</div><div className="text-gray-500">3-5 days</div></div></div>
+                <span className="font-extrabold">{formatTaka(60)}</span>
+              </button>
+              <button type="button" onClick={() => setShippingId("exp")} className={`flex items-center justify-between rounded-lg border p-3 text-left text-xs ${shippingId === "exp" ? "border-brand-red bg-brand-redSoft/40" : "border-gray-200"}`}>
+                <div className="flex items-center gap-2"><Truck className="h-4 w-4 text-amber-600" /><div><div className="font-bold">Kushtia Express</div><div className="text-gray-500">1-2 days</div></div></div>
+                <span className="font-extrabold">{formatTaka(120)}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Payment Method (Daraz Style) */}
+          <div className="rounded-xl bg-white p-4 border border-gray-200">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2 text-sm font-bold text-gray-900">
+                <Banknote className="h-4 w-4 text-blue-600" /> {pick("Payment Method", "পেমেন্ট পদ্ধতি")}
+              </div>
+              <span className="text-xs font-bold text-brand-red">{pick("Cash on Delivery", "ক্যাশ অন ডেলিভারি")}</span>
+            </div>
+            <p className="text-xs text-gray-500">• Pay in cash upon receiving your parcel. bKash, Nagad &amp; Card coming soon.</p>
+          </div>
+        </div>
+
+        {/* Summary */}
+        <div className="lg:col-span-4 h-fit rounded-xl bg-white p-4 border border-gray-200 space-y-3">
+          <div className="flex items-center gap-2 text-sm font-bold text-gray-900"><Ticket className="h-4 w-4 text-brand-red" /> {pick("Voucher & Code", "কুপন কোড")}</div>
+          <input value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder="Enter voucher code" maxLength={32} className="w-full rounded-md border border-gray-300 px-3 py-2 text-xs outline-none focus:border-brand-red" />
+          <div className="border-t pt-3 space-y-1.5 text-sm">
+            <div className="flex justify-between text-gray-600"><span>Subtotal</span><span>{formatTaka(subtotal)}</span></div>
+            <div className="flex justify-between text-gray-600"><span>Shipping Fee</span><span>{formatTaka(shippingFee)}</span></div>
+            <div className="flex justify-between font-extrabold text-base border-t pt-2"><span>Total</span><span className="text-brand-red">{formatTaka(total)}</span></div>
+          </div>
+          {err && <p className="rounded bg-red-50 p-2 text-xs text-brand-red">{err}</p>}
+          <button
+            type="button"
+            disabled={placing || items.length === 0}
+            onClick={placeOrder}
+            className="w-full rounded-lg bg-brand-red py-3 text-sm font-extrabold text-white hover:bg-brand-redDark disabled:opacity-50"
+          >
+            {placing ? "Placing Order..." : pick("Place Order", "অর্ডার করুন")}
+          </button>
+        </div>
+      </div>
+
+      {/* Daraz Add Shipping Address Modal */}
+      {formOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <form onSubmit={saveAddress} className="w-full max-w-md rounded-xl bg-white p-5 space-y-3 shadow-2xl">
+            <div className="flex items-center justify-between border-b pb-2">
+              <h3 className="font-bold text-gray-900">{pick("Add Shipping Address", "নতুন ঠিকানা যোগ করুন")}</h3>
+              <button type="button" onClick={() => setFormOpen(false)} className="text-xs font-bold text-gray-500">Close</button>
+            </div>
+            <input required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="Recipient's Name *" className="w-full rounded border px-3 py-2 text-sm" />
+            <input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone Number (01XXXXXXXXX) *" className="w-full rounded border px-3 py-2 text-sm" />
+            <div className="grid grid-cols-2 gap-2">
+              <select value={form.division} onChange={(e) => setForm({ ...form, division: e.target.value })} className="rounded border px-2 py-2 text-sm">
+                {BD_DIVISIONS.map((d) => <option key={d.slug} value={d.en}>{d.en}</option>)}
+              </select>
+              <input required value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} placeholder="District *" className="rounded border px-3 py-2 text-sm" />
+            </div>
+            <input required value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} placeholder="Area / Thana (e.g. Mirpur) *" className="w-full rounded border px-3 py-2 text-sm" />
+            <input required value={form.addressLine} onChange={(e) => setForm({ ...form, addressLine: e.target.value })} placeholder="House no. / road / village *" className="w-full rounded border px-3 py-2 text-sm" />
+            {formErr && <p className="text-xs text-brand-red font-semibold">{formErr}</p>}
+            <button type="submit" className="w-full rounded-lg bg-brand-red py-2.5 text-sm font-bold text-white">Save</button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
+
+==================== src\app\(mall)\shop\page.tsx ====================
+import Link from "next/link";
+import { MapPin, BadgeCheck, Store } from "lucide-react";
+import { repositories } from "@/infrastructure/RepositoryProvider";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import { MobileMallHeader } from "@/components/layout/MobileMallHeader";
+
+export const revalidate = 60;
+
+const SHOP_FILTERS = [
+  { key: "popular", label: "Popular" },
+  { key: "top_rated", label: "Top Rated" },
+  { key: "featured", label: "Verified" },
+  { key: "nearby", label: "Nearby" },
+  { key: "all", label: "All Shops" },
+];
+
+const SHOP_CATS = ["all", "woman", "man", "electronics", "mobile", "beauty", "jewellery", "bags", "home", "kids"];
+
+export default async function ShopsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ filter?: string; cat?: string }>;
+}) {
+  const sp = await searchParams;
+  const filter = sp.filter ?? "popular";
+  const cat = sp.cat ?? "all";
+
+  const shops = await repositories.vendor
+    .getShops({ filter, category: cat === "all" ? undefined : cat, limit: 40 })
+    .catch(() => []);
+
+  return (
+    <div className="min-h-screen bg-brand-bg">
+      <MobileMallHeader overlay={false} />
+
+      <div className="mx-auto max-w-[1440px] px-2.5 lg:px-4 py-3 space-y-2.5">
+        {/* Category Strip */}
+        <div className="flex gap-2 overflow-x-auto no-scrollbar rounded-xl bg-white px-3 py-2 border">
+          {SHOP_CATS.map((c) => (
+            <Link
+              key={c}
+              href={`/shop?filter=${filter}&cat=${c}`}
+              className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold capitalize ${
+                cat === c ? "bg-brand-red text-white" : "bg-gray-100 text-gray-700"
+              }`}
+            >
+              {c}
+            </Link>
+          ))}
+        </div>
+
+        {/* Filter Pills */}
+        <div className="flex gap-2 overflow-x-auto no-scrollbar">
+          {SHOP_FILTERS.map((f) => (
+            <Link
+              key={f.key}
+              href={`/shop?filter=${f.key}&cat=${cat}`}
+              className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${
+                filter === f.key
+                  ? "border-brand-red bg-brand-redSoft text-brand-red"
+                  : "border-gray-200 bg-white text-gray-700"
+              }`}
+            >
+              {f.label}
+            </Link>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-between rounded-xl bg-white p-3.5 border">
+          <div>
+            <h1 className="text-base lg:text-lg font-extrabold text-gray-900">Official HowaMall Stores</h1>
+            <p className="text-xs text-gray-500">Verified shops in Kushtia &amp; Bangladesh</p>
+          </div>
+          <Link href="/seller" className="rounded-full bg-brand-red px-4 py-1.5 text-xs font-bold text-white">
+            Join Vendor
+          </Link>
+        </div>
+
+        {shops.length === 0 ? (
+          <div className="rounded-xl bg-white p-10 text-center border">
+            <Store className="mx-auto h-10 w-10 text-gray-300" />
+            <p className="mt-2 text-sm text-gray-500">No stores found in this filter.</p>
+          </div>
+        ) : (
+          <>
+            <div className="lg:hidden rounded-xl bg-white p-3 grid grid-cols-5 gap-2">
+              {shops.map((v) => (
+                <Link key={v.id} href={`/shop/${v.id}`} className="flex flex-col items-center text-center">
+                  <div className="relative h-14 w-14 overflow-hidden rounded-full border border-gray-200 bg-gray-50">
+                    <LazyWebPImage src={v.logoUrl} alt={v.storeName} fill fallbackEmoji={v.storeName.slice(0, 1)} className="object-cover" />
+                  </div>
+                  <span className="mt-1 line-clamp-2 text-[10px] font-semibold text-gray-800 leading-tight">{v.storeName}</span>
+                </Link>
+              ))}
+            </div>
+
+            <div className="hidden lg:grid grid-cols-4 gap-3">
+              {shops.map((v) => (
+                <Link key={v.id} href={`/shop/${v.id}`} className="flex items-center gap-3 rounded-xl bg-white p-3.5 border border-gray-200 hover:shadow-md transition">
+                  <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-gray-100 border">
+                    <LazyWebPImage src={v.logoUrl} alt={v.storeName} fill fallbackEmoji={v.storeName.slice(0, 1)} className="object-cover" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1">
+                      <h2 className="truncate text-sm font-bold text-gray-900">{v.storeName}</h2>
+                      <BadgeCheck className="h-4 w-4 shrink-0 text-blue-500" />
+                    </div>
+                    {(v.upazila || v.district) && (
+                      <p className="mt-0.5 flex items-center gap-1 text-xs text-gray-500 truncate">
+                        <MapPin className="h-3 w-3 text-brand-red" /> {[v.upazila, v.district].filter(Boolean).join(", ")}
+                      </p>
+                    )}
+                    <p className="mt-1 text-[11px] font-semibold text-gray-600">★ {v.rating.toFixed(1)} • {v.productCount} Products</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+==================== src\app\(mall)\shop\[id]\page.tsx ====================
+import { notFound } from "next/navigation";
+import { repositories } from "@/infrastructure/RepositoryProvider";
+import { VendorStoreView } from "@/components/mall/vendor/VendorStoreView";
+
+export default async function VendorStorePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const [vendor, products] = await Promise.all([
+    repositories.vendor.getVendor(id).catch(() => null),
+    repositories.vendor.getVendorProducts(id).catch(() => []),
+  ]);
+  if (!vendor) notFound();
+  return <VendorStoreView vendor={vendor} products={products} />;
+}
+
+==================== src\app\(account)\account\addresses\page.tsx ====================
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowLeft, MapPin, Plus, Trash2 } from "lucide-react";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+import { AddressSchema } from "@/core/security/validators";
+import { BD_DIVISIONS } from "@/core/config/regions";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+interface AddrRow {
+  id: string;
+  full_name: string;
+  phone: string;
+  division: string;
+  district: string;
+  area: string;
+  address_line: string;
+  is_default: boolean;
+}
+
+export default function AddressesPage() {
+  const { pick } = useTranslation();
+  const [list, setList] = useState<AddrRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [form, setForm] = useState({ fullName: "", phone: "", division: "Khulna", district: "Kushtia", area: "", addressLine: "" });
+
+  const load = async () => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) { setLoading(false); return; }
+    const { data } = await sb.from("mall_addresses").select("*").order("is_default", { ascending: false }).order("created_at", { ascending: false });
+    if (Array.isArray(data)) setList(data as AddrRow[]);
+    setLoading(false);
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = AddressSchema.safeParse(form);
+    if (!parsed.success) { setErr(parsed.error.issues[0]?.message ?? "Invalid address"); return; }
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    const { error } = await sb.from("mall_addresses").insert({
+      full_name: parsed.data.fullName,
+      phone: parsed.data.phone,
+      division: parsed.data.division,
+      district: parsed.data.district,
+      area: parsed.data.area,
+      address_line: parsed.data.addressLine,
+      postal_code: null,
+    });
+    if (error) { setErr(error.message); return; }
+    setOpen(false);
+    setErr(null);
+    setForm({ fullName: "", phone: "", division: "Khulna", district: "Kushtia", area: "", addressLine: "" });
+    load();
+  };
+
+  const setDefault = async (id: string) => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    await sb.rpc("set_default_address", { p_id: id });
+    load();
+  };
+
+  const del = async (id: string) => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    await sb.from("mall_addresses").delete().eq("id", id);
+    load();
+  };
+
+  return (
+    <div className="mx-auto max-w-2xl px-3 py-4 space-y-3">
+      <div className="flex items-center justify-between rounded-xl bg-white px-4 py-3 border">
+        <div className="flex items-center gap-2">
+          <Link href="/account" className="p-1 rounded hover:bg-gray-100"><ArrowLeft className="h-5 w-5" /></Link>
+          <h1 className="text-lg font-extrabold text-gray-900">{pick("Address Book", "আমার ঠিকানা")}</h1>
+        </div>
+        <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1 rounded-lg bg-brand-red px-3 py-1.5 text-xs font-bold text-white">
+          <Plus className="h-4 w-4" /> {pick("Add", "যোগ করুন")}
+        </button>
+      </div>
+
+      {loading ? (
+        <div className="rounded-xl bg-white p-8 text-center text-sm text-gray-500 border">Loading...</div>
+      ) : list.length === 0 ? (
+        <div className="rounded-xl bg-white p-10 text-center text-sm text-gray-500 border">
+          {pick("No saved addresses yet.", "এখনো কোনো ঠিকানা যোগ করা হয়নি।")}
+        </div>
+      ) : (
+        list.map((a) => (
+          <div key={a.id} className={`rounded-xl bg-white p-4 border ${a.is_default ? "border-brand-red/50" : "border-gray-200"}`}>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5 font-bold text-sm text-gray-900">
+                <MapPin className="h-4 w-4 text-brand-red" />
+                <span>{a.full_name} • {a.phone}</span>
+              </div>
+              {a.is_default && <span className="rounded bg-brand-redSoft px-2 py-0.5 text-[10px] font-extrabold text-brand-red">DEFAULT</span>}
+            </div>
+            <p className="mt-1 pl-5 text-xs text-gray-600">{a.address_line}, {a.area}, {a.district}, {a.division}</p>
+            <div className="mt-3 flex items-center justify-between border-t pt-2 text-xs">
+              {!a.is_default ? (
+                <button type="button" onClick={() => setDefault(a.id)} className="font-bold text-blue-600">Set as Default</button>
+              ) : (
+                <span className="text-emerald-600 font-semibold">Default shipping address</span>
+              )}
+              <button type="button" onClick={() => del(a.id)} className="inline-flex items-center gap-1 text-gray-500 hover:text-brand-red"><Trash2 className="h-3.5 w-3.5" /> Delete</button>
+            </div>
+          </div>
+        ))
+      )}
+
+      {open && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <form onSubmit={save} className="w-full max-w-md rounded-xl bg-white p-5 space-y-3">
+            <div className="flex justify-between border-b pb-2"><h3 className="font-bold">Add Shipping Address</h3><button type="button" onClick={() => setOpen(false)} className="text-xs font-bold text-gray-500">Close</button></div>
+            <input required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="Recipient's Name *" className="w-full rounded border px-3 py-2 text-sm" />
+            <input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone (01XXXXXXXXX) *" className="w-full rounded border px-3 py-2 text-sm" />
+            <div className="grid grid-cols-2 gap-2">
+              <select value={form.division} onChange={(e) => setForm({ ...form, division: e.target.value })} className="rounded border px-2 py-2 text-sm">
+                {BD_DIVISIONS.map((d) => <option key={d.slug} value={d.en}>{d.en}</option>)}
+              </select>
+              <input required value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} placeholder="District *" className="rounded border px-3 py-2 text-sm" />
+            </div>
+            <input required value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} placeholder="Area / Thana *" className="w-full rounded border px-3 py-2 text-sm" />
+            <input required value={form.addressLine} onChange={(e) => setForm({ ...form, addressLine: e.target.value })} placeholder="House / road / village *" className="w-full rounded border px-3 py-2 text-sm" />
+            {err && <p className="text-xs text-brand-red font-semibold">{err}</p>}
+            <button type="submit" className="w-full rounded-lg bg-brand-red py-2.5 text-sm font-bold text-white">Save</button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
+
+==================== src\app\(account)\account\messages\page.tsx ====================
+"use client";
+
+import Link from "next/link";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { ArrowLeft, Send } from "lucide-react";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+
+interface Thread { id: string; title: string; last_message: string | null; unread: number }
+interface Msg { id: string; is_mine: boolean; body: string }
+
+function MessagesInner() {
+  const sp = useSearchParams();
+  const vendorParam = sp.get("vendor");
+
+  const [threads, setThreads] = useState<Thread[]>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [input, setInput] = useState("");
+
+  const loadThreads = async () => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    if (vendorParam) {
+      const { data: tid } = await sb.rpc("chat_open_thread", { p_vendor_id: vendorParam, p_product_id: null });
+      if (typeof tid === "string") setActiveId(tid);
+    }
+    const { data } = await sb.rpc("chat_threads");
+    if (Array.isArray(data)) {
+      setThreads(data as Thread[]);
+      if (!vendorParam && !activeId && data[0]) setActiveId(String((data[0] as Thread).id));
+    }
+  };
+
+  useEffect(() => { loadThreads(); }, [vendorParam]);
+
+  useEffect(() => {
+    if (!activeId) return;
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    sb.rpc("chat_messages", { p_thread_id: activeId }).then(({ data }) => {
+      if (Array.isArray(data)) setMsgs(data as Msg[]);
+    });
+    sb.rpc("chat_mark_read", { p_thread_id: activeId });
+  }, [activeId]);
+
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeId || !input.trim()) return;
+    const text = input.trim().slice(0, 1000);
+    setInput("");
+    setMsgs((m) => [...m, { id: `tmp-${Date.now()}`, is_mine: true, body: text }]);
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    await sb.rpc("chat_send", { p_thread_id: activeId, p_body: text });
+  };
+
+  return (
+    <div className="mx-auto max-w-4xl px-3 py-4">
+      <div className="flex items-center gap-2 rounded-t-xl bg-white px-4 py-3 border-b">
+        <Link href="/account" className="p-1 rounded hover:bg-gray-100"><ArrowLeft className="h-5 w-5" /></Link>
+        <h1 className="text-lg font-extrabold text-gray-900">Messages</h1>
+      </div>
+      <div className="grid md:grid-cols-12 rounded-b-xl bg-white border border-t-0 min-h-[60vh]">
+        <div className="md:col-span-4 border-r divide-y">
+          {threads.length === 0 ? (
+            <p className="p-6 text-xs text-gray-400 text-center">No chats yet. Tap Chat on any Store page.</p>
+          ) : (
+            threads.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setActiveId(t.id)}
+                className={`w-full p-3 text-left hover:bg-gray-50 ${activeId === t.id ? "bg-brand-redSoft/40" : ""}`}
+              >
+                <div className="text-sm font-bold text-gray-900">{t.title}</div>
+                <div className="text-xs text-gray-500 truncate">{t.last_message || "New chat"}</div>
+              </button>
+            ))
+          )}
+        </div>
+        <div className="md:col-span-8 flex flex-col">
+          <div className="flex-1 p-4 space-y-2 overflow-y-auto max-h-[50vh]">
+            {msgs.map((m) => (
+              <div key={m.id} className={`flex ${m.is_mine ? "justify-end" : "justify-start"}`}>
+                <div className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-xs ${m.is_mine ? "bg-brand-red text-white" : "bg-gray-100 text-gray-900"}`}>
+                  {m.body}
+                </div>
+              </div>
+            ))}
+          </div>
+          {activeId && (
+            <form onSubmit={send} className="flex gap-2 border-t p-3">
+              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type a message..." className="flex-1 rounded-full bg-gray-100 px-4 py-2 text-xs outline-none" />
+              <button type="submit" className="rounded-full bg-brand-red p-2 text-white"><Send className="h-4 w-4" /></button>
+            </form>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function MessagesPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-sm text-gray-500">Loading messages...</div>}>
+      <MessagesInner />
+    </Suspense>
+  );
+}
+
+==================== src\app\(account)\account\orders\page.tsx ====================
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowLeft, Package } from "lucide-react";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+import { formatTaka } from "@/core/utils/priceFormatter";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+interface OrderRow {
+  id: string;
+  order_number: string;
+  status: string;
+  total: number;
+  created_at: string;
+  mall_order_items: { id: string; title: string; quantity: number }[];
+}
+
+export default function OrdersPage() {
+  const { pick } = useTranslation();
+  const [orders, setOrders] = useState<OrderRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loggedIn, setLoggedIn] = useState(true);
+
+  useEffect(() => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) { setLoading(false); return; }
+    sb.auth.getUser().then(async ({ data }) => {
+      if (!data.user) { setLoggedIn(false); setLoading(false); return; }
+      const { data: rows } = await sb
+        .from("mall_orders")
+        .select("id, order_number, status, total, created_at, mall_order_items(id, title, quantity)")
+        .order("created_at", { ascending: false })
+        .limit(40);
+      if (Array.isArray(rows)) setOrders(rows as OrderRow[]);
+      setLoading(false);
+    });
+  }, []);
+
+  return (
+    <div className="mx-auto max-w-3xl px-3 py-4 space-y-3">
+      <div className="flex items-center gap-2 rounded-xl bg-white px-4 py-3 border">
+        <Link href="/account" className="p-1 rounded hover:bg-gray-100"><ArrowLeft className="h-5 w-5" /></Link>
+        <h1 className="text-lg font-extrabold text-gray-900">{pick("My Orders", "আমার অর্ডারসমূহ")}</h1>
+      </div>
+
+      {loading ? (
+        <div className="rounded-xl bg-white p-8 text-center text-sm text-gray-500 border">Loading...</div>
+      ) : !loggedIn ? (
+        <div className="rounded-xl bg-white p-8 text-center border">
+          <p className="text-sm text-gray-600">{pick("Please sign in to view your orders.", "অর্ডার দেখতে লগইন করুন।")}</p>
+          <Link href="/login" className="mt-3 inline-block rounded-lg bg-brand-red px-5 py-2 text-xs font-bold text-white">{pick("Sign In", "লগইন")}</Link>
+        </div>
+      ) : orders.length === 0 ? (
+        <div className="rounded-xl bg-white p-10 text-center border">
+          <Package className="mx-auto h-10 w-10 text-gray-300" />
+          <p className="mt-2 text-sm text-gray-500">{pick("You have no orders yet.", "আপনার এখনো কোনো অর্ডার নেই।")}</p>
+        </div>
+      ) : (
+        orders.map((o) => (
+          <Link key={o.id} href={`/account/orders/${o.id}`} className="block rounded-xl bg-white p-4 border hover:shadow-sm transition">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-extrabold text-gray-900">Order #{o.order_number}</span>
+              <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold uppercase text-amber-700">{o.status}</span>
+            </div>
+            <p className="mt-1 text-xs text-gray-500 line-clamp-1">
+              {o.mall_order_items?.map((i) => `${i.title} × ${i.quantity}`).join(", ")}
+            </p>
+            <div className="mt-2 flex items-center justify-between text-xs">
+              <span className="text-gray-400">{o.created_at?.slice(0, 10)}</span>
+              <span className="text-sm font-black text-brand-red">{formatTaka(o.total)}</span>
+            </div>
+          </Link>
+        ))
+      )}
+    </div>
+  );
+}
+
+==================== src\app\(account)\account\orders\[id]\page.tsx ====================
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+import { formatTaka } from "@/core/utils/priceFormatter";
+
+interface OrderDetail {
+  id: string;
+  order_number: string;
+  status: string;
+  payment_method: string;
+  subtotal: number;
+  discount: number;
+  shipping_fee: number;
+  total: number;
+  tracking_number: string | null;
+  address_snapshot: { full_name?: string; phone?: string; address_line?: string; area?: string; district?: string } | null;
+  mall_order_items: { id: string; title: string; variant_label: string | null; unit_price: number; quantity: number }[];
+}
+
+export default function OrderDetailPage() {
+  const params = useParams<{ id: string }>();
+  const id = params?.id ?? "";
+  const [order, setOrder] = useState<OrderDetail | null>(null);
+  const [reason, setReason] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const load = async () => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb || !id) return;
+    const { data } = await sb.from("mall_orders").select("*, mall_order_items(*)").eq("id", id).maybeSingle();
+    if (data) setOrder(data as OrderDetail);
+  };
+
+  useEffect(() => { load(); }, [id]);
+
+  const handleAction = async (rpcName: "cancel_order" | "request_return") => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb || !order) return;
+    const { error } = await sb.rpc(rpcName, { p_order_id: order.id, p_reason: reason.trim() || "Requested by buyer" });
+    setMsg(error ? error.message : "Updated successfully");
+    if (!error) load();
+  };
+
+  if (!order) {
+    return (
+      <div className="mx-auto max-w-2xl px-3 py-8 text-center text-sm text-gray-500">
+        Loading order details...
+      </div>
+    );
+  }
+
+  const canCancel = order.status === "pending" || order.status === "confirmed";
+  const canReturn = order.status === "delivered";
+
+  return (
+    <div className="mx-auto max-w-2xl px-3 py-4 space-y-3">
+      <div className="flex items-center gap-2 rounded-xl bg-white px-4 py-3 border">
+        <Link href="/account/orders" className="p-1 rounded hover:bg-gray-100"><ArrowLeft className="h-5 w-5" /></Link>
+        <h1 className="text-base font-extrabold text-gray-900">Order #{order.order_number}</h1>
+        <span className="ml-auto rounded-full bg-gray-100 px-3 py-0.5 text-xs font-bold uppercase">{order.status}</span>
+      </div>
+
+      <div className="rounded-xl bg-white p-4 border space-y-2">
+        <h2 className="text-sm font-bold text-gray-900">Items</h2>
+        {order.mall_order_items.map((item) => (
+          <div key={item.id} className="flex justify-between text-xs border-b pb-2 last:border-0">
+            <div>
+              <div className="font-semibold text-gray-900">{item.title}</div>
+              <div className="text-gray-500">{item.variant_label ? `${item.variant_label} • ` : ""}Qty: {item.quantity}</div>
+            </div>
+            <span className="font-bold">{formatTaka(item.unit_price * item.quantity)}</span>
+          </div>
+        ))}
+      </div>
+
+      {order.address_snapshot && (
+        <div className="rounded-xl bg-white p-4 border text-xs space-y-1">
+          <h2 className="text-sm font-bold text-gray-900">Delivery Address</h2>
+          <p className="font-semibold">{order.address_snapshot.full_name} • {order.address_snapshot.phone}</p>
+          <p className="text-gray-600">{[order.address_snapshot.address_line, order.address_snapshot.area, order.address_snapshot.district].filter(Boolean).join(", ")}</p>
+        </div>
+      )}
+
+      <div className="rounded-xl bg-white p-4 border text-xs space-y-1.5">
+        <div className="flex justify-between"><span>Subtotal</span><span>{formatTaka(order.subtotal)}</span></div>
+        <div className="flex justify-between"><span>Shipping</span><span>{formatTaka(order.shipping_fee)}</span></div>
+        {order.discount > 0 && <div className="flex justify-between text-emerald-700"><span>Discount</span><span>- {formatTaka(order.discount)}</span></div>}
+        <div className="flex justify-between border-t pt-2 text-sm font-extrabold"><span>Total ({order.payment_method.toUpperCase()})</span><span className="text-brand-red">{formatTaka(order.total)}</span></div>
+      </div>
+
+      {(canCancel || canReturn) && (
+        <div className="rounded-xl bg-white p-4 border space-y-2">
+          <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason (optional)" className="w-full rounded-lg border px-3 py-2 text-xs" />
+          <button
+            type="button"
+            onClick={() => handleAction(canCancel ? "cancel_order" : "request_return")}
+            className="w-full rounded-lg border border-brand-red py-2 text-xs font-bold text-brand-red hover:bg-red-50"
+          >
+            {canCancel ? "Cancel Order" : "Request Return"}
+          </button>
+          {msg && <p className="text-xs font-semibold text-gray-700">{msg}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+==================== src\app\(account)\account\wishlist\page.tsx ====================
+"use client";
+import { useWishlistStore } from "@/state/useWishlistStore";
+import { MegaProductGrid } from "@/components/mall/home/MegaProductGrid";
+
+export default function WishlistPage() {
+  const items = useWishlistStore((s) => s.items);
+  return (
+    <div className="mx-auto max-w-[1280px] px-3 py-5">
+      <h1 className="mb-4 text-lg font-extrabold text-gray-900">My Wishlist ({items.length})</h1>
+      <MegaProductGrid products={items} emptyText="Your wishlist is empty. Tap the heart icon on any product to save it." />
+    </div>
+  );
+}
+
+==================== src\app\(auth)\login\page.tsx ====================
+"use client";
+
+import { useState } from "react";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+import { useTranslation } from "@/core/i18n/useTranslation";
+import { ShieldCheck, Mail, Lock, User } from "lucide-react";
+
+export default function LoginPage() {
+  const { pick } = useTranslation();
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setMsg(null);
+    const sb = getSupabaseBrowserClient();
+    if (!sb) {
+      setMsg({ text: "Supabase URL/Key missing in .env.local", ok: false });
+      setBusy(false);
+      return;
+    }
+
+    if (mode === "login") {
+      const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
+      if (error) {
+        setMsg({ text: error.message, ok: false });
+      } else {
+        setMsg({ text: pick("Signed in! Redirecting...", "লগইন সফল!"), ok: true });
+        window.location.href = "/account";
+      }
+    } else {
+      const { error } = await sb.auth.signUp({
+        email: email.trim(),
+        password,
+        options: { data: { full_name: fullName.trim() } },
+      });
+      if (error) {
+        setMsg({ text: error.message, ok: false });
+      } else {
+        setMsg({
+          text: pick("Account created! Check your email or sign in now.", "অ্যাকাউন্ট তৈরি হয়েছে! এখন লগইন করুন।"),
+          ok: true,
+        });
+        setMode("login");
+      }
+    }
+    setBusy(false);
+  };
+
+  const handleGoogle = async () => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    await sb.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    });
+  };
+
+  return (
+    <div className="mx-auto max-w-md px-3 py-8">
+      <div className="rounded-2xl bg-white p-6 border border-gray-200 shadow-sm">
+        <div className="flex items-center gap-2 mb-1">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-red text-xs font-black text-white">HB</span>
+          <h1 className="text-xl font-black text-gray-900">
+            {mode === "login" ? pick("Sign in to HowaBazar", "হাওয়াবাজারে লগইন করুন") : pick("Create HowaBazar Account", "নতুন অ্যাকাউন্ট খুলুন")}
+          </h1>
+        </div>
+        <p className="text-xs text-gray-500">
+          {pick("Same account works across HowaBazar App & Website", "একই অ্যাকাউন্ট অ্যাপ ও ওয়েবসাইটে কাজ করবে")}
+        </p>
+
+        {/* Tabs */}
+        <div className="mt-4 grid grid-cols-2 rounded-lg bg-gray-100 p-1 text-xs font-bold">
+          <button
+            type="button"
+            onClick={() => { setMode("login"); setMsg(null); }}
+            className={`rounded-md py-2 ${mode === "login" ? "bg-white text-brand-red shadow-sm" : "text-gray-600"}`}
+          >
+            {pick("Sign In", "লগইন")}
+          </button>
+          <button
+            type="button"
+            onClick={() => { setMode("signup"); setMsg(null); }}
+            className={`rounded-md py-2 ${mode === "signup" ? "bg-white text-brand-red shadow-sm" : "text-gray-600"}`}
+          >
+            {pick("Create Account", "নতুন অ্যাকাউন্ট")}
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+          {mode === "signup" && (
+            <div className="relative">
+              <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+              <input
+                type="text"
+                required
+                minLength={2}
+                maxLength={80}
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder={pick("Full Name", "আপনার পূর্ণ নাম")}
+                className="w-full rounded-lg border border-gray-300 pl-9 pr-3 py-2.5 text-sm outline-none focus:border-brand-red"
+              />
+            </div>
+          )}
+
+          <div className="relative">
+            <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder={pick("Email address", "ইমেইল ঠিকানা")}
+              className="w-full rounded-lg border border-gray-300 pl-9 pr-3 py-2.5 text-sm outline-none focus:border-brand-red"
+            />
+          </div>
+
+          <div className="relative">
+            <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder={pick("Password (min 6 chars)", "পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)")}
+              className="w-full rounded-lg border border-gray-300 pl-9 pr-3 py-2.5 text-sm outline-none focus:border-brand-red"
+            />
+          </div>
+
+          {msg && (
+            <p className={`rounded-lg p-2.5 text-xs font-semibold ${msg.ok ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-brand-red"}`}>
+              {msg.text}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={busy}
+            className="w-full rounded-lg bg-brand-red py-2.5 text-sm font-extrabold text-white hover:bg-brand-redDark disabled:opacity-50"
+          >
+            {busy ? pick("Please wait...", "অপেক্ষা করুন...") : mode === "login" ? pick("Sign In", "লগইন করুন") : pick("Create Account", "অ্যাকাউন্ট তৈরি করুন")}
+          </button>
+        </form>
+
+        <div className="my-4 flex items-center gap-2 text-[11px] text-gray-400">
+          <span className="h-px flex-1 bg-gray-200" />
+          <span>{pick("OR", "অথবা")}</span>
+          <span className="h-px flex-1 bg-gray-200" />
+        </div>
+
+        <button
+          type="button"
+          onClick={handleGoogle}
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white py-2.5 text-sm font-bold text-gray-800 hover:bg-gray-50"
+        >
+          <span>G</span>
+          <span>{pick("Continue with Google", "Google দিয়ে লগইন করুন")}</span>
+        </button>
+
+        <p className="mt-4 flex items-center justify-center gap-1 text-[11px] text-gray-400">
+          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+          {pick("Protected by HowaBazar Security", "হাওয়াবাজার সিকিউরিটি দ্বারা সুরক্ষিত")}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+==================== src\app\(vendor)\seller\orders\page.tsx ====================
+import Link from "next/link";
+export default function SellerPortalPage() {
+  return (
+    <div className="mx-auto max-w-3xl my-6 rounded-2xl bg-white p-6 border">
+      <h1 className="text-xl font-extrabold text-gray-900">HowaMall Seller Center</h1>
+      <p className="mt-1 text-xs text-gray-500">Manage products (with client WebP compression), orders &amp; payouts.</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Link href="/seller/dashboard" className="rounded-lg bg-zinc-900 px-3 py-2 text-xs font-bold text-white">Dashboard</Link>
+        <Link href="/seller/products" className="rounded-lg border px-3 py-2 text-xs font-bold">Products</Link>
+        <Link href="/seller/orders" className="rounded-lg border px-3 py-2 text-xs font-bold">Orders</Link>
+        <Link href="/seller/earnings" className="rounded-lg border px-3 py-2 text-xs font-bold">Earnings</Link>
+        <Link href="/seller/settings" className="rounded-lg border px-3 py-2 text-xs font-bold">Settings</Link>
+      </div>
+    </div>
+  );
+}

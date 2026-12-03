@@ -1,0 +1,30 @@
+
+==================== src\app\(mall)\search\page.tsx ====================
+import Link from "next/link";
+import { repositories } from "@/infrastructure/RepositoryProvider";
+import { sanitizeSearchQuery } from "@/core/security/sanitizer";
+import { FALLBACK_PRODUCTS } from "@/core/utils/fallbackShowcase";
+import { MegaProductGrid } from "@/components/mall/home/MegaProductGrid";
+
+export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string; cat?: string }> }) {
+  const sp = await searchParams;
+  const q = sanitizeSearchQuery(sp.q ?? "", 60);
+  const cat = sp.cat && sp.cat !== "all" ? sp.cat : undefined;
+
+  const live = await repositories.product.listProducts({ query: q || undefined, categoryId: cat, limit: 36 }).catch(() => []);
+  const fallback = FALLBACK_PRODUCTS.filter((p) => (!q || p.title.toLowerCase().includes(q.toLowerCase())) && (!cat || p.comboTarget === cat || (cat === "combo" && p.isCombo)));
+  const products = live.length > 0 ? live : fallback;
+
+  return (
+    <div className="mx-auto max-w-[1440px] px-3 lg:px-4 py-5">
+      <div className="mb-4 flex items-center justify-between rounded-xl bg-white px-4 py-3 border">
+        <div>
+          <h1 className="text-base lg:text-lg font-extrabold text-gray-900">{q ? `Search results for "${q}"` : "Explore All Products"}</h1>
+          <p className="text-xs text-gray-500">{products.length} items found</p>
+        </div>
+        <Link href="/" className="text-xs font-bold text-brand-red hover:underline">Back to Home</Link>
+      </div>
+      <MegaProductGrid products={products} />
+    </div>
+  );
+}

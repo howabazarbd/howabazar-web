@@ -1,0 +1,1151 @@
+===== PATH: D:\howabazar-web\howabazar-web\src\app\(mall)\shop\[id]\page.tsx =====
+
+===== PATH: D:\howabazar-web\howabazar-web\src\app\(vendor)\seller\dashboard\page.tsx =====
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Package, ShoppingBag, Wallet, Settings, AlertTriangle, Store } from "lucide-react";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+import { formatTaka } from "@/core/utils/priceFormatter";
+
+interface Stats {
+  today_sales: number;
+  month_sales: number;
+  pending_orders: number;
+  total_products: number;
+  low_stock_count: number;
+  available_balance: number;
+}
+
+export default function SellerDashboardPage() {
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [vendor, setVendor] = useState<{ id: string; store_name: string; status: string } | null>(null);
+  const [analytics, setAnalytics] = useState<{ total_views: number; total_orders: number } | null>(null);
+
+  useEffect(() => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    sb.rpc("vendor_dashboard").then(({ data }) => { if (data) setStats(data as Stats); });
+    sb.rpc("my_vendor").then(({ data }) => { if (Array.isArray(data) && data[0]) setVendor(data[0] as { id: string; store_name: string; status: string }); });
+    sb.rpc("vendor_analytics", { p_days: 30 }).then(({ data }) => { if (data) setAnalytics(data as { total_views: number; total_orders: number }); });
+  }, []);
+
+  const sellerCode = vendor?.id ? `HB-VND-${vendor.id.replace(/-/g, "").slice(0, 6).toUpperCase()}` : "—";
+
+  return (
+    <div className="min-h-screen bg-[#EAEDED] py-6 px-4 lg:px-8">
+      <div className="mx-auto max-w-[1280px] space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-white p-5 border border-gray-200 shadow-sm">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#00453E] text-white"><Store className="h-6 w-6" /></div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-xl font-black text-gray-900">{vendor?.store_name || "Seller Center"}</h1>
+                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">{sellerCode}</span>
+              </div>
+              <p className="text-xs text-gray-500">Daraz &amp; Amazon Production Seller Portal</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/seller/products" className="rounded-full bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] px-4 py-2 text-xs font-bold text-gray-900">Manage Products</Link>
+            <Link href="/seller/orders" className="rounded-full border border-gray-300 bg-white hover:bg-gray-50 px-4 py-2 text-xs font-bold text-gray-800">Orders</Link>
+            <Link href="/seller/earnings" className="rounded-full border border-gray-300 bg-white hover:bg-gray-50 px-4 py-2 text-xs font-bold text-gray-800">Earnings</Link>
+            <Link href="/seller/settings" className="rounded-full border border-gray-300 bg-white hover:bg-gray-50 px-4 py-2 text-xs font-bold text-gray-800">Settings</Link>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
+          <div className="rounded-xl bg-[#18181B] p-4 text-white shadow-sm">
+            <div className="text-xs text-gray-300">Available Balance</div>
+            <div className="mt-1 text-2xl font-black text-amber-300">{formatTaka(stats?.available_balance ?? 0)}</div>
+          </div>
+          <div className="rounded-xl bg-white p-4 border border-gray-200">
+            <div className="text-xs text-gray-500">This Month Sales</div>
+            <div className="mt-1 text-2xl font-black text-gray-900">{formatTaka(stats?.month_sales ?? 0)}</div>
+          </div>
+          <div className="rounded-xl bg-white p-4 border border-gray-200">
+            <div className="text-xs text-gray-500">Today&apos;s Sales</div>
+            <div className="mt-1 text-2xl font-black text-[#067D62]">{formatTaka(stats?.today_sales ?? 0)}</div>
+          </div>
+          <div className="rounded-xl bg-white p-4 border border-gray-200">
+            <div className="text-xs text-gray-500">Pending Orders</div>
+            <div className="mt-1 text-2xl font-black text-[#CC0C39]">{stats?.pending_orders ?? 0}</div>
+          </div>
+          <div className="rounded-xl bg-white p-4 border border-gray-200">
+            <div className="text-xs text-gray-500">30d Views / Orders</div>
+            <div className="mt-1 text-xl font-black text-gray-900">{analytics?.total_views ?? 0} / {analytics?.total_orders ?? 0}</div>
+          </div>
+        </div>
+
+        {(stats?.low_stock_count ?? 0) > 0 && (
+          <Link href="/seller/products" className="flex items-center justify-between rounded-xl bg-amber-50 border border-amber-200 p-4 text-amber-900">
+            <div className="flex items-center gap-2 text-sm font-bold"><AlertTriangle className="h-5 w-5 text-amber-600" /> {stats?.low_stock_count} product(s) running low in stock (5 or less)</div>
+            <span className="text-xs font-bold underline">Restock now ›</span>
+          </Link>
+        )}
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Link href="/seller/products" className="rounded-xl bg-white p-5 border border-gray-200 hover:shadow-md transition space-y-2">
+            <Package className="h-7 w-7 text-[#007185]" />
+            <div className="text-base font-bold text-gray-900">Products ({stats?.total_products ?? 0})</div>
+            <p className="text-xs text-gray-600">Add new products with WebP photos, edit prices, or update stock.</p>
+          </Link>
+          <Link href="/seller/orders" className="rounded-xl bg-white p-5 border border-gray-200 hover:shadow-md transition space-y-2">
+            <ShoppingBag className="h-7 w-7 text-[#F85606]" />
+            <div className="text-base font-bold text-gray-900">Orders &amp; Courier</div>
+            <p className="text-xs text-gray-600">Confirm orders and ship via Steadfast, Pathao, RedX, or Express.</p>
+          </Link>
+          <Link href="/seller/earnings" className="rounded-xl bg-white p-5 border border-gray-200 hover:shadow-md transition space-y-2">
+            <Wallet className="h-7 w-7 text-[#067D62]" />
+            <div className="text-base font-bold text-gray-900">My Income &amp; Payouts</div>
+            <p className="text-xs text-gray-600">Track earnings and request bKash, Nagad, or Bank withdrawals.</p>
+          </Link>
+          <Link href="/seller/settings" className="rounded-xl bg-white p-5 border border-gray-200 hover:shadow-md transition space-y-2">
+            <Settings className="h-7 w-7 text-gray-700" />
+            <div className="text-base font-bold text-gray-900">Store Settings</div>
+            <p className="text-xs text-gray-600">Update store logo, banner, category, and Kushtia location.</p>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+===== PATH: D:\howabazar-web\howabazar-web\src\app\(vendor)\seller\earnings\page.tsx =====
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowLeft, Wallet } from "lucide-react";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+import { formatTaka } from "@/core/utils/priceFormatter";
+
+export default function SellerEarningsPage() {
+  const [balance, setBalance] = useState(0);
+  const [payouts, setPayouts] = useState<Array<{ id: string; amount: number; method: string; account: string; status: string; requested_at: string }>>([]);
+  const [amount, setAmount] = useState("");
+  const [method, setMethod] = useState("bkash");
+  const [account, setAccount] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const load = async () => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    sb.rpc("vendor_dashboard").then(({ data }) => {
+      if (data && typeof (data as { available_balance?: number }).available_balance === "number") {
+        setBalance((data as { available_balance: number }).available_balance);
+      }
+    });
+    sb.from("mall_vendor_payouts").select("*").order("requested_at", { ascending: false }).limit(30).then(({ data }) => {
+      if (Array.isArray(data)) setPayouts(data);
+    });
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const reqPayout = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    const { error } = await sb.rpc("request_payout", { p_amount: Number(amount), p_method: method, p_account: account.trim() });
+    setMsg(error ? error.message : "Payout requested!");
+    if (!error) { setAmount(""); setAccount(""); load(); }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#EAEDED] py-6 px-4 lg:px-8">
+      <div className="mx-auto max-w-[1100px] space-y-4">
+        <div className="flex items-center gap-3 rounded-xl bg-white p-4 border border-gray-200">
+          <Link href="/seller/dashboard" className="p-1.5 rounded-lg hover:bg-gray-100"><ArrowLeft className="h-5 w-5" /></Link>
+          <h1 className="text-lg font-extrabold text-gray-900">My Income &amp; Withdrawals</h1>
+        </div>
+
+        <div className="grid md:grid-cols-12 gap-4">
+          <div className="md:col-span-5 rounded-xl bg-white p-5 border border-gray-200 space-y-3">
+            <div className="flex items-center gap-2 text-sm font-bold text-gray-600"><Wallet className="h-4 w-4 text-[#00453E]" /> Available Balance</div>
+            <div className="text-3xl font-black text-gray-900">{formatTaka(balance)}</div>
+            <form onSubmit={reqPayout} className="space-y-2.5 pt-2 border-t">
+              <input required type="number" min={500} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount (min ৳500)" className="w-full rounded border px-3 py-2 text-sm" />
+              <select value={method} onChange={(e) => setMethod(e.target.value)} className="w-full rounded border px-3 py-2 text-sm">
+                <option value="bkash">bKash</option>
+                <option value="nagad">Nagad</option>
+                <option value="bank">Bank Transfer</option>
+              </select>
+              <input required value={account} onChange={(e) => setAccount(e.target.value)} placeholder="Account / Mobile Number *" className="w-full rounded border px-3 py-2 text-sm" />
+              {msg && <p className="text-xs font-bold text-[#007185]">{msg}</p>}
+              <button type="submit" className="w-full rounded-full bg-[#FFD814] hover:bg-[#F7CA00] py-2.5 text-xs font-bold text-gray-900">Request Withdrawal</button>
+            </form>
+          </div>
+
+          <div className="md:col-span-7 rounded-xl bg-white p-5 border border-gray-200 space-y-2.5">
+            <h2 className="text-sm font-bold text-gray-900">Payout History</h2>
+            {payouts.length === 0 ? <p className="text-xs text-gray-500">No payouts requested yet.</p> : payouts.map((p) => (
+              <div key={p.id} className="flex items-center justify-between border-b pb-2 text-xs">
+                <div>
+                  <div className="font-bold text-gray-900">{p.method.toUpperCase()} • {p.account}</div>
+                  <div className="text-gray-500">{p.requested_at?.slice(0, 10)}</div>
+                </div>
+                <div className="text-right">
+                  <div className="font-bold text-gray-900">{formatTaka(p.amount)}</div>
+                  <span className="uppercase text-[10px] font-bold text-amber-700">{p.status}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+===== PATH: D:\howabazar-web\howabazar-web\src\app\(vendor)\seller\orders\page.tsx =====
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowLeft, Truck } from "lucide-react";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+import { formatTaka } from "@/core/utils/priceFormatter";
+
+interface OrderRow {
+  id: string;
+  order_number: string;
+  status: string;
+  total: number;
+  payment_method: string;
+  tracking_number: string | null;
+  created_at: string;
+}
+
+export default function SellerOrdersPage() {
+  const [orders, setOrders] = useState<OrderRow[]>([]);
+  const [filter, setFilter] = useState<string | null>(null);
+  const [shipOrder, setShipOrder] = useState<OrderRow | null>(null);
+  const [courier, setCourier] = useState("Steadfast");
+  const [tracking, setTracking] = useState("");
+
+  const load = async () => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    const { data } = await sb.rpc("vendor_orders", { p_status: filter, p_offset: 0, p_limit: 40 });
+    if (Array.isArray(data)) setOrders(data as OrderRow[]);
+  };
+
+  useEffect(() => { load(); }, [filter]);
+
+  const advanceStatus = async (orderId: string, nextStatus: string, trk: string | null) => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    await sb.rpc("update_vendor_order_status", { p_order_id: orderId, p_status: nextStatus, p_tracking: trk });
+    load();
+  };
+
+  return (
+    <div className="min-h-screen bg-[#EAEDED] py-6 px-4 lg:px-8">
+      <div className="mx-auto max-w-[1280px] space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4 border border-gray-200">
+          <div className="flex items-center gap-3">
+            <Link href="/seller/dashboard" className="p-1.5 rounded-lg hover:bg-gray-100"><ArrowLeft className="h-5 w-5" /></Link>
+            <h1 className="text-lg font-extrabold text-gray-900">Store Orders ({orders.length})</h1>
+          </div>
+          <div className="flex gap-1.5 flex-wrap">
+            {[null, "pending", "confirmed", "processing", "shipped"].map((st) => (
+              <button
+                key={st ?? "all"}
+                type="button"
+                onClick={() => setFilter(st)}
+                className={`rounded-full px-3 py-1 text-xs font-bold capitalize ${filter === st ? "bg-[#00453E] text-white" : "bg-gray-100 text-gray-700"}`}
+              >
+                {st ?? "All"}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          {orders.map((o) => (
+            <div key={o.id} className="rounded-xl bg-white p-4 border border-gray-200 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div className="font-extrabold text-sm text-gray-900">Order #{o.order_number}</div>
+                <div className="text-xs text-gray-500">{o.created_at?.slice(0, 10)} • {o.payment_method.toUpperCase()}</div>
+                {o.tracking_number && <div className="text-xs font-semibold text-[#007185] mt-1">Tracking: {o.tracking_number}</div>}
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-base font-black text-[#B12704]">{formatTaka(o.total)}</span>
+                <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-bold uppercase">{o.status}</span>
+                {o.status === "pending" && (
+                  <button type="button" onClick={() => advanceStatus(o.id, "confirmed", null)} className="rounded-full bg-[#FFD814] hover:bg-[#F7CA00] px-4 py-1.5 text-xs font-bold text-gray-900">Confirm</button>
+                )}
+                {o.status === "confirmed" && (
+                  <button type="button" onClick={() => advanceStatus(o.id, "processing", null)} className="rounded-full bg-[#00453E] px-4 py-1.5 text-xs font-bold text-white">Process</button>
+                )}
+                {o.status === "processing" && (
+                  <button type="button" onClick={() => { setShipOrder(o); setTracking(""); }} className="inline-flex items-center gap-1 rounded-full bg-[#F85606] px-4 py-1.5 text-xs font-bold text-white"><Truck className="h-3.5 w-3.5" /> Ship</button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {shipOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-xl bg-white p-5 space-y-3 shadow-2xl">
+            <h3 className="font-bold text-gray-900">Dispatch Order #{shipOrder.order_number}</h3>
+            <select value={courier} onChange={(e) => setCourier(e.target.value)} className="w-full rounded border px-3 py-2 text-sm">
+              <option value="Steadfast">Steadfast Courier</option>
+              <option value="Pathao">Pathao Parcel</option>
+              <option value="RedX">RedX Delivery</option>
+              <option value="HowaExpress">HowaBazar Kushtia Express</option>
+            </select>
+            <input value={tracking} onChange={(e) => setTracking(e.target.value)} placeholder="Consignment / Tracking ID *" className="w-full rounded border px-3 py-2 text-sm" />
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setShipOrder(null)} className="flex-1 rounded-full border py-2 text-xs font-bold">Cancel</button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (tracking.trim().length >= 3) {
+                    advanceStatus(shipOrder.id, "shipped", `${courier}: ${tracking.trim()}`);
+                    setShipOrder(null);
+                  }
+                }}
+                className="flex-1 rounded-full bg-[#FFD814] py-2 text-xs font-bold text-gray-900"
+              >
+                Mark Shipped
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+===== PATH: D:\howabazar-web\howabazar-web\src\app\(vendor)\seller\page.tsx =====
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Store, CheckCircle2, FileText, Upload, ShieldCheck, Wallet } from "lucide-react";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+import { KUSHTIA_UPAZILAS } from "@/core/config/regions";
+
+const CATS = ["fashion", "electronics", "mobile", "home", "beauty", "jewellery", "bags", "grocery", "kids", "sports", "gifts", "others"];
+
+async function compressKycWebP(file: File): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve) => {
+    canvas.toBlob((b) => resolve(b ?? file), "image/webp", 0.85);
+  });
+}
+
+export default function SellerOnboardingPage() {
+  const [vendor, setVendor] = useState<{ id: string; store_name: string; status: string } | null>(null);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [upazila, setUpazila] = useState("Kushtia Sadar");
+  const [category, setCategory] = useState("fashion");
+  const [nid, setNid] = useState("");
+  const [nidFrontPath, setNidFrontPath] = useState<string | null>(null);
+  const [nidFrontPreview, setNidFrontPreview] = useState<string | null>(null);
+  const [nidBackPath, setNidBackPath] = useState<string | null>(null);
+  const [nidBackPreview, setNidBackPreview] = useState<string | null>(null);
+  const [tradeLic, setTradeLic] = useState("");
+  const [tradeLicPath, setTradeLicPath] = useState<string | null>(null);
+  const [payoutMethod, setPayoutMethod] = useState<"bkash" | "nagad" | "bank">("bkash");
+  const [payoutAccount, setPayoutAccount] = useState("");
+  const [desc, setDesc] = useState("");
+  const [uploadingField, setUploadingField] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    sb.rpc("my_vendor").then(({ data }) => {
+      if (Array.isArray(data) && data[0]) setVendor(data[0] as { id: string; store_name: string; status: string });
+    });
+  }, []);
+
+  const uploadKycDoc = async (field: "nid_front" | "nid_back" | "trade", file: File | null) => {
+    if (!file) return;
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    const { data: auth } = await sb.auth.getUser();
+    const uid = auth.user?.id;
+    if (!uid) {
+      setMsg("Please sign in first to upload verification documents.");
+      return;
+    }
+
+    setUploadingField(field);
+    setMsg(null);
+    const previewUrl = URL.createObjectURL(file);
+    const webp = await compressKycWebP(file);
+    const path = `${uid}/${field}_${Date.now()}.webp`;
+
+    const { error } = await sb.storage.from("mall-vendor-kyc").upload(path, webp, {
+      contentType: "image/webp",
+      upsert: true,
+    });
+
+    setUploadingField(null);
+    if (error) {
+      setMsg(error.message);
+      return;
+    }
+    if (field === "nid_front") {
+      setNidFrontPath(path);
+      setNidFrontPreview(previewUrl);
+    } else if (field === "nid_back") {
+      setNidBackPath(path);
+      setNidBackPreview(previewUrl);
+    } else {
+      setTradeLicPath(path);
+    }
+  };
+
+  const apply = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    if (nid.trim().length < 10) {
+      setMsg("Please enter a valid 10, 13, or 17 digit NID number.");
+      return;
+    }
+    if (!nidFrontPath || !nidBackPath) {
+      setMsg("Please upload both NID Front and NID Back photos (Daraz KYC Standard).");
+      return;
+    }
+
+    setBusy(true);
+    setMsg(null);
+    const { error } = await sb.rpc("apply_as_vendor", {
+      p_store_name: name.trim(),
+      p_phone: phone.trim(),
+      p_description: desc.trim(),
+    });
+    if (error) {
+      setMsg(error.message);
+      setBusy(false);
+      return;
+    }
+
+    await sb.rpc("vendor_set_location_category", {
+      p_upazila: upazila,
+      p_union_name: null,
+      p_district: upazila === "Outside Kushtia" ? "Dhaka" : "Kushtia",
+      p_primary_category: category,
+      p_latitude: null,
+      p_longitude: null,
+    });
+
+    const { error: kycErr } = await sb.rpc("vendor_submit_kyc_v2", {
+      p_nid_number: nid.trim(),
+      p_nid_front_path: nidFrontPath,
+      p_nid_back_path: nidBackPath,
+      p_trade_license_no: tradeLic.trim() || null,
+      p_trade_license_path: tradeLicPath,
+      p_payout_method: payoutMethod,
+      p_payout_account: payoutAccount.trim() || phone.trim(),
+    });
+
+    setBusy(false);
+    if (kycErr) {
+      setMsg(kycErr.message);
+      return;
+    }
+    setVendor({ id: "pending", store_name: name.trim(), status: "pending" });
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F5F6F8] py-8 px-4">
+      <div className="mx-auto max-w-2xl rounded-2xl bg-white p-6 lg:p-8 border border-gray-200 shadow-sm space-y-5">
+        <div className="flex items-center gap-3 border-b pb-4">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 text-[#F85606]"><Store className="h-6 w-6" /></div>
+          <div>
+            <h1 className="text-2xl font-black text-gray-900">HowaMall Seller Center</h1>
+            <p className="text-xs text-gray-500">Daraz-Standard Verified Onboarding • Kushtia &amp; All 64 Districts</p>
+          </div>
+        </div>
+
+        {vendor?.status === "approved" ? (
+          <div className="space-y-4">
+            <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm font-bold text-emerald-800 flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5" />
+              <span>Store Approved: {vendor.store_name} (ID: HB-VND-{vendor.id.replace(/-/g, "").slice(0, 6).toUpperCase()})</span>
+            </div>
+            <Link href="/seller/dashboard" className="block w-full rounded-full bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] py-3 text-center text-sm font-bold text-gray-900">
+              Open Seller Dashboard
+            </Link>
+          </div>
+        ) : vendor ? (
+          <div className="rounded-xl bg-amber-50 border border-amber-200 p-5 space-y-2">
+            <div className="text-sm font-extrabold text-amber-900">⏳ Application Under Review ({vendor.store_name})</div>
+            <p className="text-xs text-amber-800">Status: <strong>{vendor.status.toUpperCase()}</strong>. Our Admin team is verifying your NID &amp; store documents. You will get an instant notification once approved!</p>
+          </div>
+        ) : (
+          <form onSubmit={apply} className="space-y-4">
+            {/* Step 1: Store Info */}
+            <div className="space-y-3">
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-gray-500">1. Store Details</h2>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Store Name *" className="w-full rounded-lg border px-3 py-2.5 text-sm" />
+                <input required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Verified Mobile (01XXXXXXXXX) *" className="w-full rounded-lg border px-3 py-2.5 text-sm" />
+              </div>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full rounded-lg border px-3 py-2.5 text-sm capitalize">
+                  {CATS.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+                <select value={upazila} onChange={(e) => setUpazila(e.target.value)} className="w-full rounded-lg border px-3 py-2.5 text-sm">
+                  {KUSHTIA_UPAZILAS.map((u) => <option key={u.id} value={u.nameEn}>{u.nameEn}</option>)}
+                  <option value="Outside Kushtia">Outside Kushtia (Other BD)</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Step 2: Daraz KYC NID Front & Back Photos */}
+            <div className="rounded-xl bg-gray-50 p-4 border space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-gray-900">
+                  <FileText className="h-4 w-4 text-[#00453E]" /> 2. Identity Verification (NID Required)
+                </div>
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                  <ShieldCheck className="h-3 w-3" /> Private Encrypted
+                </span>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-2.5">
+                <input required value={nid} onChange={(e) => setNid(e.target.value)} placeholder="NID Number (10/13/17 digits) *" className="w-full rounded-lg border bg-white px-3 py-2 text-xs" />
+                <input value={tradeLic} onChange={(e) => setTradeLic(e.target.value)} placeholder="Trade License No. (optional)" className="w-full rounded-lg border bg-white px-3 py-2 text-xs" />
+              </div>
+
+              <div className="grid sm:grid-cols-3 gap-2.5">
+                <label className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-3 text-center cursor-pointer transition ${nidFrontPath ? "border-emerald-500 bg-emerald-50/40" : "border-gray-300 bg-white hover:bg-gray-50"}`}>
+                  {nidFrontPreview ? (
+                    <img src={nidFrontPreview} alt="NID Front" className="h-14 w-full object-cover rounded mb-1" />
+                  ) : (
+                    <Upload className="h-5 w-5 text-[#00453E] mb-1" />
+                  )}
+                  <span className="text-[11px] font-bold text-gray-800">
+                    {uploadingField === "nid_front" ? "Uploading..." : nidFrontPath ? "✓ NID Front" : "NID Front Photo *"}
+                  </span>
+                  <input type="file" accept="image/*" className="hidden" onChange={(e) => uploadKycDoc("nid_front", e.target.files?.[0] ?? null)} />
+                </label>
+
+                <label className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-3 text-center cursor-pointer transition ${nidBackPath ? "border-emerald-500 bg-emerald-50/40" : "border-gray-300 bg-white hover:bg-gray-50"}`}>
+                  {nidBackPreview ? (
+                    <img src={nidBackPreview} alt="NID Back" className="h-14 w-full object-cover rounded mb-1" />
+                  ) : (
+                    <Upload className="h-5 w-5 text-[#00453E] mb-1" />
+                  )}
+                  <span className="text-[11px] font-bold text-gray-800">
+                    {uploadingField === "nid_back" ? "Uploading..." : nidBackPath ? "✓ NID Back" : "NID Back Photo *"}
+                  </span>
+                  <input type="file" accept="image/*" className="hidden" onChange={(e) => uploadKycDoc("nid_back", e.target.files?.[0] ?? null)} />
+                </label>
+
+                <label className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-3 text-center cursor-pointer transition ${tradeLicPath ? "border-emerald-500 bg-emerald-50/40" : "border-gray-300 bg-white hover:bg-gray-50"}`}>
+                  <Upload className="h-5 w-5 text-gray-500 mb-1" />
+                  <span className="text-[11px] font-bold text-gray-700">
+                    {uploadingField === "trade" ? "Uploading..." : tradeLicPath ? "✓ Trade License" : "Trade License (Opt)"}
+                  </span>
+                  <input type="file" accept="image/*" className="hidden" onChange={(e) => uploadKycDoc("trade", e.target.files?.[0] ?? null)} />
+                </label>
+              </div>
+            </div>
+
+            {/* Step 3: Payout Account */}
+            <div className="rounded-xl bg-gray-50 p-4 border space-y-2.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-gray-900">
+                <Wallet className="h-4 w-4 text-[#F85606]" /> 3. Payout Account (For Earnings Withdrawal)
+              </div>
+              <div className="grid sm:grid-cols-3 gap-2.5">
+                <select value={payoutMethod} onChange={(e) => setPayoutMethod(e.target.value as "bkash" | "nagad" | "bank")} className="rounded-lg border bg-white px-3 py-2 text-xs font-semibold">
+                  <option value="bkash">bKash Personal/Merchant</option>
+                  <option value="nagad">Nagad Account</option>
+                  <option value="bank">Bank Account</option>
+                </select>
+                <input required value={payoutAccount} onChange={(e) => setPayoutAccount(e.target.value)} placeholder="Account / Wallet Number *" className="sm:col-span-2 rounded-lg border bg-white px-3 py-2 text-xs" />
+              </div>
+            </div>
+
+            <textarea value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Describe what you sell (optional)" rows={2} className="w-full rounded-lg border px-3 py-2 text-sm" />
+            {msg && <p className="text-xs font-bold text-brand-red">{msg}</p>}
+            <button type="submit" disabled={busy || uploadingField !== null} className="w-full rounded-full bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] py-3 text-sm font-bold text-gray-900 disabled:opacity-50">
+              {busy ? "Submitting..." : "Submit Application & KYC for Approval"}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
+===== PATH: D:\howabazar-web\howabazar-web\src\app\(vendor)\seller\products\[id]\page.tsx =====
+
+===== PATH: D:\howabazar-web\howabazar-web\src\app\(vendor)\seller\products\page.tsx =====
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowLeft, Plus, Trash2, Eye, EyeOff, Upload } from "lucide-react";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+import { formatTaka } from "@/core/utils/priceFormatter";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+
+interface ProductRow {
+  id: string;
+  title: string;
+  image_url: string | null;
+  price: number;
+  stock: number;
+  active: boolean;
+}
+
+const CAT_SLUGS = ["woman", "man", "kids", "shoes", "bags", "jewellery", "beauty", "mobile", "electronics", "home", "sports", "gifts", "underwear", "others"];
+
+async function compressToWebP(file: File): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1080 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve) => {
+    canvas.toBlob((b) => resolve(b ?? file), "image/webp", 0.82);
+  });
+}
+
+export default function SellerProductsPage() {
+  const [rows, setRows] = useState<ProductRow[]>([]);
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [desc, setDesc] = useState("");
+  const [cat, setCat] = useState("woman");
+  const [price, setPrice] = useState("");
+  const [oldPrice, setOldPrice] = useState("");
+  const [stock, setStock] = useState("10");
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const load = async () => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    const { data } = await sb.rpc("vendor_product_rows", { p_offset: 0, p_limit: 50 });
+    if (Array.isArray(data)) setRows(data as ProductRow[]);
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const handleUpload = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    const { data: auth } = await sb.auth.getUser();
+    const uid = auth.user?.id;
+    if (!uid) return;
+    setUploading(true);
+    const uploaded: string[] = [];
+    for (const f of Array.from(files).slice(0, 6)) {
+      const webp = await compressToWebP(f);
+      const path = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.webp`;
+      const { error } = await sb.storage.from("mall-vendor").upload(path, webp, { contentType: "image/webp" });
+      if (!error) {
+        const { data } = sb.storage.from("mall-vendor").getPublicUrl(path);
+        if (data?.publicUrl) uploaded.push(data.publicUrl);
+      }
+    }
+    setImageUrls((prev) => [...prev, ...uploaded].slice(0, 8));
+    setUploading(false);
+  };
+
+  const saveProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    if (imageUrls.length === 0) { setMsg("Upload at least 1 product image."); return; }
+    setSaving(true);
+    setMsg(null);
+    const { error } = await sb.rpc("save_vendor_product", {
+      p_id: null,
+      p_title: title.trim(),
+      p_description: desc.trim(),
+      p_category_id: cat,
+      p_price: Number(price),
+      p_old_price: oldPrice ? Number(oldPrice) : null,
+      p_stock: Number(stock),
+      p_image_urls: imageUrls,
+      p_active: true,
+    });
+    setSaving(false);
+    if (error) { setMsg(error.message); return; }
+    setOpen(false);
+    setTitle(""); setDesc(""); setPrice(""); setOldPrice(""); setStock("10"); setImageUrls([]);
+    load();
+  };
+
+  const toggleActive = async (r: ProductRow) => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    await sb.rpc("vendor_set_product_active", { p_id: r.id, p_active: !r.active });
+    load();
+  };
+
+  const deleteProd = async (id: string) => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    await sb.rpc("vendor_delete_product", { p_id: id });
+    load();
+  };
+
+  return (
+    <div className="min-h-screen bg-[#EAEDED] py-6 px-4 lg:px-8">
+      <div className="mx-auto max-w-[1280px] space-y-4">
+        <div className="flex items-center justify-between rounded-xl bg-white p-4 border border-gray-200">
+          <div className="flex items-center gap-3">
+            <Link href="/seller/dashboard" className="p-1.5 rounded-lg hover:bg-gray-100"><ArrowLeft className="h-5 w-5" /></Link>
+            <h1 className="text-lg font-extrabold text-gray-900">Manage Products ({rows.length})</h1>
+          </div>
+          <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 rounded-full bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] px-4 py-2 text-xs font-bold text-gray-900">
+            <Plus className="h-4 w-4" /> Add Product
+          </button>
+        </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {rows.map((r) => (
+            <div key={r.id} className="flex gap-3 rounded-xl bg-white p-3.5 border border-gray-200">
+              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-gray-100">
+                <LazyWebPImage src={r.image_url} alt={r.title} fill sizes="90px" className="object-cover" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="truncate text-sm font-bold text-gray-900">{r.title}</div>
+                <div className="text-sm font-black text-[#B12704] mt-0.5">{formatTaka(r.price)}</div>
+                <div className="text-xs text-gray-500 mt-0.5">Stock: {r.stock} • {r.active ? "Active" : "Hidden"}</div>
+                <div className="mt-2 flex gap-2">
+                  <button type="button" onClick={() => toggleActive(r)} className="inline-flex items-center gap-1 rounded border px-2.5 py-1 text-[11px] font-semibold hover:bg-gray-50">
+                    {r.active ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                    {r.active ? "Hide" : "Show"}
+                  </button>
+                  <button type="button" onClick={() => deleteProd(r.id)} className="inline-flex items-center gap-1 rounded border border-red-200 px-2.5 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50">
+                    <Trash2 className="h-3 w-3" /> Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {open && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
+          <form onSubmit={saveProduct} className="w-full max-w-lg rounded-xl bg-white p-5 space-y-3 shadow-2xl">
+            <div className="flex justify-between border-b pb-2">
+              <h2 className="font-bold text-gray-900">Add New Product (Auto WebP)</h2>
+              <button type="button" onClick={() => setOpen(false)} className="text-xs font-bold text-gray-500">Close</button>
+            </div>
+            <input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Product Title *" className="w-full rounded border px-3 py-2 text-sm" />
+            <div className="grid grid-cols-2 gap-2">
+              <select value={cat} onChange={(e) => setCat(e.target.value)} className="rounded border px-2 py-2 text-sm capitalize">
+                {CAT_SLUGS.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+              <input required type="number" min={0} value={stock} onChange={(e) => setStock(e.target.value)} placeholder="Stock *" className="rounded border px-3 py-2 text-sm" />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <input required type="number" min={1} value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Selling Price (৳) *" className="rounded border px-3 py-2 text-sm" />
+              <input type="number" min={1} value={oldPrice} onChange={(e) => setOldPrice(e.target.value)} placeholder="Old Price (optional)" className="rounded border px-3 py-2 text-sm" />
+            </div>
+            <textarea value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Description" rows={3} className="w-full rounded border px-3 py-2 text-sm" />
+            <label className="flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-gray-300 p-4 text-xs font-bold text-gray-700 cursor-pointer hover:bg-gray-50">
+              <Upload className="h-4 w-4 text-[#00453E]" />
+              <span>{uploading ? "Compressing & Uploading WebP..." : `Upload Photos (${imageUrls.length}/8)`}</span>
+              <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => handleUpload(e.target.files)} />
+            </label>
+            {msg && <p className="text-xs font-bold text-red-600">{msg}</p>}
+            <button type="submit" disabled={saving || uploading} className="w-full rounded-full bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] py-2.5 text-sm font-bold text-gray-900">
+              {saving ? "Saving..." : "Publish Product"}
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
+
+===== PATH: D:\howabazar-web\howabazar-web\src\app\(vendor)\seller\settings\page.tsx =====
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+import { KUSHTIA_UPAZILAS } from "@/core/config/regions";
+
+export default function SellerSettingsPage() {
+  const [storeName, setStoreName] = useState("");
+  const [desc, setDesc] = useState("");
+  const [upazila, setUpazila] = useState("Kushtia Sadar");
+  const [cat, setCat] = useState("fashion");
+  const [msg, setMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    sb.rpc("my_vendor").then(({ data }) => {
+      const v = Array.isArray(data) ? (data[0] as { store_name?: string; description?: string; upazila?: string; primary_category?: string } | undefined) : null;
+      if (v) {
+        setStoreName(v.store_name ?? "");
+        setDesc(v.description ?? "");
+        if (v.upazila) setUpazila(v.upazila);
+        if (v.primary_category) setCat(v.primary_category);
+      }
+    });
+  }, []);
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    const { error } = await sb.rpc("vendor_update_store_v2", {
+      p_store_name: storeName.trim(),
+      p_description: desc.trim(),
+      p_logo_url: null,
+      p_banner_url: null,
+      p_upazila: upazila,
+      p_union_name: null,
+      p_district: "Kushtia",
+      p_primary_category: cat,
+    });
+    setMsg(error ? error.message : "Store settings saved!");
+  };
+
+  return (
+    <div className="min-h-screen bg-[#EAEDED] py-6 px-4 lg:px-8">
+      <div className="mx-auto max-w-2xl space-y-4">
+        <div className="flex items-center gap-3 rounded-xl bg-white p-4 border border-gray-200">
+          <Link href="/seller/dashboard" className="p-1.5 rounded-lg hover:bg-gray-100"><ArrowLeft className="h-5 w-5" /></Link>
+          <h1 className="text-lg font-extrabold text-gray-900">Store Settings</h1>
+        </div>
+
+        <form onSubmit={save} className="rounded-xl bg-white p-5 border border-gray-200 space-y-3.5">
+          <div>
+            <label className="block text-xs font-bold text-gray-700 mb-1">Store Name</label>
+            <input required value={storeName} onChange={(e) => setStoreName(e.target.value)} className="w-full rounded border px-3 py-2 text-sm" />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-gray-700 mb-1">Upazila</label>
+              <select value={upazila} onChange={(e) => setUpazila(e.target.value)} className="w-full rounded border px-3 py-2 text-sm">
+                {KUSHTIA_UPAZILAS.map((u) => <option key={u.id} value={u.nameEn}>{u.nameEn}</option>)}
+                <option value="Outside Kushtia">Outside Kushtia</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-700 mb-1">Primary Category</label>
+              <select value={cat} onChange={(e) => setCat(e.target.value)} className="w-full rounded border px-3 py-2 text-sm capitalize">
+                {["fashion", "electronics", "mobile", "home", "beauty", "jewellery", "bags", "grocery", "kids", "sports", "gifts", "others"].map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-gray-700 mb-1">About Your Store</label>
+            <textarea rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} className="w-full rounded border px-3 py-2 text-sm" />
+          </div>
+          {msg && <p className="text-xs font-bold text-[#007185]">{msg}</p>}
+          <button type="submit" className="w-full rounded-full bg-[#FFD814] hover:bg-[#F7CA00] py-2.5 text-sm font-bold text-gray-900">Save Settings</button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+===== PATH: D:\howabazar-web\howabazar-web\src\components\mall\vendor\VendorStoreView.tsx =====
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { BadgeCheck, MapPin, Phone, MessageSquare, Plus, Check } from "lucide-react";
+import type { Vendor } from "@/core/domain/mall/Vendor";
+import type { MallProduct } from "@/core/domain/mall/Product";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import { MegaProductGrid } from "@/components/mall/home/MegaProductGrid";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+export function VendorStoreView({ vendor, products }: { vendor: Vendor; products: MallProduct[] }) {
+  const { pick } = useTranslation();
+  const [tab, setTab] = useState<"products" | "reviews" | "about">("products");
+  const [following, setFollowing] = useState(false);
+  const [followers, setFollowers] = useState(vendor.followerCount);
+  const [phone, setPhone] = useState<string | null>(null);
+  const [reviews, setReviews] = useState<{ id: string; user_name: string; rating: number; comment: string; product_title: string }[]>([]);
+
+  useEffect(() => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    sb.rpc("vendor_contact_phone", { p_vendor_id: vendor.id }).then(({ data }) => {
+      if (typeof data === "string" && data) setPhone(data);
+    });
+    sb.rpc("vendor_reviews", { p_vendor_id: vendor.id, p_limit: 20, p_offset: 0 }).then(({ data }) => {
+      if (Array.isArray(data)) setReviews(data);
+    });
+    sb.from("mall_vendor_follows").select("vendor_id").eq("vendor_id", vendor.id).limit(1).then(({ data }) => {
+      if (Array.isArray(data) && data.length > 0) setFollowing(true);
+    });
+  }, [vendor.id]);
+
+  const toggleFollow = async () => {
+    const next = !following;
+    setFollowing(next);
+    setFollowers((f) => Math.max(0, f + (next ? 1 : -1)));
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    await sb.rpc("set_vendor_following", { p_vendor_id: vendor.id, p_follow: next });
+  };
+
+  return (
+    <div className="w-full px-2.5 lg:px-6 py-3 space-y-3">
+      <div className="overflow-hidden rounded-2xl bg-white border border-gray-200">
+        <div className="relative h-36 lg:h-52 w-full bg-gray-100">
+          <LazyWebPImage src={vendor.bannerUrl} alt={vendor.storeName} fill fallbackEmoji="🏪" className="object-cover" />
+        </div>
+
+        <div className="p-4 space-y-3">
+          <div className="flex items-center gap-3">
+            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-white shadow bg-gray-100">
+              <LazyWebPImage src={vendor.logoUrl} alt={vendor.storeName} fill fallbackEmoji={vendor.storeName.slice(0, 1)} className="object-cover" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <h1 className="truncate text-lg font-extrabold text-gray-900">{vendor.storeName}</h1>
+                <BadgeCheck className="h-5 w-5 shrink-0 text-blue-500" />
+              </div>
+              <p className="text-xs text-gray-500 flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5 text-brand-red" />
+                {[vendor.upazila, vendor.district].filter(Boolean).join(", ") || "Bangladesh"}
+              </p>
+              <p className="text-xs font-semibold text-gray-700 mt-0.5">{followers} Followers</p>
+            </div>
+          </div>
+
+          {/* Clean Action Buttons (Daraz Store Style — Zero Overlap!) */}
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={toggleFollow}
+              className={`flex items-center justify-center gap-1 rounded-lg py-2 text-xs font-bold ${
+                following ? "bg-gray-100 text-gray-900" : "bg-brand-red text-white"
+              }`}
+            >
+              {following ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+              {following ? pick("Following", "ফলোয়িং") : pick("Follow", "ফলো")}
+            </button>
+
+            <Link
+              href={`/account/messages?vendor=${vendor.id}`}
+              className="flex items-center justify-center gap-1 rounded-lg border border-gray-300 py-2 text-xs font-bold text-gray-800"
+            >
+              <MessageSquare className="h-3.5 w-3.5" /> {pick("Chat", "চ্যাট")}
+            </Link>
+
+            {phone ? (
+              <a
+                href={`tel:${phone}`}
+                className="flex items-center justify-center gap-1 rounded-lg border border-brand-red/40 py-2 text-xs font-bold text-brand-red"
+              >
+                <Phone className="h-3.5 w-3.5" /> {pick("Call", "কল")}
+              </a>
+            ) : (
+              <div className="flex items-center justify-center rounded-lg bg-gray-50 py-2 text-xs font-semibold text-gray-500">
+                ★ {vendor.rating > 0 ? vendor.rating.toFixed(1) : "New"}
+              </div>
+            )}
+          </div>
+
+          {/* Daraz Tabs */}
+          <div className="flex border-t pt-2">
+            {(["products", "reviews", "about"] as const).map((tKey) => (
+              <button
+                key={tKey}
+                type="button"
+                onClick={() => setTab(tKey)}
+                className={`flex-1 py-2 text-xs font-bold capitalize border-b-2 ${
+                  tab === tKey ? "border-brand-red text-brand-red" : "border-transparent text-gray-500"
+                }`}
+              >
+                {tKey === "reviews" ? `Reviews (${reviews.length})` : tKey}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {tab === "products" && <MegaProductGrid products={products} emptyText="No products in this store yet." />}
+
+      {tab === "reviews" && (
+        <div className="space-y-2">
+          {reviews.length === 0 ? (
+            <div className="rounded-xl bg-white p-8 text-center text-xs text-gray-500 border">No reviews yet</div>
+          ) : (
+            reviews.map((r) => (
+              <div key={r.id} className="rounded-xl bg-white p-3.5 border">
+                <div className="flex justify-between text-xs font-bold">
+                  <span>{r.user_name}</span>
+                  <span className="text-amber-500">{"★".repeat(r.rating)}</span>
+                </div>
+                {r.comment && <p className="mt-1 text-xs text-gray-700">{r.comment}</p>}
+                <p className="mt-1 text-[11px] text-gray-400">{r.product_title}</p>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {tab === "about" && (
+        <div className="rounded-xl bg-white p-4 border space-y-2 text-xs text-gray-700">
+          <h2 className="text-sm font-extrabold text-gray-900">About {vendor.storeName}</h2>
+          <p>{vendor.description || "Verified seller on HowaMall."}</p>
+          {phone && <p className="font-semibold text-emerald-700">📞 {phone}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+===== PATH: D:\howabazar-web\howabazar-web\src\core\domain\mall\Vendor.ts =====
+export interface Vendor {
+  id: string;
+  storeName: string;
+  logoUrl: string | null;
+  bannerUrl: string | null;
+  description: string | null;
+  rating: number;
+  followerCount: number;
+  productCount: number;
+  reviewCount: number;
+  upazila: string | null;
+  unionName: string | null;
+  district: string | null;
+  primaryCategory: string;
+  isFeatured: boolean;
+  status: string;
+}
+
+export interface ShopBanner {
+  id: string;
+  placement: string;
+  imageUrl: string | null;
+  title: string | null;
+  subtitle: string | null;
+  badge: string | null;
+  ctaText: string | null;
+  actionType: string | null;
+  actionValue: string | null;
+}
+
+===== PATH: D:\howabazar-web\howabazar-web\src\core\ports\VendorPort.ts =====
+import type { MallProduct } from "../domain/mall/Product";
+import type { ShopBanner, Vendor } from "../domain/mall/Vendor";
+
+export interface VendorPort {
+  getShops(params: {
+    filter?: string;
+    category?: string;
+    upazila?: string;
+    query?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<Vendor[]>;
+  getVendor(id: string): Promise<Vendor | null>;
+  getVendorProducts(vendorId: string, page?: number): Promise<MallProduct[]>;
+  getShopBanners(placement?: string): Promise<ShopBanner[]>;
+}
+
+===== PATH: D:\howabazar-web\howabazar-web\src\infrastructure\supabase\repositories\SupabaseVendorRepo.ts =====
+import type { VendorPort } from "@/core/ports/VendorPort";
+import type { MallProduct } from "@/core/domain/mall/Product";
+import type { ShopBanner, Vendor } from "@/core/domain/mall/Vendor";
+import { sanitizeSearchQuery } from "@/core/security/sanitizer";
+import { getSupabasePublicClient } from "../server";
+import { mapProductDto, mapShopBannerDto, mapVendorDto } from "../mappers/mallMappers";
+
+export class SupabaseVendorRepo implements VendorPort {
+  async getShops(params: {
+    filter?: string;
+    category?: string;
+    upazila?: string;
+    query?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<Vendor[]> {
+    const sb = getSupabasePublicClient();
+    if (!sb) return [];
+
+    const { data, error } = await sb.rpc("get_mall_shops", {
+      p_filter: params.filter ?? "all",
+      p_category: params.category ?? null,
+      p_upazila: params.upazila ?? null,
+      p_query: params.query ? sanitizeSearchQuery(params.query, 60) : null,
+      p_limit: params.limit ?? 24,
+      p_offset: params.offset ?? 0,
+    });
+
+    if (error || !Array.isArray(data)) return [];
+    return data.map(mapVendorDto);
+  }
+
+  async getVendor(id: string): Promise<Vendor | null> {
+    const sb = getSupabasePublicClient();
+    if (!sb) return null;
+
+    const { data } = await sb
+      .from("mall_vendors")
+      .select(
+        "id, store_name, description, logo_url, banner_url, status, rating, follower_count, product_count, review_count, upazila, union_name, district, primary_category, is_featured"
+      )
+      .eq("id", id)
+      .limit(1)
+      .maybeSingle();
+
+    return data ? mapVendorDto(data) : null;
+  }
+
+  async getVendorProducts(vendorId: string, page = 0): Promise<MallProduct[]> {
+    const sb = getSupabasePublicClient();
+    if (!sb) return [];
+    const from = page * 24;
+    const { data } = await sb
+      .from("mall_products")
+      .select("id, title, image_url, price, old_price, rating, sold_count, is_combo, combo_target, combo_items")
+      .eq("vendor_id", vendorId)
+      .eq("active", true)
+      .order("created_at", { ascending: false })
+      .range(from, from + 23);
+
+    return (data ?? []).map(mapProductDto);
+  }
+
+  async getShopBanners(placement = "shop_home"): Promise<ShopBanner[]> {
+    const sb = getSupabasePublicClient();
+    if (!sb) return [];
+    const { data } = await sb
+      .from("mall_shop_banners")
+      .select("*")
+      .eq("placement", placement)
+      .eq("active", true)
+      .order("sort_order", { ascending: true });
+
+    return (data ?? []).map(mapShopBannerDto);
+  }
+}
+

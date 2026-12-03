@@ -1,0 +1,1116 @@
+
+==================== src\app\(mall)\deals\page.tsx ====================
+import { repositories } from "@/infrastructure/RepositoryProvider";
+import { FALLBACK_PRODUCTS } from "@/core/utils/fallbackShowcase";
+import { MegaProductGrid } from "@/components/mall/home/MegaProductGrid";
+
+export const revalidate = 60;
+
+export default async function DealsPage() {
+  const live = await repositories.product.listProducts({ sort: "popular", limit: 36 }).catch(() => []);
+  const products = (live.length > 0 ? live : FALLBACK_PRODUCTS).filter((p) => p.discountPercent || p.oldPrice || p.isCombo);
+  return (
+    <div className="mx-auto max-w-[1440px] px-3 lg:px-4 py-5">
+      <div className="mb-4 rounded-2xl bg-gradient-to-r from-brand-red to-orange-500 p-5 text-white">
+        <h1 className="text-2xl font-black">🔥 Hot Deals &amp; Mega Sale</h1>
+        <p className="text-xs text-white/90 mt-1">Up to 70% OFF • Kushtia Express &amp; Nationwide Cash on Delivery</p>
+      </div>
+      <MegaProductGrid products={products.length > 0 ? products : FALLBACK_PRODUCTS} />
+    </div>
+  );
+}
+
+==================== src\app\(mall)\combos\page.tsx ====================
+import { repositories } from "@/infrastructure/RepositoryProvider";
+import { FALLBACK_PRODUCTS } from "@/core/utils/fallbackShowcase";
+import { MegaProductGrid } from "@/components/mall/home/MegaProductGrid";
+
+export const revalidate = 60;
+
+export default async function CombosPage() {
+  const live = await repositories.product.listProducts({ isComboOnly: true, limit: 36 }).catch(() => []);
+  const products = live.length > 0 ? live : FALLBACK_PRODUCTS.filter((p) => p.isCombo);
+  return (
+    <div className="mx-auto max-w-[1440px] px-3 lg:px-4 py-5">
+      <div className="mb-4 rounded-2xl bg-gradient-to-r from-zinc-900 to-purple-700 p-5 text-white">
+        <h1 className="text-2xl font-black">⚡ Super Combo Zone</h1>
+        <p className="text-xs text-white/85 mt-1">Bundle packages with maximum savings for Man, Woman, Kids &amp; Family</p>
+      </div>
+      <MegaProductGrid products={products} />
+    </div>
+  );
+}
+
+==================== src\core\utils\fallbackShowcase.ts ====================
+import type { MallProduct } from "@/core/domain/mall/Product";
+import type { MallTab } from "@/core/domain/mall/Category";
+import type { MallSection } from "@/core/domain/mall/HomeSection";
+
+export const FALLBACK_TABS: MallTab[] = [
+  { slug: "all", title: "All", iconUrl: null, emoji: "✨" },
+  { slug: "woman", title: "Woman", iconUrl: null, emoji: "👗" },
+  { slug: "man", title: "Man", iconUrl: null, emoji: "👔" },
+  { slug: "kids", title: "Kids", iconUrl: null, emoji: "🧸" },
+  { slug: "electronics", title: "Electronics", iconUrl: null, emoji: "📱" },
+  { slug: "home", title: "Home", iconUrl: null, emoji: "🏠" },
+  { slug: "beauty", title: "Beauty", iconUrl: null, emoji: "💄" },
+  { slug: "shoes", title: "Shoes", iconUrl: null, emoji: "👟" },
+  { slug: "sports", title: "Sports", iconUrl: null, emoji: "⚽" },
+  { slug: "combo", title: "Combo", iconUrl: null, emoji: "🎁" },
+];
+
+export const FALLBACK_PRODUCTS: MallProduct[] = [
+  { id: "demo-1", title: "Arabic Style Thobe With Premium Combo Package (4 Items)", imageUrl: null, price: 3250, oldPrice: 4500, discountPercent: 28, rating: 4.9, soldCount: 1240, reviewCount: 86, isCombo: true, comboTarget: "man", comboItems: ["Arabic Thobe", "Sneakers", "Luxury Watch", "Head Scarf"] },
+  { id: "demo-2", title: "Family Combo Package (Man + Woman + Kids) Eid Special", imageUrl: null, price: 1999, oldPrice: 4999, discountPercent: 60, rating: 4.8, soldCount: 5400, reviewCount: 312, isCombo: true, comboTarget: "all", comboItems: ["Polo Shirt", "Party Dress", "Kids Hoodie", "Sneakers"] },
+  { id: "demo-3", title: "Smart Watch AMOLED Calling + ANC Wireless Earbuds Combo", imageUrl: null, price: 1850, oldPrice: 2800, discountPercent: 34, rating: 4.7, soldCount: 890, reviewCount: 44, isCombo: false, comboTarget: null, comboItems: [] },
+  { id: "demo-4", title: "Luxury Jamdani & Three-Piece Festive Collection", imageUrl: null, price: 2450, oldPrice: 3200, discountPercent: 23, rating: 4.9, soldCount: 2100, reviewCount: 128, isCombo: false, comboTarget: null, comboItems: [] },
+  { id: "demo-5", title: "Premium Leather Sneakers Breathable Sports Edition", imageUrl: null, price: 1290, oldPrice: 1950, discountPercent: 34, rating: 4.6, soldCount: 670, reviewCount: 39, isCombo: false, comboTarget: null, comboItems: [] },
+  { id: "demo-6", title: "Korean Glass Skin Care Vitamin-C Glow Serum 50ml", imageUrl: null, price: 690, oldPrice: 990, discountPercent: 30, rating: 4.8, soldCount: 3100, reviewCount: 205, isCombo: false, comboTarget: null, comboItems: [] },
+];
+
+export const FALLBACK_CATEGORIES = [
+  { id: "man", categoryKey: "man", name: "Man", imageUrl: null, emoji: "👔", actionType: "open_category", actionValue: "man" },
+  { id: "woman", categoryKey: "woman", name: "Woman", imageUrl: null, emoji: "👗", actionType: "open_category", actionValue: "woman" },
+  { id: "kids", categoryKey: "kids", name: "Kids", imageUrl: null, emoji: "🧸", actionType: "open_category", actionValue: "kids" },
+  { id: "shoes", categoryKey: "shoes", name: "Shoes", imageUrl: null, emoji: "👟", actionType: "open_category", actionValue: "shoes" },
+  { id: "beauty", categoryKey: "beauty", name: "Beauty & Health", imageUrl: null, emoji: "💄", actionType: "open_category", actionValue: "beauty" },
+  { id: "jewellery", categoryKey: "jewellery", name: "Jewellery", imageUrl: null, emoji: "💍", actionType: "open_category", actionValue: "jewellery" },
+  { id: "mobile", categoryKey: "mobile", name: "Mobile & Accessories", imageUrl: null, emoji: "📱", actionType: "open_category", actionValue: "mobile" },
+  { id: "electronics", categoryKey: "electronics", name: "Electronics", imageUrl: null, emoji: "🎧", actionType: "open_category", actionValue: "electronics" },
+  { id: "home", categoryKey: "home", name: "Home & Living", imageUrl: null, emoji: "🏠", actionType: "open_category", actionValue: "home" },
+  { id: "combo", categoryKey: "combo", name: "Combo Package", imageUrl: null, emoji: "🎁", actionType: "open_category", actionValue: "combo" },
+];
+
+export function getFallbackSections(): MallSection[] {
+  return [
+    { id: "fallback_cats", type: "category_grid", title: null, columns: 5, endsAt: null, actionType: null, actionValue: null, banners: [], categories: FALLBACK_CATEGORIES, products: [] },
+    { id: "fallback_grid", type: "product_grid", title: "Just For You", columns: 2, endsAt: null, actionType: null, actionValue: null, banners: [], categories: [], products: FALLBACK_PRODUCTS },
+  ];
+}
+
+==================== src\core\utils\localImages.ts ====================
+export const LOCAL_MALL_IMAGES: Record<string, string> = {
+  "at_combo_kids": "/images/mall/at_combo_kids.webp",
+  "at_j_sunglass": "/images/mall/at_j_sunglass.webp",
+  "auction_bull": "/images/mall/auction_bull.webp",
+  "banner_1": "/images/mall/banner_1.webp",
+  "banner_2": "/images/mall/banner_2.webp",
+  "banner_3": "/images/mall/banner_3.webp",
+  "banner_4": "/images/mall/banner_4.webp",
+  "banner_5": "/images/mall/banner_5.webp",
+  "banner_all_1": "/images/mall/banner_all_1.webp",
+  "banner_all_2": "/images/mall/banner_all_2.webp",
+  "banner_all_3": "/images/mall/banner_all_3.webp",
+  "banner_all_4": "/images/mall/banner_all_4.webp",
+  "banner_all_5": "/images/mall/banner_all_5.webp",
+  "banner_bags_1": "/images/mall/banner_bags_1.webp",
+  "banner_beauty_1": "/images/mall/banner_beauty_1.webp",
+  "banner_electronics_1": "/images/mall/banner_electronics_1.webp",
+  "banner_gifts_1": "/images/mall/banner_gifts_1.webp",
+  "banner_home_1": "/images/mall/banner_home_1.webp",
+  "banner_howamall": "/images/mall/banner_howamall.webp",
+  "banner_jewellery_1": "/images/mall/banner_jewellery_1.webp",
+  "banner_kids_1": "/images/mall/banner_kids_1.webp",
+  "banner_man_1": "/images/mall/banner_man_1.webp",
+  "banner_others_1": "/images/mall/banner_others_1.webp",
+  "banner_parcel_send": "/images/mall/banner_parcel_send.webp",
+  "banner_ride_parcel": "/images/mall/banner_ride_parcel.webp",
+  "banner_shoes_1": "/images/mall/banner_shoes_1.webp",
+  "banner_sports_1": "/images/mall/banner_sports_1.webp",
+  "banner_woman_1": "/images/mall/banner_woman_1.webp",
+  "banner_woman_2": "/images/mall/banner_woman_2.webp",
+  "banner_woman_3": "/images/mall/banner_woman_3.webp",
+  "banner_woman_4": "/images/mall/banner_woman_4.webp",
+  "banner_woman_5": "/images/mall/banner_woman_5.webp",
+  "cat_bags": "/images/mall/cat_bags.webp",
+  "cat_beauty": "/images/mall/cat_beauty.webp",
+  "cat_bg_backpack": "/images/mall/cat_bg_backpack.webp",
+  "cat_bg_bridal": "/images/mall/cat_bg_bridal.webp",
+  "cat_bg_cardholder": "/images/mall/cat_bg_cardholder.webp",
+  "cat_bg_clutch": "/images/mall/cat_bg_clutch.webp",
+  "cat_bg_handbag": "/images/mall/cat_bg_handbag.webp",
+  "cat_bg_laptop": "/images/mall/cat_bg_laptop.webp",
+  "cat_bg_lunch": "/images/mall/cat_bg_lunch.webp",
+  "cat_bg_office": "/images/mall/cat_bg_office.webp",
+  "cat_bg_organiser": "/images/mall/cat_bg_organiser.webp",
+  "cat_bg_school": "/images/mall/cat_bg_school.webp",
+  "cat_bg_sling": "/images/mall/cat_bg_sling.webp",
+  "cat_bg_tote": "/images/mall/cat_bg_tote.webp",
+  "cat_bg_travel": "/images/mall/cat_bg_travel.webp",
+  "cat_bg_waist": "/images/mall/cat_bg_waist.webp",
+  "cat_bg_wallet": "/images/mall/cat_bg_wallet.webp",
+  "cat_b_bodycare": "/images/mall/cat_b_bodycare.webp",
+  "cat_b_eyes": "/images/mall/cat_b_eyes.webp",
+  "cat_b_grooming": "/images/mall/cat_b_grooming.webp",
+  "cat_b_haircare": "/images/mall/cat_b_haircare.webp",
+  "cat_b_health": "/images/mall/cat_b_health.webp",
+  "cat_b_lips": "/images/mall/cat_b_lips.webp",
+  "cat_b_makeup": "/images/mall/cat_b_makeup.webp",
+  "cat_b_mehndi": "/images/mall/cat_b_mehndi.webp",
+  "cat_b_nails": "/images/mall/cat_b_nails.webp",
+  "cat_b_perfume": "/images/mall/cat_b_perfume.webp",
+  "cat_b_serum": "/images/mall/cat_b_serum.webp",
+  "cat_b_skincare": "/images/mall/cat_b_skincare.webp",
+  "cat_b_sunscreen": "/images/mall/cat_b_sunscreen.webp",
+  "cat_b_tools": "/images/mall/cat_b_tools.webp",
+  "cat_b_wigs": "/images/mall/cat_b_wigs.webp",
+  "cat_combo": "/images/mall/cat_combo.webp",
+  "cat_combo_beauty": "/images/mall/cat_combo_beauty.webp",
+  "cat_combo_couple": "/images/mall/cat_combo_couple.webp",
+  "cat_combo_electronics": "/images/mall/cat_combo_electronics.webp",
+  "cat_combo_gifts": "/images/mall/cat_combo_gifts.webp",
+  "cat_combo_man": "/images/mall/cat_combo_man.webp",
+  "cat_combo_woman": "/images/mall/cat_combo_woman.webp",
+  "cat_electronics": "/images/mall/cat_electronics.webp",
+  "cat_e_accessories": "/images/mall/cat_e_accessories.webp",
+  "cat_e_camera": "/images/mall/cat_e_camera.webp",
+  "cat_e_cctv": "/images/mall/cat_e_cctv.webp",
+  "cat_e_fan": "/images/mall/cat_e_fan.webp",
+  "cat_e_gaming": "/images/mall/cat_e_gaming.webp",
+  "cat_e_iron": "/images/mall/cat_e_iron.webp",
+  "cat_e_laptop": "/images/mall/cat_e_laptop.webp",
+  "cat_e_lights": "/images/mall/cat_e_lights.webp",
+  "cat_e_printer": "/images/mall/cat_e_printer.webp",
+  "cat_e_router": "/images/mall/cat_e_router.webp",
+  "cat_e_smartwatch": "/images/mall/cat_e_smartwatch.webp",
+  "cat_e_speaker": "/images/mall/cat_e_speaker.webp",
+  "cat_e_storage": "/images/mall/cat_e_storage.webp",
+  "cat_e_trimmer": "/images/mall/cat_e_trimmer.webp",
+  "cat_e_tv": "/images/mall/cat_e_tv.webp",
+  "cat_fashion": "/images/mall/cat_fashion.webp",
+  "cat_gifts": "/images/mall/cat_gifts.webp",
+  "cat_g_box": "/images/mall/cat_g_box.webp",
+  "cat_g_candle": "/images/mall/cat_g_candle.webp",
+  "cat_g_cards": "/images/mall/cat_g_cards.webp",
+  "cat_g_chocolate": "/images/mall/cat_g_chocolate.webp",
+  "cat_g_couple": "/images/mall/cat_g_couple.webp",
+  "cat_g_flowers": "/images/mall/cat_g_flowers.webp",
+  "cat_g_hamper": "/images/mall/cat_g_hamper.webp",
+  "cat_g_keychain": "/images/mall/cat_g_keychain.webp",
+  "cat_g_mug": "/images/mall/cat_g_mug.webp",
+  "cat_g_perfume": "/images/mall/cat_g_perfume.webp",
+  "cat_g_showpiece": "/images/mall/cat_g_showpiece.webp",
+  "cat_g_showpieces": "/images/mall/cat_g_showpieces.webp",
+  "cat_g_toys": "/images/mall/cat_g_toys.webp",
+  "cat_home": "/images/mall/cat_home.webp",
+  "cat_h_appliances": "/images/mall/cat_h_appliances.webp",
+  "cat_h_bathroom": "/images/mall/cat_h_bathroom.webp",
+  "cat_h_bedding": "/images/mall/cat_h_bedding.webp",
+  "cat_h_cleaning": "/images/mall/cat_h_cleaning.webp",
+  "cat_h_curtain": "/images/mall/cat_h_curtain.webp",
+  "cat_h_decor": "/images/mall/cat_h_decor.webp",
+  "cat_h_dining": "/images/mall/cat_h_dining.webp",
+  "cat_h_furniture": "/images/mall/cat_h_furniture.webp",
+  "cat_h_garden": "/images/mall/cat_h_garden.webp",
+  "cat_h_kitchen": "/images/mall/cat_h_kitchen.webp",
+  "cat_h_lighting": "/images/mall/cat_h_lighting.webp",
+  "cat_h_office": "/images/mall/cat_h_office.webp",
+  "cat_h_party": "/images/mall/cat_h_party.webp",
+  "cat_h_prayer": "/images/mall/cat_h_prayer.webp",
+  "cat_h_storage": "/images/mall/cat_h_storage.webp",
+  "cat_jewellery": "/images/mall/cat_jewellery.png",
+  "cat_j_anklet": "/images/mall/cat_j_anklet.webp",
+  "cat_j_bangles": "/images/mall/cat_j_bangles.webp",
+  "cat_j_belt": "/images/mall/cat_j_belt.webp",
+  "cat_j_bracelet": "/images/mall/cat_j_bracelet.webp",
+  "cat_j_bridal": "/images/mall/cat_j_bridal.webp",
+  "cat_j_brooch": "/images/mall/cat_j_brooch.webp",
+  "cat_j_choker": "/images/mall/cat_j_choker.webp",
+  "cat_j_earrings": "/images/mall/cat_j_earrings.webp",
+  "cat_j_hairacc": "/images/mall/cat_j_hairacc.webp",
+  "cat_j_necklace": "/images/mall/cat_j_necklace.webp",
+  "cat_j_nosepin": "/images/mall/cat_j_nosepin.webp",
+  "cat_j_rings": "/images/mall/cat_j_rings.webp",
+  "cat_j_tikli": "/images/mall/cat_j_tikli.webp",
+  "cat_j_watch": "/images/mall/cat_j_watch.webp",
+  "cat_kids": "/images/mall/cat_kids.webp",
+  "cat_k_baby": "/images/mall/cat_k_baby.webp",
+  "cat_k_baby_boy": "/images/mall/cat_k_baby_boy.webp",
+  "cat_k_baby_girl": "/images/mall/cat_k_baby_girl.webp",
+  "cat_k_books": "/images/mall/cat_k_books.webp",
+  "cat_k_boys": "/images/mall/cat_k_boys.webp",
+  "cat_k_dress": "/images/mall/cat_k_dress.webp",
+  "cat_k_ethnic": "/images/mall/cat_k_ethnic.webp",
+  "cat_k_gifts": "/images/mall/cat_k_gifts.webp",
+  "cat_k_girls": "/images/mall/cat_k_girls.webp",
+  "cat_k_health": "/images/mall/cat_k_health.webp",
+  "cat_k_school": "/images/mall/cat_k_school.webp",
+  "cat_k_shoes": "/images/mall/cat_k_shoes.webp",
+  "cat_k_toys": "/images/mall/cat_k_toys.webp",
+  "cat_k_watch": "/images/mall/cat_k_watch.webp",
+  "cat_k_winter": "/images/mall/cat_k_winter.webp",
+  "cat_man": "/images/mall/cat_man.webp",
+  "cat_man_cap": "/images/mall/cat_man_cap.webp",
+  "cat_man_glasses": "/images/mall/cat_man_glasses.webp",
+  "cat_man_hoodie": "/images/mall/cat_man_hoodie.webp",
+  "cat_man_inner": "/images/mall/cat_man_inner.webp",
+  "cat_man_jacket": "/images/mall/cat_man_jacket.webp",
+  "cat_man_pajama": "/images/mall/cat_man_pajama.webp",
+  "cat_man_panjabi": "/images/mall/cat_man_panjabi.webp",
+  "cat_man_pant": "/images/mall/cat_man_pant.webp",
+  "cat_man_polo": "/images/mall/cat_man_polo.webp",
+  "cat_man_shirt": "/images/mall/cat_man_shirt.webp",
+  "cat_man_shoes": "/images/mall/cat_man_shoes.webp",
+  "cat_man_suit": "/images/mall/cat_man_suit.webp",
+  "cat_man_tshirt": "/images/mall/cat_man_tshirt.webp",
+  "cat_man_wallet": "/images/mall/cat_man_wallet.webp",
+  "cat_man_watch": "/images/mall/cat_man_watch.webp",
+  "cat_mobile": "/images/mall/cat_mobile.webp",
+  "cat_m_adapter": "/images/mall/cat_m_adapter.jpg",
+  "cat_m_buttonphone": "/images/mall/cat_m_buttonphone.jpg",
+  "cat_m_cable": "/images/mall/cat_m_cable.jpg",
+  "cat_m_cooling": "/images/mall/cat_m_cooling.jpg",
+  "cat_m_cover": "/images/mall/cat_m_cover.jpg",
+  "cat_m_earphone": "/images/mall/cat_m_earphone.jpg",
+  "cat_m_feature": "/images/mall/cat_m_feature.jpg",
+  "cat_m_holder": "/images/mall/cat_m_holder.jpg",
+  "cat_m_memory": "/images/mall/cat_m_memory.jpg",
+  "cat_m_powerbank": "/images/mall/cat_m_powerbank.jpg",
+  "cat_m_screen": "/images/mall/cat_m_screen.jpg",
+  "cat_m_selfie": "/images/mall/cat_m_selfie.jpg",
+  "cat_m_smartphone": "/images/mall/cat_m_smartphone.jpg",
+  "cat_m_tablet": "/images/mall/cat_m_tablet.jpg",
+  "cat_m_tws": "/images/mall/cat_m_tws.jpg",
+  "cat_others": "/images/mall/cat_others.webp",
+  "cat_o_auto": "/images/mall/cat_o_auto.webp",
+  "cat_o_baby": "/images/mall/cat_o_baby.webp",
+  "cat_o_books": "/images/mall/cat_o_books.webp",
+  "cat_o_garden": "/images/mall/cat_o_garden.webp",
+  "cat_o_grocery": "/images/mall/cat_o_grocery.webp",
+  "cat_o_hardware": "/images/mall/cat_o_hardware.webp",
+  "cat_o_medical": "/images/mall/cat_o_medical.webp",
+  "cat_o_misc": "/images/mall/cat_o_misc.webp",
+  "cat_o_organic": "/images/mall/cat_o_organic.webp",
+  "cat_o_packaging": "/images/mall/cat_o_packaging.webp",
+  "cat_o_pet": "/images/mall/cat_o_pet.webp",
+  "cat_o_service": "/images/mall/cat_o_service.webp",
+  "cat_o_stationery": "/images/mall/cat_o_stationery.webp",
+  "cat_o_tools": "/images/mall/cat_o_tools.webp",
+  "cat_shoes": "/images/mall/cat_shoes.webp",
+  "cat_sports": "/images/mall/cat_sports.webp",
+  "cat_sp_active_m": "/images/mall/cat_sp_active_m.webp",
+  "cat_sp_active_w": "/images/mall/cat_sp_active_w.webp",
+  "cat_sp_badminton": "/images/mall/cat_sp_badminton.webp",
+  "cat_sp_badm_r": "/images/mall/cat_sp_badm_r.webp",
+  "cat_sp_bag": "/images/mall/cat_sp_bag.webp",
+  "cat_sp_boots": "/images/mall/cat_sp_boots.webp",
+  "cat_sp_bottle": "/images/mall/cat_sp_bottle.webp",
+  "cat_sp_cricket": "/images/mall/cat_sp_cricket.webp",
+  "cat_sp_cycling": "/images/mall/cat_sp_cycling.webp",
+  "cat_sp_fitness": "/images/mall/cat_sp_fitness.webp",
+  "cat_sp_football": "/images/mall/cat_sp_football.webp",
+  "cat_sp_jersey": "/images/mall/cat_sp_jersey.webp",
+  "cat_sp_outdoor": "/images/mall/cat_sp_outdoor.webp",
+  "cat_sp_shoes": "/images/mall/cat_sp_shoes.webp",
+  "cat_sp_swim": "/images/mall/cat_sp_swim.webp",
+  "cat_s_boots": "/images/mall/cat_s_boots.webp",
+  "cat_s_clogs": "/images/mall/cat_s_clogs.webp",
+  "cat_s_flats": "/images/mall/cat_s_flats.webp",
+  "cat_s_formal": "/images/mall/cat_s_formal.webp",
+  "cat_s_heels": "/images/mall/cat_s_heels.webp",
+  "cat_s_kids": "/images/mall/cat_s_kids.webp",
+  "cat_s_nagra": "/images/mall/cat_s_nagra.webp",
+  "cat_s_outdoor": "/images/mall/cat_s_outdoor.webp",
+  "cat_s_pumps": "/images/mall/cat_s_pumps.webp",
+  "cat_s_sandals": "/images/mall/cat_s_sandals.webp",
+  "cat_s_slippers": "/images/mall/cat_s_slippers.webp",
+  "cat_s_sneakers": "/images/mall/cat_s_sneakers.webp",
+  "cat_s_socks": "/images/mall/cat_s_socks.webp",
+  "cat_s_sports": "/images/mall/cat_s_sports.webp",
+  "cat_s_wedge": "/images/mall/cat_s_wedge.webp",
+  "cat_underwear": "/images/mall/cat_underwear.webp",
+  "cat_u_bathrobe": "/images/mall/cat_u_bathrobe.webp",
+  "cat_u_boxer": "/images/mall/cat_u_boxer.webp",
+  "cat_u_brabralette": "/images/mall/cat_u_brabralette.webp",
+  "cat_u_camisole": "/images/mall/cat_u_camisole.webp",
+  "cat_u_maternity": "/images/mall/cat_u_maternity.webp",
+  "cat_u_men": "/images/mall/cat_u_men.webp",
+  "cat_u_pajama": "/images/mall/cat_u_pajama.webp",
+  "cat_u_shapewear": "/images/mall/cat_u_shapewear.webp",
+  "cat_u_sleepwear": "/images/mall/cat_u_sleepwear.webp",
+  "cat_u_socks": "/images/mall/cat_u_socks.webp",
+  "cat_u_thermal": "/images/mall/cat_u_thermal.webp",
+  "cat_u_towel": "/images/mall/cat_u_towel.webp",
+  "cat_u_vest": "/images/mall/cat_u_vest.webp",
+  "cat_u_women": "/images/mall/cat_u_women.webp",
+  "cat_woman": "/images/mall/cat_woman.webp",
+  "cat_w_abaya": "/images/mall/cat_w_abaya.webp",
+  "cat_w_bags": "/images/mall/cat_w_bags.webp",
+  "cat_w_beauty": "/images/mall/cat_w_beauty.webp",
+  "cat_w_co_ord": "/images/mall/cat_w_co_ord.webp",
+  "cat_w_hijab": "/images/mall/cat_w_hijab.webp",
+  "cat_w_jewellery": "/images/mall/cat_w_jewellery.webp",
+  "cat_w_kurti": "/images/mall/cat_w_kurti.webp",
+  "cat_w_lehenga": "/images/mall/cat_w_lehenga.webp",
+  "cat_w_nightwear": "/images/mall/cat_w_nightwear.webp",
+  "cat_w_salwar": "/images/mall/cat_w_salwar.webp",
+  "cat_w_saree": "/images/mall/cat_w_saree.webp",
+  "cat_w_shoes": "/images/mall/cat_w_shoes.webp",
+  "cat_w_threepiece": "/images/mall/cat_w_threepiece.webp",
+  "cat_w_tops": "/images/mall/cat_w_tops.webp",
+  "cat_w_watches": "/images/mall/cat_w_watches.webp",
+  "cat_w_winter": "/images/mall/cat_w_winter.webp",
+  "combo_package": "/images/mall/combo_package.webp",
+  "cow_banner": "/images/mall/cow_banner.webp",
+  "flash_deals": "/images/mall/flash_deals.webp",
+  "howabazar_logo": "/images/mall/howabazar_logo.webp",
+  "ic_agriculture": "/images/mall/ic_agriculture.webp",
+  "ic_beauty": "/images/mall/ic_beauty.webp",
+  "ic_education": "/images/mall/ic_education.webp",
+  "ic_electronics": "/images/mall/ic_electronics.webp",
+  "ic_fashion": "/images/mall/ic_fashion.webp",
+  "ic_food": "/images/mall/ic_food.webp",
+  "ic_furniture": "/images/mall/ic_furniture.webp",
+  "ic_gifts": "/images/mall/ic_gifts.webp",
+  "ic_jobs": "/images/mall/ic_jobs.webp",
+  "ic_land": "/images/mall/ic_land.webp",
+  "ic_medical": "/images/mall/ic_medical.webp",
+  "ic_mobile": "/images/mall/ic_mobile.webp",
+  "ic_others": "/images/mall/ic_others.webp",
+  "ic_sports": "/images/mall/ic_sports.webp",
+  "ic_stat_notification": "/images/mall/ic_stat_notification.png",
+  "ic_sub_agri_land": "/images/mall/ic_sub_agri_land.webp",
+  "ic_sub_agri_tools": "/images/mall/ic_sub_agri_tools.webp",
+  "ic_sub_almari": "/images/mall/ic_sub_almari.webp",
+  "ic_sub_bed": "/images/mall/ic_sub_bed.webp",
+  "ic_sub_bicycle": "/images/mall/ic_sub_bicycle.webp",
+  "ic_sub_button_phone": "/images/mall/ic_sub_button_phone.webp",
+  "ic_sub_car": "/images/mall/ic_sub_car.webp",
+  "ic_sub_charger": "/images/mall/ic_sub_charger.webp",
+  "ic_sub_cover": "/images/mall/ic_sub_cover.webp",
+  "ic_sub_cow": "/images/mall/ic_sub_cow.webp",
+  "ic_sub_cricket": "/images/mall/ic_sub_cricket.webp",
+  "ic_sub_easybike_rickshaw": "/images/mall/ic_sub_easybike_rickshaw.webp",
+  "ic_sub_edu_materials": "/images/mall/ic_sub_edu_materials.webp",
+  "ic_sub_exercise": "/images/mall/ic_sub_exercise.webp",
+  "ic_sub_fan": "/images/mall/ic_sub_fan.webp",
+  "ic_sub_flat": "/images/mall/ic_sub_flat.webp",
+  "ic_sub_football": "/images/mall/ic_sub_football.webp",
+  "ic_sub_fridge": "/images/mall/ic_sub_fridge.webp",
+  "ic_sub_gift_items": "/images/mall/ic_sub_gift_items.webp",
+  "ic_sub_goat": "/images/mall/ic_sub_goat.webp",
+  "ic_sub_kids_clothing": "/images/mall/ic_sub_kids_clothing.webp",
+  "ic_sub_laptop": "/images/mall/ic_sub_laptop.webp",
+  "ic_sub_madrasa_books": "/images/mall/ic_sub_madrasa_books.webp",
+  "ic_sub_makeup": "/images/mall/ic_sub_makeup.webp",
+  "ic_sub_medicine": "/images/mall/ic_sub_medicine.webp",
+  "ic_sub_med_equipment": "/images/mall/ic_sub_med_equipment.webp",
+  "ic_sub_mens_clothing": "/images/mall/ic_sub_mens_clothing.webp",
+  "ic_sub_motorcycle": "/images/mall/ic_sub_motorcycle.webp",
+  "ic_sub_others": "/images/mall/ic_sub_others.webp",
+  "ic_sub_part_time": "/images/mall/ic_sub_part_time.webp",
+  "ic_sub_perfume": "/images/mall/ic_sub_perfume.webp",
+  "ic_sub_poultry": "/images/mall/ic_sub_poultry.webp",
+  "ic_sub_private_job": "/images/mall/ic_sub_private_job.webp",
+  "ic_sub_residential": "/images/mall/ic_sub_residential.webp",
+  "ic_sub_school_books": "/images/mall/ic_sub_school_books.webp",
+  "ic_sub_seeds_fertilizers": "/images/mall/ic_sub_seeds_fertilizers.webp",
+  "ic_sub_shoes": "/images/mall/ic_sub_shoes.webp",
+  "ic_sub_shop_rent": "/images/mall/ic_sub_shop_rent.webp",
+  "ic_sub_skin_care": "/images/mall/ic_sub_skin_care.webp",
+  "ic_sub_smartphone": "/images/mall/ic_sub_smartphone.webp",
+  "ic_sub_sofa": "/images/mall/ic_sub_sofa.webp",
+  "ic_sub_sweets_ghee": "/images/mall/ic_sub_sweets_ghee.webp",
+  "ic_sub_table": "/images/mall/ic_sub_table.webp",
+  "ic_sub_toys": "/images/mall/ic_sub_toys.webp",
+  "ic_sub_tv": "/images/mall/ic_sub_tv.webp",
+  "ic_sub_veg_fruits": "/images/mall/ic_sub_veg_fruits.webp",
+  "ic_sub_women_clothing": "/images/mall/ic_sub_women_clothing.webp",
+  "ic_vehicle": "/images/mall/ic_vehicle.webp",
+  "images": "/images/mall/images.webp",
+  "login_hero_bg": "/images/mall/login_hero_bg.webp",
+  "pantybriefs": "/images/mall/pantybriefs.webp",
+  "partyballoons": "/images/mall/partyballoons.webp",
+  "scentedcandles": "/images/mall/scentedcandles.webp",
+  "splash_bg": "/images/mall/splash_bg.webp",
+  "style_bags_1": "/images/mall/style_bags_1.webp",
+  "style_bags_2": "/images/mall/style_bags_2.webp",
+  "style_bags_3": "/images/mall/style_bags_3.webp",
+  "style_bags_4": "/images/mall/style_bags_4.webp",
+  "style_bags_5": "/images/mall/style_bags_5.webp",
+  "style_beauty_1": "/images/mall/style_beauty_1.webp",
+  "style_beauty_2": "/images/mall/style_beauty_2.webp",
+  "style_beauty_4": "/images/mall/style_beauty_4.webp",
+  "style_beauty_5": "/images/mall/style_beauty_5.jpg",
+  "style_electronics_1": "/images/mall/style_electronics_1.webp",
+  "style_electronics_2": "/images/mall/style_electronics_2.webp",
+  "style_electronics_3": "/images/mall/style_electronics_3.webp",
+  "style_electronics_4": "/images/mall/style_electronics_4.webp",
+  "style_electronics_5": "/images/mall/style_electronics_5.webp",
+  "style_gifts_1": "/images/mall/style_gifts_1.webp",
+  "style_gifts_2": "/images/mall/style_gifts_2.webp",
+  "style_gifts_3": "/images/mall/style_gifts_3.webp",
+  "style_gifts_4": "/images/mall/style_gifts_4.webp",
+  "style_gifts_5": "/images/mall/style_gifts_5.jpg",
+  "style_home_1": "/images/mall/style_home_1.webp",
+  "style_home_2": "/images/mall/style_home_2.webp",
+  "style_home_3": "/images/mall/style_home_3.webp",
+  "style_home_4": "/images/mall/style_home_4.webp",
+  "style_home_5": "/images/mall/style_home_5.webp",
+  "style_jewellery_1": "/images/mall/style_jewellery_1.webp",
+  "style_jewellery_2": "/images/mall/style_jewellery_2.webp",
+  "style_jewellery_3": "/images/mall/style_jewellery_3.webp",
+  "style_jewellery_4": "/images/mall/style_jewellery_4.webp",
+  "style_jewellery_5": "/images/mall/style_jewellery_5.webp",
+  "style_kids_1": "/images/mall/style_kids_1.webp",
+  "style_kids_2": "/images/mall/style_kids_2.webp",
+  "style_kids_3": "/images/mall/style_kids_3.webp",
+  "style_kids_4": "/images/mall/style_kids_4.webp",
+  "style_kids_5": "/images/mall/style_kids_5.webp",
+  "style_man_1": "/images/mall/style_man_1.webp",
+  "style_man_2": "/images/mall/style_man_2.webp",
+  "style_man_3": "/images/mall/style_man_3.webp",
+  "style_man_4": "/images/mall/style_man_4.webp",
+  "style_man_5": "/images/mall/style_man_5.webp",
+  "style_mobile_1": "/images/mall/style_mobile_1.webp",
+  "style_mobile_2": "/images/mall/style_mobile_2.webp",
+  "style_mobile_3": "/images/mall/style_mobile_3.webp",
+  "style_mobile_4": "/images/mall/style_mobile_4.webp",
+  "style_mobile_5": "/images/mall/style_mobile_5.webp",
+  "style_others_1": "/images/mall/style_others_1.webp",
+  "style_others_2": "/images/mall/style_others_2.jpg",
+  "style_others_3": "/images/mall/style_others_3.webp",
+  "style_others_4": "/images/mall/style_others_4.webp",
+  "style_others_5": "/images/mall/style_others_5.webp",
+  "style_shoes_1": "/images/mall/style_shoes_1.webp",
+  "style_shoes_2": "/images/mall/style_shoes_2.webp",
+  "style_shoes_3": "/images/mall/style_shoes_3.webp",
+  "style_shoes_4": "/images/mall/style_shoes_4.webp",
+  "style_shoes_5": "/images/mall/style_shoes_5.webp",
+  "style_sports_1": "/images/mall/style_sports_1.webp",
+  "style_sports_2": "/images/mall/style_sports_2.webp",
+  "style_sports_3": "/images/mall/style_sports_3.webp",
+  "style_sports_4": "/images/mall/style_sports_4.webp",
+  "style_sports_5": "/images/mall/style_sports_5.webp",
+  "style_underwear_1": "/images/mall/style_underwear_1.webp",
+  "style_underwear_2": "/images/mall/style_underwear_2.webp",
+  "style_underwear_3": "/images/mall/style_underwear_3.webp",
+  "style_underwear_4": "/images/mall/style_underwear_4.webp",
+  "style_underwear_5": "/images/mall/style_underwear_5.webp",
+  "style_woman_1": "/images/mall/style_woman_1.webp",
+  "style_woman_2": "/images/mall/style_woman_2.webp",
+  "style_woman_3": "/images/mall/style_woman_3.webp",
+  "style_woman_4": "/images/mall/style_woman_4.webp",
+  "style_woman_5": "/images/mall/style_woman_5.webp",
+};
+
+export function resolveMallImageUrl(url: string | null | undefined, fallbackKey?: string | null): string | null {
+  if (url && url.startsWith("drawable:")) {
+    const key = url.slice("drawable:".length).trim().toLowerCase();
+    return LOCAL_MALL_IMAGES[key] ?? null;
+  }
+  if (url && url.trim().length > 0) return url;
+  if (fallbackKey) {
+    const safe = fallbackKey.trim().toLowerCase().replace(/[^a-z0-9]/g, "_");
+    return LOCAL_MALL_IMAGES[safe] ?? LOCAL_MALL_IMAGES["cat_" + safe] ?? null;
+  }
+  return null;
+}
+
+==================== src\components\layout\AppShell.tsx ====================
+"use client";
+import { DesktopHeader } from "./DesktopHeader";
+import { DesktopSubNav } from "./DesktopSubNav";
+import { DesktopFooter } from "./DesktopFooter";
+import { DesktopQuickDock } from "./DesktopQuickDock";
+import { MobileBottomNav } from "./MobileBottomNav";
+import { ScrollToTopButton } from "@/components/common/ScrollToTopButton";
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-[100dvh] flex flex-col bg-brand-bg">
+      <DesktopHeader />
+      <DesktopSubNav />
+      <main className="flex-1 pb-20 lg:pb-0">{children}</main>
+      <DesktopQuickDock />
+      <ScrollToTopButton />
+      <DesktopFooter />
+      <MobileBottomNav />
+    </div>
+  );
+}
+
+==================== src\components\layout\DesktopFooter.tsx ====================
+"use client";
+import Link from "next/link";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+export function DesktopFooter() {
+  const { pick } = useTranslation();
+  return (
+    <footer className="hidden lg:block mt-12 bg-brand-navyLight text-gray-200">
+      <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="w-full bg-[#37475A] py-3 text-center text-xs font-bold text-white hover:bg-[#485769] transition">
+        {pick("Back to top", "উপরে ফিরে যান")}
+      </button>
+      <div className="mx-auto grid max-w-[1200px] grid-cols-4 gap-8 px-6 py-10 text-sm">
+        <div>
+          <h4 className="font-bold text-white mb-3">{pick("Get to Know Us", "আমাদের সম্পর্কে")}</h4>
+          <ul className="space-y-2 text-xs text-gray-300">
+            <li><Link href="/" className="hover:underline">HowaMall Bangladesh</Link></li>
+            <li></li>
+            <li><Link href="/shop" className="hover:underline">Kushtia Local Stores</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h4 className="font-bold text-white mb-3">{pick("Make Money with Us", "ব্যবসা করুন")}</h4>
+          <ul className="space-y-2 text-xs text-gray-300">
+            <li><Link href="/seller" className="hover:underline">Sell on HowaMall</Link></li>
+            
+            <li><Link href="/combos" className="hover:underline">Combo Deals Program</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h4 className="font-bold text-white mb-3">{pick("Buyer Protection", "ক্রেতা সুরক্ষা")}</h4>
+          <ul className="space-y-2 text-xs text-gray-300">
+            <li><Link href="/account/orders" className="hover:underline">Track Your Orders</Link></li>
+            <li><Link href="/account/addresses" className="hover:underline">Shipping & Delivery</Link></li>
+            <li><Link href="/deals" className="hover:underline">Today&apos;s Deals</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h4 className="font-bold text-white mb-3">{pick("Delivery Focus", "ডেলিভারি নেটওয়ার্ক")}</h4>
+          <p className="text-xs text-gray-300 leading-relaxed">{pick("Express Delivery across Kushtia District & Cash on Delivery across all 64 districts of Bangladesh.", "কুষ্টিয়া জেলায় এক্সপ্রেস ডেলিভারি ও সারা বাংলাদেশের ৬৪ জেলায় ক্যাশ অন ডেলিভারি সুবিধা।")}</p>
+        </div>
+      </div>
+      <div className="bg-brand-navy py-5 text-center text-xs text-gray-400 border-t border-white/10">© {new Date().getFullYear()} HowaBazar &amp; HowaMall.</div>
+    </footer>
+  );
+}
+
+==================== src\components\layout\DesktopHeader.tsx ====================
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import {
+  MapPin,
+  Search,
+  ShoppingCart,
+  Heart,
+  User,
+  Globe,
+  ChevronDown,
+  X,
+} from "lucide-react";
+import { useTranslation } from "@/core/i18n/useTranslation";
+import { KUSHTIA_UPAZILAS, BD_DIVISIONS } from "@/core/config/regions";
+import { useAppPrefsStore } from "@/state/useAppPrefsStore";
+import { useCartStore } from "@/state/useCartStore";
+import { useWishlistStore } from "@/state/useWishlistStore";
+import { sanitizeSearchQuery } from "@/core/security/sanitizer";
+
+export function DesktopHeader() {
+  const router = useRouter();
+  const { lang, setLang, t, pick } = useTranslation();
+  const regionName = useAppPrefsStore((s) => s.regionName);
+  const setRegionName = useAppPrefsStore((s) => s.setRegionName);
+  const cartCount = useCartStore((s) =>
+    s.items.reduce((sum, i) => sum + i.quantity, 0)
+  );
+  const wishCount = useWishlistStore((s) => s.items.length);
+
+  const [query, setQuery] = useState("");
+  const [catFilter, setCatFilter] = useState("all");
+  const [regionOpen, setRegionOpen] = useState(false);
+
+  const onSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = sanitizeSearchQuery(query, 60);
+    const params = new URLSearchParams();
+    if (clean) params.set("q", clean);
+    if (catFilter !== "all") params.set("cat", catFilter);
+    router.push(`/search?${params.toString()}`);
+  };
+
+  return (
+    <>
+      <header className="hidden lg:block bg-[#00453E] text-white sticky top-0 z-50 shadow-md">
+        <div className="mx-auto flex h-[60px] max-w-[1480px] items-center gap-3 px-4">
+          <Link
+            href="/"
+            className="flex items-center gap-2 shrink-0 rounded px-2 py-1 hover:ring-1 hover:ring-white/80 transition"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-red text-sm font-black text-white shadow">
+              HB
+            </span>
+            <div className="leading-tight">
+              <div className="text-[19px] font-black tracking-tight">
+                <span className="text-white">howa</span>
+                <span className="text-amber-300">mall</span>
+              </div>
+              <div className="text-[10px] text-emerald-200 font-semibold -mt-0.5">
+                by HowaBazar
+              </div>
+            </div>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setRegionOpen(true)}
+            className="flex items-center gap-1 rounded px-2 py-1.5 text-left hover:ring-1 hover:ring-white/80 shrink-0 transition"
+          >
+            <MapPin className="h-4 w-4 text-white shrink-0 mt-2" />
+            <div className="leading-tight">
+              <div className="text-[11px] text-emerald-100/90">
+                {t("deliverTo")}
+              </div>
+              <div className="flex items-center gap-0.5 text-[13px] font-extrabold text-white">
+                <span>{regionName}</span>
+                <ChevronDown className="h-3.5 w-3.5" />
+              </div>
+            </div>
+          </button>
+
+          <form
+            onSubmit={onSearch}
+            className="flex flex-1 h-10 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-amber-400 shadow-sm"
+          >
+            <select
+              value={catFilter}
+              onChange={(e) => setCatFilter(e.target.value)}
+              aria-label="Category filter"
+              className="bg-[#E6E6E6] px-3 text-xs font-semibold text-gray-800 border-r border-gray-300 outline-none cursor-pointer hover:bg-gray-200"
+            >
+              <option value="all">{t("all")}</option>
+              <option value="woman">{t("woman")}</option>
+              <option value="man">{t("man")}</option>
+              <option value="electronics">{t("electronics")}</option>
+              <option value="home">{t("homeLiving")}</option>
+              <option value="beauty">{t("beauty")}</option>
+              <option value="combo">{t("combo")}</option>
+            </select>
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("searchPlaceholder")}
+              maxLength={80}
+              className="flex-1 px-3 text-sm text-gray-900 placeholder:text-gray-500 outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="Search"
+              className="flex items-center justify-center bg-[#B5286B] hover:bg-brand-red px-4 text-white transition"
+            >
+              <Search className="h-5 w-5" />
+            </button>
+          </form>
+
+          <button
+            type="button"
+            onClick={() => setLang(lang === "en" ? "bn" : "en")}
+            className="flex items-center gap-1 rounded px-2 py-2 text-xs font-extrabold hover:ring-1 hover:ring-white/80 shrink-0 transition"
+          >
+            <Globe className="h-4 w-4 text-amber-300" />
+            <span>{lang === "en" ? "EN" : "বাংলা"}</span>
+            <ChevronDown className="h-3 w-3 opacity-80" />
+          </button>
+
+          <Link
+            href="/account"
+            className="rounded px-2 py-1 hover:ring-1 hover:ring-white/80 shrink-0 leading-tight transition"
+          >
+            <div className="text-[11px] text-emerald-100/90">
+              {pick("Hello, sign in", "হ্যালো, সাইন ইন")}
+            </div>
+            <div className="flex items-center gap-1 text-[13px] font-extrabold">
+              <User className="h-3.5 w-3.5" />
+              <span>{t("account")}</span>
+            </div>
+          </Link>
+
+          <Link
+            href="/account/wishlist"
+            className="relative rounded px-2 py-1 hover:ring-1 hover:ring-white/80 shrink-0 leading-tight transition"
+          >
+            <div className="text-[11px] text-emerald-100/90">
+              {pick("Saved", "পছন্দের")}
+            </div>
+            <div className="flex items-center gap-1 text-[13px] font-extrabold">
+              <Heart className="h-3.5 w-3.5" />
+              <span>{pick("Wishlist", "উইশলিস্ট")}</span>
+            </div>
+            {wishCount > 0 && (
+              <span className="absolute -right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-black text-gray-900">
+                {wishCount}
+              </span>
+            )}
+          </Link>
+
+          <Link
+            href="/cart"
+            className="flex items-center gap-1.5 rounded px-2.5 py-1.5 hover:ring-1 hover:ring-white/80 shrink-0 transition"
+          >
+            <div className="relative">
+              <ShoppingCart className="h-7 w-7" />
+              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-[11px] font-black text-gray-900">
+                {cartCount}
+              </span>
+            </div>
+            <span className="text-[13px] font-extrabold mt-2">{t("cart")}</span>
+          </Link>
+        </div>
+      </header>
+
+      {regionOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="text-base font-extrabold text-gray-900">
+                {pick("Choose Delivery Location", "ডেলিভারি এলাকা বেছে নিন")}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setRegionOpen(false)}
+                className="rounded p-1 hover:bg-gray-100"
+              >
+                <X className="h-5 w-5 text-gray-500" />
+              </button>
+            </div>
+            <div className="mt-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-red mb-2">
+                {pick("Kushtia Express Delivery Zone", "কুষ্টিয়া এক্সপ্রেস ডেলিভারি জোন")}
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {KUSHTIA_UPAZILAS.map((u) => {
+                  const lbl = lang === "bn" ? u.nameBn : u.nameEn;
+                  return (
+                    <button
+                      key={u.id}
+                      type="button"
+                      onClick={() => {
+                        setRegionName(lbl);
+                        setRegionOpen(false);
+                      }}
+                      className={`rounded-lg border px-3 py-2 text-left text-xs font-semibold transition ${
+                        regionName === lbl
+                          ? "border-brand-red bg-brand-redSoft text-brand-red"
+                          : "border-gray-200 hover:border-gray-300 text-gray-800"
+                      }`}
+                    >
+                      📍 {lbl}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="mt-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
+                {pick("All Bangladesh Divisions", "সারা বাংলাদেশ (বিভাগ)")}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {BD_DIVISIONS.map((d) => {
+                  const lbl = lang === "bn" ? d.bn : d.en;
+                  return (
+                    <button
+                      key={d.slug}
+                      type="button"
+                      onClick={() => {
+                        setRegionName(lbl);
+                        setRegionOpen(false);
+                      }}
+                      className="rounded-full border border-gray-200 px-3 py-1 text-xs font-medium text-gray-700 hover:border-brand-red hover:text-brand-red"
+                    >
+                      {lbl}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+==================== src\components\layout\DesktopQuickDock.tsx ====================
+"use client";
+import Link from "next/link";
+import { ShoppingCart, Heart, MessageSquare, ArrowUp } from "lucide-react";
+import { useCartStore } from "@/state/useCartStore";
+
+export function DesktopQuickDock() {
+  const cartCount = useCartStore((s) => s.items.reduce((sum, i) => sum + i.quantity, 0));
+  return (
+    <aside className="hidden lg:flex fixed right-3 bottom-24 z-40 flex-col gap-2">
+      <Link href="/cart" title="Cart" className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-white text-gray-800 shadow-lg border border-gray-200 hover:border-brand-red hover:text-brand-red transition">
+        <ShoppingCart className="h-5 w-5" />
+        {cartCount > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-red px-1 text-[10px] font-bold text-white">{cartCount}</span>}
+      </Link>
+      <Link href="/account/wishlist" title="Wishlist" className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-gray-800 shadow-lg border border-gray-200 hover:border-brand-red hover:text-brand-red transition"><Heart className="h-5 w-5" /></Link>
+      <Link href="/account/messages" title="Messages" className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-gray-800 shadow-lg border border-gray-200 hover:border-brand-red hover:text-brand-red transition"><MessageSquare className="h-5 w-5" /></Link>
+      <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} title="Back to top" className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-navy text-white shadow-lg hover:bg-brand-red transition"><ArrowUp className="h-5 w-5" /></button>
+    </aside>
+  );
+}
+
+==================== src\components\layout\DesktopSubNav.tsx ====================
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, Store, Flame, PackageCheck } from "lucide-react";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+export function DesktopSubNav() {
+  const pathname = usePathname();
+  const { t, pick } = useTranslation();
+  const isMarket = pathname.startsWith("/market");
+
+  return (
+    <nav className="hidden lg:block bg-[#195851] text-white border-t border-white/10">
+      <div className="mx-auto flex h-10 max-w-[1480px] items-center gap-1 px-4 text-[13px] font-medium overflow-x-auto no-scrollbar">
+        <Link
+          href="/category/all"
+          className="flex items-center gap-1.5 rounded px-2.5 py-1 font-bold hover:ring-1 hover:ring-white/80 shrink-0 transition"
+        >
+          <Menu className="h-4 w-4" />
+          <span>{pick("All", "সব ক্যাটাগরি")}</span>
+        </Link>
+
+        <Link
+          href="/"
+          className={`flex items-center gap-1.5 rounded px-3 py-1 font-bold transition shrink-0 ${
+            !isMarket ? "bg-white/15 text-amber-300" : "hover:ring-1 hover:ring-white/80"
+          }`}
+        >
+          <span>{t("howamall")}</span>
+        </Link>
+
+        <Link
+          href="/deals"
+          className="flex items-center gap-1 rounded px-2.5 py-1 hover:ring-1 hover:ring-white/80 shrink-0 transition"
+        >
+          <Flame className="h-3.5 w-3.5 text-orange-300" />
+          <span>{t("hotDeals")}</span>
+        </Link>
+
+        <Link
+          href="/combos"
+          className="flex items-center gap-1 rounded px-2.5 py-1 hover:ring-1 hover:ring-white/80 shrink-0 transition"
+        >
+          <PackageCheck className="h-3.5 w-3.5 text-purple-200" />
+          <span>{t("comboZone")}</span>
+        </Link>
+
+        <Link
+          href="/shop"
+          className="flex items-center gap-1 rounded px-2.5 py-1 hover:ring-1 hover:ring-white/80 shrink-0 transition"
+        >
+          <Store className="h-3.5 w-3.5 text-emerald-200" />
+          <span>{t("officialStores")}</span>
+        </Link>
+
+        <span className="mx-1 h-4 w-[1px] bg-white/20 shrink-0" />
+
+        <Link href="/category/woman" className="rounded px-2.5 py-1 hover:ring-1 hover:ring-white/80 shrink-0">
+          {t("woman")}
+        </Link>
+        <Link href="/category/man" className="rounded px-2.5 py-1 hover:ring-1 hover:ring-white/80 shrink-0">
+          {t("man")}
+        </Link>
+        <Link href="/category/electronics" className="rounded px-2.5 py-1 hover:ring-1 hover:ring-white/80 shrink-0">
+          {t("electronics")}
+        </Link>
+        <Link href="/category/home" className="rounded px-2.5 py-1 hover:ring-1 hover:ring-white/80 shrink-0">
+          {t("homeLiving")}
+        </Link>
+        <Link href="/category/beauty" className="rounded px-2.5 py-1 hover:ring-1 hover:ring-white/80 shrink-0">
+          {t("beauty")}
+        </Link>
+        <Link href="/category/kids" className="rounded px-2.5 py-1 hover:ring-1 hover:ring-white/80 shrink-0">
+          {pick("Kids", "কিডস")}
+        </Link>
+
+        <div className="flex-1" />
+
+        <Link
+          href="/seller"
+          className="rounded border border-amber-300/60 px-3 py-0.5 text-xs font-bold text-amber-200 hover:bg-amber-300 hover:text-gray-900 transition shrink-0"
+        >
+          {t("sellOnHowa")}
+        </Link>
+      </div>
+    </nav>
+  );
+}
+
+==================== src\components\layout\MobileBottomNav.tsx ====================
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Home, LayoutGrid, Store, Flame, User } from "lucide-react";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+export function MobileBottomNav() {
+  const pathname = usePathname();
+  const { t, pick } = useTranslation();
+  const items = [
+    { href: "/", label: t("home"), icon: Home, match: (p: string) => p === "/" },
+    { href: "/category/all", label: t("category"), icon: LayoutGrid, match: (p: string) => p.startsWith("/category") },
+    { href: "/shop", label: t("shop"), icon: Store, match: (p: string) => p.startsWith("/shop") },
+    { href: "/trending", label: t("trending"), icon: Flame, match: (p: string) => p.startsWith("/trending") },
+    { href: "/account", label: pick("Account", "অ্যাকাউন্ট"), icon: User, match: (p: string) => p.startsWith("/account") },
+  ];
+  return (
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] pb-[env(safe-area-inset-bottom)]">
+      <div className="grid h-[58px] grid-cols-5 items-center">
+        {items.map((item) => {
+          const active = item.match(pathname);
+          const Icon = item.icon;
+          return (
+            <Link key={item.href} href={item.href} className={`flex flex-col items-center justify-center gap-1 py-1 px-0.5 ${active ? "text-brand-red" : "text-gray-500"}`}>
+              <Icon className="h-5 w-5 shrink-0" />
+              <span className={`truncate max-w-full text-[10px] leading-tight ${active ? "font-bold" : "font-medium"}`}>{item.label}</span>
+              <span className={`h-0.5 w-5 rounded ${active ? "bg-brand-red" : "bg-transparent"}`} />
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
+==================== src\components\layout\MobileMallHeader.tsx ====================
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Mail, Search, Bell, Heart, ShoppingCart } from "lucide-react";
+import { useTranslation } from "@/core/i18n/useTranslation";
+import { useCartStore } from "@/state/useCartStore";
+import { useWishlistStore } from "@/state/useWishlistStore";
+import type { MallTab } from "@/core/domain/mall/Category";
+
+function headerColorFor(slug: string): string {
+  switch (slug) {
+    case "man": return "#7B1E2B";
+    case "woman": return "#B0245A";
+    case "underwear": return "#881337";
+    case "kids": return "#9A6B3F";
+    case "shoes": return "#B91C1C";
+    case "home": return "#9F1239";
+    case "beauty": return "#831843";
+    case "jewellery": return "#92400E";
+    case "sports": return "#1E3A5F";
+    case "bags": return "#581C87";
+    case "electronics": return "#1E293B";
+    case "gifts": return "#C2185B";
+    default: return "#C8102E";
+  }
+}
+
+export function MobileMallHeader({
+  tabs = [],
+  selectedSlug = "all",
+  onSelectTab,
+  overlay = true,
+}: {
+  tabs?: MallTab[];
+  selectedSlug?: string;
+  onSelectTab?: (slug: string) => void;
+  overlay?: boolean;
+}) {
+  const router = useRouter();
+  const { lang, setLang, label, pick } = useTranslation();
+  const cartCount = useCartStore((s) => s.items.reduce((sum, i) => sum + i.quantity, 0));
+  const wishCount = useWishlistStore((s) => s.items.length);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 90);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const baseColor = headerColorFor(selectedSlug);
+  const solid = !overlay || scrolled;
+
+  return (
+    <header
+      className={`lg:hidden ${overlay ? "fixed" : "sticky"} top-0 left-0 right-0 z-40 transition-colors duration-200`}
+      style={{
+        background: solid
+          ? "#FFF1F3"
+          : `linear-gradient(to bottom, rgba(0,0,0,0.55), ${baseColor}B8, transparent)`,
+        color: solid ? "#111111" : "#FFFFFF",
+      }}
+    >
+      <div className="flex items-center gap-1 px-2 pt-1.5 pb-1">
+        <Link href="/account/messages" className="p-1.5 rounded-full" aria-label="Messages">
+          <Mail className="h-5 w-5" />
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => router.push("/search")}
+          className={`flex flex-1 h-8 items-center rounded bg-white pl-2.5 pr-0.5 text-left border ${
+            solid ? "border-gray-900" : "border-transparent"
+          }`}
+        >
+          <span className="flex-1 truncate text-xs text-gray-500">
+            {pick("Three-Piece, Saree & Fashion", "কী খুঁজছেন?")}
+          </span>
+          <span
+            className="flex h-6 w-8 items-center justify-center rounded text-white"
+            style={{ backgroundColor: solid ? "#111111" : baseColor }}
+          >
+            <Search className="h-3.5 w-3.5" />
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setLang(lang === "en" ? "bn" : "en")}
+          className={`rounded px-1.5 py-1 text-[10px] font-extrabold ${
+            solid ? "bg-gray-200 text-gray-900" : "bg-white/20 text-white"
+          }`}
+        >
+          {lang === "en" ? "BN" : "EN"}
+        </button>
+
+        
+
+        <Link href="/account/wishlist" className="relative p-1" aria-label="Wishlist">
+          <Heart className="h-5 w-5" />
+          {wishCount > 0 && <span className="absolute right-0 top-0.5 h-2 w-2 rounded-full bg-brand-red" />}
+        </Link>
+
+        <Link href="/cart" className="relative p-1" aria-label="Cart">
+          <ShoppingCart className="h-5 w-5" />
+          {cartCount > 0 && (
+            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-400 px-1 text-[9px] font-black text-gray-900">
+              {cartCount > 99 ? "99" : cartCount}
+            </span>
+          )}
+        </Link>
+      </div>
+
+      {tabs.length > 0 && (
+        <div className="flex items-center gap-5 overflow-x-auto no-scrollbar px-3 pb-1">
+          {tabs.map((tab) => {
+            const active = tab.slug === selectedSlug;
+            return (
+              <button
+                key={tab.slug}
+                type="button"
+                onClick={() => onSelectTab?.(tab.slug)}
+                className="flex flex-col items-center shrink-0 pt-0.5"
+              >
+                <span className={`text-[14px] whitespace-nowrap ${active ? "font-extrabold" : "font-semibold opacity-95"}`}>
+                  {label(tab.title, tab.slug)}
+                </span>
+                <span
+                  className="mt-0.5 h-[3px] w-5 rounded-full"
+                  style={{ backgroundColor: active ? (solid ? "#111111" : "#FFFFFF") : "transparent" }}
+                />
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </header>
+  );
+}

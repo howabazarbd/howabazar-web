@@ -1,0 +1,454 @@
+
+==================== src\app\(account)\account\page.tsx ====================
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+  ShoppingBag, Heart, Tag, MapPin, Star, MessageSquare, RotateCcw,
+  Bell, Store, Globe, Home, LogIn, LogOut, BadgeCheck
+} from "lucide-react";
+import { useWishlistStore } from "@/state/useWishlistStore";
+import { useTranslation } from "@/core/i18n/useTranslation";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+
+interface UserInfo {
+  id: string;
+  name: string;
+  subtitle: string;
+  avatarUrl: string | null;
+}
+
+interface MyVendorInfo {
+  id: string;
+  store_name: string;
+  status: string;
+}
+
+export default function AccountPage() {
+  const wishCount = useWishlistStore((s) => s.items.length);
+  const { lang, setLang, pick } = useTranslation();
+
+  const [user, setUser] = useState<UserInfo | null>(null);
+  const [vendor, setVendor] = useState<MyVendorInfo | null>(null);
+  const [couponCount, setCouponCount] = useState<number | null>(null);
+  const [unreadMsgs, setUnreadMsgs] = useState(0);
+
+  useEffect(() => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    sb.auth.getUser().then(async ({ data }) => {
+      const u = data.user;
+      if (!u) return;
+      const meta = (u.user_metadata ?? {}) as Record<string, unknown>;
+      const fullName = String(meta.full_name ?? meta.name ?? "HowaMall User");
+      const avatar = (meta.avatar_url ?? meta.picture ?? null) as string | null;
+      setUser({
+        id: u.id,
+        name: fullName,
+        subtitle: String(meta.phone ?? u.email ?? ""),
+        avatarUrl: avatar,
+      });
+
+      const [vRes, cRes, mRes] = await Promise.all([
+        sb.rpc("my_vendor"),
+        sb.from("mall_coupons").select("code", { count: "exact", head: true }).eq("active", true),
+        sb.rpc("chat_unread_total"),
+      ]);
+      if (Array.isArray(vRes.data) && vRes.data[0]) setVendor(vRes.data[0] as MyVendorInfo);
+      if (typeof cRes.count === "number") setCouponCount(cRes.count);
+      if (typeof mRes.data === "number") setUnreadMsgs(mRes.data);
+    });
+  }, []);
+
+  const signOut = async () => {
+    const sb = getSupabaseBrowserClient();
+    if (sb) await sb.auth.signOut();
+    setUser(null);
+    setVendor(null);
+    window.location.href = "/";
+  };
+
+  const services = [
+    { href: "/account/orders", label: pick("Orders", "অর্ডার"), icon: ShoppingBag, bg: "bg-pink-50 text-pink-600", badge: 0 },
+    { href: "/account/wishlist", label: pick("Wishlist", "পছন্দ"), icon: Heart, bg: "bg-red-50 text-brand-red", badge: 0 },
+    { href: "/account/coupons", label: pick("Coupons", "কুপন"), icon: Tag, bg: "bg-orange-50 text-orange-600", badge: 0 },
+    { href: "/account/addresses", label: pick("Addresses", "ঠিকানা"), icon: MapPin, bg: "bg-rose-50 text-brand-red", badge: 0 },
+    { href: "/account/reviews", label: pick("Reviews", "রিভিউ"), icon: Star, bg: "bg-amber-50 text-amber-600", badge: 0 },
+    { href: "/account/messages", label: pick("Messages", "মেসেজ"), icon: MessageSquare, bg: "bg-purple-50 text-purple-700", badge: unreadMsgs },
+    { href: "/account/orders", label: pick("Returns", "রিটার্ন"), icon: RotateCcw, bg: "bg-blue-50 text-blue-600", badge: 0 },
+    { href: "/deals", label: pick("Deals", "ডিলস"), icon: Bell, bg: "bg-yellow-50 text-amber-600", badge: 0 },
+    { href: "/market", label: pick("HowaMarket", "হাওয়ামার্কেট"), icon: Home, bg: "bg-sky-50 text-sky-600", badge: 0 },
+    user
+      ? { href: "#logout", label: pick("Logout", "লগআউট"), icon: LogOut, bg: "bg-red-50 text-brand-red", badge: 0, onClick: signOut }
+      : { href: "/login", label: pick("Sign In", "লগইন"), icon: LogIn, bg: "bg-emerald-50 text-emerald-600", badge: 0 },
+  ];
+
+  const isApprovedVendor = vendor?.status === "approved";
+
+  return (
+    <div className="min-h-screen bg-brand-bg pb-6">
+      <div className="mx-auto max-w-[960px]">
+        <div className="rounded-b-3xl bg-gradient-to-b from-[#F1F2F6] to-[#EAECEF] px-4 pt-4 pb-10 border-b border-gray-200">
+          <div className="flex items-center justify-between">
+            <h1 className="text-lg font-extrabold text-gray-900">{pick("My Account", "আমার অ্যাকাউন্ট")}</h1>
+            <button
+              type="button"
+              onClick={() => setLang(lang === "en" ? "bn" : "en")}
+              className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-gray-800 border"
+            >
+              <Globe className="h-3.5 w-3.5 text-brand-red" />
+              {lang === "en" ? "EN → বাংলা" : "বাংলা → EN"}
+            </button>
+          </div>
+
+          <div className="mt-4 flex items-center gap-3">
+            <div className="relative h-16 w-16 overflow-hidden rounded-full bg-white border-2 border-white shadow">
+              <LazyWebPImage
+                src={user?.avatarUrl}
+                alt={user?.name ?? "Guest"}
+                fill
+                fallbackEmoji={user ? user.name.slice(0, 1).toUpperCase() : "HB"}
+                className="object-cover"
+              />
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-lg font-extrabold text-gray-900">
+                  {user ? user.name : pick("Guest User", "অতিথি ইউজার")}
+                </span>
+                {user && <BadgeCheck className="h-4 w-4 text-blue-500" />}
+              </div>
+              {user ? (
+                <p className="text-xs text-gray-500">{user.subtitle}</p>
+              ) : (
+                <Link href="/login" className="text-xs font-bold text-brand-red hover:underline">
+                  {pick("Sign in to sync orders & addresses →", "অর্ডার ও ঠিকানা দেখতে লগইন করুন →")}
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="-mt-6 px-3 space-y-3">
+          <div className="grid grid-cols-3 rounded-2xl bg-white py-3 text-center shadow-sm border border-gray-100">
+            <Link href="/account/orders" className="border-r border-gray-100">
+              <div className="text-base font-extrabold text-gray-900">{pick("View", "দেখুন")}</div>
+              <div className="text-[11px] text-gray-500">{pick("My Orders", "আমার অর্ডার")}</div>
+            </Link>
+            <Link href="/account/wishlist" className="border-r border-gray-100">
+              <div className="text-base font-extrabold text-brand-red">{wishCount}</div>
+              <div className="text-[11px] text-gray-500">{pick("My Wishlist", "পছন্দের তালিকা")}</div>
+            </Link>
+            <Link href="/account/coupons">
+              <div className="text-base font-extrabold text-gray-900">{couponCount ?? "–"}</div>
+              <div className="text-[11px] text-gray-500">{pick("Coupons", "কুপন")}</div>
+            </Link>
+          </div>
+
+          <div className="rounded-2xl bg-white p-3.5 shadow-sm border border-gray-100">
+            <h2 className="text-sm font-extrabold text-gray-900 mb-3 px-1">{pick("My Services", "আমার সার্ভিসসমূহ")}</h2>
+            <div className="grid grid-cols-5 gap-y-4 gap-x-1">
+              {services.map((s) => {
+                const Icon = s.icon;
+                if (s.onClick) {
+                  return (
+                    <button key={s.label} type="button" onClick={s.onClick} className="flex flex-col items-center text-center">
+                      <div className={`flex h-11 w-11 items-center justify-center rounded-full ${s.bg}`}><Icon className="h-5 w-5" /></div>
+                      <span className="mt-1.5 text-[10.5px] font-semibold text-gray-800 leading-tight">{s.label}</span>
+                    </button>
+                  );
+                }
+                return (
+                  <Link key={s.label} href={s.href} className="relative flex flex-col items-center text-center">
+                    <div className={`flex h-11 w-11 items-center justify-center rounded-full ${s.bg}`}><Icon className="h-5 w-5" /></div>
+                    {s.badge > 0 && (
+                      <span className="absolute right-2 top-0 rounded-full bg-brand-red px-1.5 text-[9px] font-extrabold text-white">{s.badge}</span>
+                    )}
+                    <span className="mt-1.5 text-[10.5px] font-semibold text-gray-800 leading-tight">{s.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          <Link
+            href={isApprovedVendor ? "/seller/dashboard" : "/seller"}
+            className="flex items-center justify-between rounded-2xl bg-gradient-to-r from-zinc-900 to-zinc-800 p-4 text-white shadow-sm"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-brand-red">
+                <Store className="h-6 w-6" />
+              </div>
+              <div>
+                <div className="text-sm font-extrabold">
+                  {isApprovedVendor
+                    ? pick("Vendor Dashboard", "সেলার ড্যাশবোর্ড")
+                    : vendor?.status === "pending"
+                    ? pick("Application Under Review", "আবেদন রিভিউ চলছে")
+                    : pick("Become a Vendor", "দোকানদার হোন")}
+                </div>
+                <div className="text-[11px] text-gray-300">
+                  {vendor?.store_name || pick("Start selling across Kushtia & BD", "কুষ্টিয়া ও সারাদেশে আপনার পণ্য বিক্রি করুন")}
+                </div>
+              </div>
+            </div>
+            <span className="rounded-full bg-white px-3.5 py-1.5 text-xs font-extrabold text-gray-900">
+              {isApprovedVendor ? pick("Open", "খুলুন") : pick("View", "দেখুন")}
+            </span>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+==================== src\app\(account)\account\coupons\page.tsx ====================
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowLeft, Copy, Check } from "lucide-react";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+
+interface CouponRow { code: string; type: string; value: number; min_order: number; expires_at: string | null }
+
+export default function CouponsPage() {
+  const [coupons, setCoupons] = useState<CouponRow[]>([]);
+  const [copied, setCopied] = useState<string | null>(null);
+
+  useEffect(() => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    sb.from("mall_coupons").select("code, type, value, min_order, expires_at").eq("active", true).then(({ data }) => {
+      if (Array.isArray(data)) setCoupons(data as CouponRow[]);
+    });
+  }, []);
+
+  return (
+    <div className="mx-auto max-w-2xl px-3 py-4 space-y-3">
+      <div className="flex items-center gap-2 rounded-xl bg-white px-4 py-3 border">
+        <Link href="/account" className="p-1 rounded hover:bg-gray-100"><ArrowLeft className="h-5 w-5" /></Link>
+        <h1 className="text-lg font-extrabold text-gray-900">My Coupons</h1>
+      </div>
+      {coupons.length === 0 ? (
+        <div className="rounded-xl bg-white p-10 text-center text-sm text-gray-500 border">No active coupons right now.</div>
+      ) : (
+        coupons.map((c) => (
+          <div key={c.code} className="flex items-center justify-between rounded-xl bg-white p-4 border border-dashed border-brand-red/50">
+            <div>
+              <div className="text-base font-black text-brand-red">
+                {c.type === "percent" ? `${c.value}% OFF` : c.type === "free_shipping" ? "Free Delivery" : `৳${c.value} OFF`}
+              </div>
+              <div className="text-xs font-bold text-gray-800 mt-0.5">Code: {c.code}</div>
+              <div className="text-[11px] text-gray-500">Min order ৳{c.min_order}</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => { navigator.clipboard?.writeText(c.code); setCopied(c.code); setTimeout(() => setCopied(null), 1500); }}
+              className="inline-flex items-center gap-1 rounded-lg bg-brand-redSoft px-3 py-2 text-xs font-bold text-brand-red"
+            >
+              {copied === c.code ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied === c.code ? "Copied" : "Copy"}
+            </button>
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
+
+==================== src\app\(account)\account\reviews\page.tsx ====================
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+
+interface MyReview { id: string; product_id: string; product_title: string; rating: number; comment: string; created_at: string }
+
+export default function MyReviewsPage() {
+  const [items, setItems] = useState<MyReview[]>([]);
+  useEffect(() => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    sb.rpc("my_reviews").then(({ data }) => { if (Array.isArray(data)) setItems(data as MyReview[]); });
+  }, []);
+
+  return (
+    <div className="mx-auto max-w-2xl px-3 py-4 space-y-3">
+      <div className="flex items-center gap-2 rounded-xl bg-white px-4 py-3 border">
+        <Link href="/account" className="p-1 rounded hover:bg-gray-100"><ArrowLeft className="h-5 w-5" /></Link>
+        <h1 className="text-lg font-extrabold text-gray-900">My Reviews</h1>
+      </div>
+      {items.length === 0 ? (
+        <div className="rounded-xl bg-white p-10 text-center text-sm text-gray-500 border">You haven&apos;t submitted any reviews yet.</div>
+      ) : (
+        items.map((r) => (
+          <Link key={r.id} href={`/product/${r.product_id}`} className="block rounded-xl bg-white p-4 border">
+            <div className="flex justify-between text-xs font-bold">
+              <span className="text-gray-900">{r.product_title}</span>
+              <span className="text-amber-500">{"★".repeat(r.rating)}</span>
+            </div>
+            {r.comment && <p className="mt-1 text-xs text-gray-600">{r.comment}</p>}
+          </Link>
+        ))
+      )}
+    </div>
+  );
+}
+
+==================== src\components\mall\vendor\VendorStoreView.tsx ====================
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { BadgeCheck, MapPin, Phone, MessageSquare, Plus, Check } from "lucide-react";
+import type { Vendor } from "@/core/domain/mall/Vendor";
+import type { MallProduct } from "@/core/domain/mall/Product";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import { MegaProductGrid } from "@/components/mall/home/MegaProductGrid";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+export function VendorStoreView({ vendor, products }: { vendor: Vendor; products: MallProduct[] }) {
+  const { pick } = useTranslation();
+  const [tab, setTab] = useState<"products" | "reviews" | "about">("products");
+  const [following, setFollowing] = useState(false);
+  const [followers, setFollowers] = useState(vendor.followerCount);
+  const [phone, setPhone] = useState<string | null>(null);
+  const [reviews, setReviews] = useState<{ id: string; user_name: string; rating: number; comment: string; product_title: string }[]>([]);
+
+  useEffect(() => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    sb.rpc("vendor_contact_phone", { p_vendor_id: vendor.id }).then(({ data }) => {
+      if (typeof data === "string" && data) setPhone(data);
+    });
+    sb.rpc("vendor_reviews", { p_vendor_id: vendor.id, p_limit: 20, p_offset: 0 }).then(({ data }) => {
+      if (Array.isArray(data)) setReviews(data);
+    });
+    sb.from("mall_vendor_follows").select("vendor_id").eq("vendor_id", vendor.id).limit(1).then(({ data }) => {
+      if (Array.isArray(data) && data.length > 0) setFollowing(true);
+    });
+  }, [vendor.id]);
+
+  const toggleFollow = async () => {
+    const next = !following;
+    setFollowing(next);
+    setFollowers((f) => Math.max(0, f + (next ? 1 : -1)));
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    await sb.rpc("set_vendor_following", { p_vendor_id: vendor.id, p_follow: next });
+  };
+
+  return (
+    <div className="mx-auto max-w-[1280px] px-2.5 lg:px-4 py-3 space-y-3">
+      <div className="overflow-hidden rounded-2xl bg-white border border-gray-200">
+        <div className="relative h-36 lg:h-52 w-full bg-gray-100">
+          <LazyWebPImage src={vendor.bannerUrl} alt={vendor.storeName} fill fallbackEmoji="🏪" className="object-cover" />
+        </div>
+
+        <div className="p-4 space-y-3">
+          <div className="flex items-center gap-3">
+            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-white shadow bg-gray-100">
+              <LazyWebPImage src={vendor.logoUrl} alt={vendor.storeName} fill fallbackEmoji={vendor.storeName.slice(0, 1)} className="object-cover" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <h1 className="truncate text-lg font-extrabold text-gray-900">{vendor.storeName}</h1>
+                <BadgeCheck className="h-5 w-5 shrink-0 text-blue-500" />
+              </div>
+              <p className="text-xs text-gray-500 flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5 text-brand-red" />
+                {[vendor.upazila, vendor.district].filter(Boolean).join(", ") || "Bangladesh"}
+              </p>
+              <p className="text-xs font-semibold text-gray-700 mt-0.5">{followers} Followers</p>
+            </div>
+          </div>
+
+          {/* Clean Action Buttons (Daraz Store Style — Zero Overlap!) */}
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={toggleFollow}
+              className={`flex items-center justify-center gap-1 rounded-lg py-2 text-xs font-bold ${
+                following ? "bg-gray-100 text-gray-900" : "bg-brand-red text-white"
+              }`}
+            >
+              {following ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+              {following ? pick("Following", "ফলোয়িং") : pick("Follow", "ফলো")}
+            </button>
+
+            <Link
+              href={`/account/messages?vendor=${vendor.id}`}
+              className="flex items-center justify-center gap-1 rounded-lg border border-gray-300 py-2 text-xs font-bold text-gray-800"
+            >
+              <MessageSquare className="h-3.5 w-3.5" /> {pick("Chat", "চ্যাট")}
+            </Link>
+
+            {phone ? (
+              <a
+                href={`tel:${phone}`}
+                className="flex items-center justify-center gap-1 rounded-lg border border-brand-red/40 py-2 text-xs font-bold text-brand-red"
+              >
+                <Phone className="h-3.5 w-3.5" /> {pick("Call", "কল")}
+              </a>
+            ) : (
+              <div className="flex items-center justify-center rounded-lg bg-gray-50 py-2 text-xs font-semibold text-gray-500">
+                ★ {vendor.rating > 0 ? vendor.rating.toFixed(1) : "New"}
+              </div>
+            )}
+          </div>
+
+          {/* Daraz Tabs */}
+          <div className="flex border-t pt-2">
+            {(["products", "reviews", "about"] as const).map((tKey) => (
+              <button
+                key={tKey}
+                type="button"
+                onClick={() => setTab(tKey)}
+                className={`flex-1 py-2 text-xs font-bold capitalize border-b-2 ${
+                  tab === tKey ? "border-brand-red text-brand-red" : "border-transparent text-gray-500"
+                }`}
+              >
+                {tKey === "reviews" ? `Reviews (${reviews.length})` : tKey}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {tab === "products" && <MegaProductGrid products={products} emptyText="No products in this store yet." />}
+
+      {tab === "reviews" && (
+        <div className="space-y-2">
+          {reviews.length === 0 ? (
+            <div className="rounded-xl bg-white p-8 text-center text-xs text-gray-500 border">No reviews yet</div>
+          ) : (
+            reviews.map((r) => (
+              <div key={r.id} className="rounded-xl bg-white p-3.5 border">
+                <div className="flex justify-between text-xs font-bold">
+                  <span>{r.user_name}</span>
+                  <span className="text-amber-500">{"★".repeat(r.rating)}</span>
+                </div>
+                {r.comment && <p className="mt-1 text-xs text-gray-700">{r.comment}</p>}
+                <p className="mt-1 text-[11px] text-gray-400">{r.product_title}</p>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {tab === "about" && (
+        <div className="rounded-xl bg-white p-4 border space-y-2 text-xs text-gray-700">
+          <h2 className="text-sm font-extrabold text-gray-900">About {vendor.storeName}</h2>
+          <p>{vendor.description || "Verified seller on HowaMall."}</p>
+          {phone && <p className="font-semibold text-emerald-700">📞 {phone}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
