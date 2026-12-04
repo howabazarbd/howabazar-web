@@ -8,6 +8,7 @@ import { SupabaseProductRepo } from "./supabase/repositories/SupabaseProductRepo
 import { SupabaseCategoryRepo } from "./supabase/repositories/SupabaseCategoryRepo";
 import { SupabaseVendorRepo } from "./supabase/repositories/SupabaseVendorRepo";
 import { RustHomeRepo } from "./rust-api/repositories/RustHomeRepo";
+import { RustProductRepo } from "./rust-api/repositories/RustProductRepo";
 
 /** Single switch point for migrating Supabase -> Rust Axum on Contabo VPS */
 export const repositories: {
@@ -17,7 +18,7 @@ export const repositories: {
   vendor: VendorPort;
 } = {
   home: BACKEND_DRIVER === "rust" ? new RustHomeRepo() : new SupabaseHomeRepo(),
-  product: new SupabaseProductRepo(),
+  product: BACKEND_DRIVER === "rust" ? new RustProductRepo() : new SupabaseProductRepo(),
   category: new SupabaseCategoryRepo(),
   vendor: new SupabaseVendorRepo(),
 };
