@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Bell } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+import { enableWebPush, isWebPushConfigured, subscribeForegroundWebPush } from "@/infrastructure/firebase/webPush";
 
 export function NotificationBell({
   variant = "desktop",
@@ -19,16 +20,32 @@ export function NotificationBell({
     if (!sb) return;
     let active = true;
     let channel: ReturnType<typeof sb.channel> | null = null;
+    let unsubFcm: () => void = () => {};
 
     const refreshCount = async () => {
       const { data } = await sb.rpc("get_unread_notification_count");
       if (active && typeof data === "number") setUnread(data);
     };
 
-    sb.auth.getUser().then(({ data }) => {
+    sb.auth.getUser().then(async ({ data }) => {
       const uid = data.user?.id;
       if (!active || !uid) return;
       void refreshCount();
+
+      if (
+        typeof window !== "undefined" &&
+        "Notification" in window &&
+        Notification.permission === "granted" &&
+        isWebPushConfigured() &&
+        !sessionStorage.getItem("hb_webpush_synced")
+      ) {
+        sessionStorage.setItem("hb_webpush_synced", "1");
+        void enableWebPush().catch(() => {});
+      }
+
+      unsubFcm = await subscribeForegroundWebPush(() => {
+        void refreshCount();
+      });
 
       channel = sb
         .channel(`web-notif-bell-${uid}`)
@@ -49,6 +66,7 @@ export function NotificationBell({
 
     return () => {
       active = false;
+      unsubFcm();
       if (channel) void sb.removeChannel(channel);
     };
   }, []);

@@ -14,9 +14,11 @@ import {
   SlidersHorizontal,
   ChevronLeft,
   Loader2,
+  BellRing,
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
 import { useTranslation } from "@/core/i18n/useTranslation";
+import { enableWebPush, isWebPushConfigured } from "@/infrastructure/firebase/webPush";
 
 interface WebNotification {
   id: string;
@@ -101,6 +103,24 @@ export default function WebNotificationsPage() {
   const [showPrefs, setShowPrefs] = useState(false);
   const [settings, setSettings] = useState<NotifSettings | null>(null);
   const [savingPrefs, setSavingPrefs] = useState(false);
+  const [pushBannerMsg, setPushBannerMsg] = useState<string | null>(null);
+  const [canPromptPush, setCanPromptPush] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && "Notification" in window && isWebPushConfigured()) {
+      setCanPromptPush(Notification.permission !== "granted");
+    }
+  }, []);
+
+  async function activateBrowserPush() {
+    const res = await enableWebPush();
+    if (res.ok) {
+      setCanPromptPush(false);
+      setPushBannerMsg(pick("Browser push notifications enabled!", "ব্রাউজার পুশ নোটিফিকেশন চালু হয়েছে!"));
+    } else if (res.reason === "denied") {
+      setPushBannerMsg(pick("Browser blocked notifications. Enable from site settings.", "ব্রাউজার থেকে পারমিশন বন্ধ আছে।"));
+    }
+  }
 
   const PAGE_SIZE = 25;
 
@@ -244,6 +264,25 @@ export default function WebNotificationsPage() {
             </button>
           </div>
         </div>
+
+        {canPromptPush && (
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-[#00453E] to-[#0B665B] p-4 text-white shadow-sm">
+            <div className="flex items-center gap-3">
+              <BellRing className="h-5 w-5 text-amber-300 shrink-0" />
+              <div className="text-xs">
+                <p className="font-extrabold">{pick("Get instant order & flash deal alerts", "অর্ডার ও ডিলের তাৎক্ষণিক অ্যালার্ট পান")}</p>
+                <p className="text-white/80">{pick("Works even when this browser tab is closed", "ব্রাউজার বন্ধ থাকলেও নোটিফিকেশন পাবেন")}</p>
+              </div>
+            </div>
+            <button type="button" onClick={activateBrowserPush} className="rounded-xl bg-[#FFD814] px-3.5 py-2 text-xs font-extrabold text-gray-900 hover:bg-[#F7CA00] shrink-0">
+              {pick("Enable", "চালু করুন")}
+            </button>
+          </div>
+        )}
+
+        {pushBannerMsg && (
+          <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2 text-xs font-bold text-emerald-800">{pushBannerMsg}</div>
+        )}
 
         {showPrefs && settings && (
           <div className="rounded-2xl bg-white p-4 border border-gray-200 shadow-sm space-y-3">
