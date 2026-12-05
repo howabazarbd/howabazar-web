@@ -25,6 +25,7 @@ import { resolveMallImageUrl, smartProductImageFallback } from "@/core/utils/loc
 import { formatTaka, formatCompactCount } from "@/core/utils/priceFormatter";
 import { useAppPrefsStore } from "@/state/useAppPrefsStore";
 import { useTranslation } from "@/core/i18n/useTranslation";
+import { ProductEngagementWeb } from "@/components/mall/ProductEngagementWeb";
 
 interface Props {
   detail: ProductDetail;
@@ -740,34 +741,7 @@ export const AmazonProductDesktop = memo(function AmazonProductDesktop({
           </div>
 
           <div className="col-span-8">
-            {reviews.length === 0 ? (
-              <div className="rounded-lg border border-gray-200 bg-gray-50 p-5 text-sm text-gray-600">
-                {pick(
-                  "No written reviews yet. Order now and be the first to share your experience!",
-                  "এখনো কোনো রিভিউ নেই। অর্ডার করে প্রথম রিভিউ দিন!"
-                )}
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {reviews.slice(0, 6).map((r) => (
-                  <div key={r.id} className="border-b border-gray-200 pb-3 last:border-0">
-                    <div className="flex items-center gap-2 text-xs">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-200 font-bold text-gray-700">
-                        {r.userName.slice(0, 1).toUpperCase()}
-                      </span>
-                      <span className="font-semibold text-gray-900">{r.userName}</span>
-                      <span className="text-[#DE7921]">{"★".repeat(r.rating)}</span>
-                      <span className="text-[11px] font-semibold text-[#C45500]">
-                        {pick("Verified Purchase", "ভেরিফাইড ক্রেতা")}
-                      </span>
-                    </div>
-                    {r.comment && (
-                      <p className="mt-1.5 text-sm text-gray-700">{r.comment}</p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
+            <ProductEngagementWeb productId={p.id} initialReviews={reviews} />
           </div>
         </div>
       </section>

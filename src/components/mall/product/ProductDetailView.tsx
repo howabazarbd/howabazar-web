@@ -23,6 +23,7 @@ import { LazyWebPImage } from "@/components/common/LazyWebPImage";
 import { SafeBoundary } from "@/components/common/SafeBoundary";
 import { ProductCardMobile } from "@/components/mall/home/ProductCardMobile";
 import { AmazonProductDesktop } from "./AmazonProductDesktop";
+import { ProductEngagementWeb } from "@/components/mall/ProductEngagementWeb";
 import { useCartStore } from "@/state/useCartStore";
 import { useWishlistStore } from "@/state/useWishlistStore";
 import { useTranslation } from "@/core/i18n/useTranslation";
@@ -402,27 +403,8 @@ export function ProductDetailView({ detail, related, reviews }: Props) {
               </div>
             </div>
 
-            <div id="reviews" className="bg-white p-4">
-              <h2 className="text-sm font-extrabold text-gray-900 mb-3">
-                {pick("Reviews", "ক্রেতাদের রিভিউ")} ({reviews.length})
-              </h2>
-              {reviews.length === 0 ? (
-                <p className="text-xs text-gray-500">
-                  {pick("No reviews yet. Be the first after purchase!", "এখনো কোনো রিভিউ নেই।")}
-                </p>
-              ) : (
-                <div className="space-y-3">
-                  {reviews.slice(0, 4).map((r) => (
-                    <div key={r.id} className="border-b last:border-0 pb-2.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold text-gray-900">{r.userName}</span>
-                        <span className="text-amber-500">{"★".repeat(r.rating)}</span>
-                      </div>
-                      {r.comment && <p className="mt-1 text-xs text-gray-600">{r.comment}</p>}
-                    </div>
-                  ))}
-                </div>
-              )}
+            <div id="reviews">
+              <ProductEngagementWeb productId={p.id} initialReviews={reviews} />
             </div>
           </div>
         </div>

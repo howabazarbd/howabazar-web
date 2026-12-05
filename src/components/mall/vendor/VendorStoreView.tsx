@@ -13,7 +13,12 @@ import {
   Search,
   ShieldCheck,
   Store,
+  QrCode,
+  Download,
+  Copy,
+  X,
 } from "lucide-react";
+import QRCode from "qrcode";
 import type { Vendor } from "@/core/domain/mall/Vendor";
 import type { MallProduct } from "@/core/domain/mall/Product";
 import { LazyWebPImage } from "@/components/common/LazyWebPImage";
@@ -41,6 +46,23 @@ export function VendorStoreView({ vendor, products }: { vendor: Vendor; products
   const [priceRange, setPriceRange] = useState<"all" | "under_1000" | "1000_2500" | "above_2500">("all");
   const [dealOnly, setDealOnly] = useState<"all" | "combo" | "discount">("all");
   const [addedId, setAddedId] = useState<string | null>(null);
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [showQrModal, setShowQrModal] = useState(false);
+  const [copiedQrLink, setCopiedQrLink] = useState(false);
+
+  useEffect(() => {
+    const storeUrl =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/shop/${vendor.id}`
+        : `https://howabazar-web.vercel.app/shop/${vendor.id}`;
+    QRCode.toDataURL(storeUrl, {
+      width: 280,
+      margin: 2,
+      color: { dark: "#111827", light: "#FFFFFF" },
+    })
+      .then(setQrDataUrl)
+      .catch(() => {});
+  }, [vendor.id]);
 
   useEffect(() => {
     const sb = getSupabaseBrowserClient();
@@ -216,6 +238,15 @@ export function VendorStoreView({ vendor, products }: { vendor: Vendor; products
                     {phone}
                   </a>
                 )}
+
+                <button
+                  type="button"
+                  onClick={() => setShowQrModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-gray-300 bg-white hover:bg-gray-50 px-4 py-2 text-xs font-bold text-gray-800 shadow-sm transition cursor-pointer"
+                >
+                  <QrCode className="h-3.5 w-3.5 text-[#007185]" />
+                  {pick("Store QR", "স্টোর QR")}
+                </button>
               </div>
             </div>
 
@@ -510,19 +541,25 @@ export function VendorStoreView({ vendor, products }: { vendor: Vendor; products
       {/* ───── MOBILE VIEW (Unchanged Mobile Store Experience) ───── */}
       <div className="lg:hidden w-full px-2.5 py-3 space-y-3">
         <div className="overflow-hidden rounded-2xl bg-white border border-gray-200">
-          <div className="relative h-36 w-full bg-gray-100">
-            <LazyWebPImage src={vendor.bannerUrl} alt={vendor.storeName} fill fallbackEmoji="🏪" className="object-cover" />
-          </div>
-
           <div className="p-4 space-y-3">
             <div className="flex items-center gap-3">
               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-white shadow bg-gray-100">
                 <LazyWebPImage src={vendor.logoUrl} alt={vendor.storeName} fill fallbackEmoji={vendor.storeName.slice(0, 1)} className="object-cover" />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <h1 className="truncate text-lg font-extrabold text-gray-900">{vendor.storeName}</h1>
-                  <BadgeCheck className="h-5 w-5 shrink-0 text-blue-500" />
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <h1 className="truncate text-lg font-extrabold text-gray-900">{vendor.storeName}</h1>
+                    <BadgeCheck className="h-5 w-5 shrink-0 text-blue-500" />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowQrModal(true)}
+                    className="inline-flex items-center gap-1 rounded-full border border-gray-300 bg-gray-50 px-2.5 py-1 text-[11px] font-bold text-gray-800 shrink-0 cursor-pointer"
+                  >
+                    <QrCode className="h-3.5 w-3.5 text-brand-red" />
+                    QR
+                  </button>
                 </div>
                 <p className="text-xs text-gray-500 flex items-center gap-1">
                   <MapPin className="h-3.5 w-3.5 text-brand-red" />
@@ -611,6 +648,81 @@ export function VendorStoreView({ vendor, products }: { vendor: Vendor; products
           </div>
         )}
       </div>
+
+      {/* Real Store QR Code Modal */}
+      {showQrModal && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4"
+          onClick={() => setShowQrModal(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xs rounded-2xl bg-white p-5 shadow-2xl text-center space-y-3 relative"
+          >
+            <button
+              type="button"
+              onClick={() => setShowQrModal(false)}
+              className="absolute right-3 top-3 rounded-full bg-gray-100 p-1.5 text-gray-600 hover:bg-gray-200 cursor-pointer"
+              aria-label="Close QR"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div className="text-sm font-extrabold text-gray-900 pr-6 truncate">
+              {vendor.storeName}
+            </div>
+            <p className="text-[11px] text-gray-500">
+              {pick("Scan to visit this official store", "অফিসিয়াল স্টোর ভিজিট করতে স্ক্যান করুন")} · {sellerCode}
+            </p>
+
+            {qrDataUrl ? (
+              <div className="flex justify-center py-1">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={qrDataUrl}
+                  alt={`${vendor.storeName} QR Code`}
+                  className="h-52 w-52 rounded-xl border border-gray-200 p-2 bg-white"
+                />
+              </div>
+            ) : (
+              <div className="h-52 flex items-center justify-center text-xs text-gray-400">
+                Generating QR...
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  const url =
+                    typeof window !== "undefined"
+                      ? `${window.location.origin}/shop/${vendor.id}`
+                      : `https://howabazar-web.vercel.app/shop/${vendor.id}`;
+                  navigator.clipboard?.writeText(url).then(() => {
+                    setCopiedQrLink(true);
+                    setTimeout(() => setCopiedQrLink(false), 1800);
+                  });
+                }}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-300 py-2 text-xs font-bold text-gray-800 hover:bg-gray-50 cursor-pointer"
+              >
+                <Copy className="h-3.5 w-3.5" />
+                {copiedQrLink ? pick("Copied!", "কপি হয়েছে!") : pick("Copy Link", "লিংক কপি")}
+              </button>
+
+              {qrDataUrl && (
+                <a
+                  href={qrDataUrl}
+                  download={`${vendor.storeName.replace(/\s+/g, "_")}_QR.png`}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-zinc-900 py-2 text-xs font-bold text-white hover:bg-zinc-800"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  {pick("Save QR", "সেভ QR")}
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

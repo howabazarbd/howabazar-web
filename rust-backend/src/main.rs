@@ -166,7 +166,7 @@ async fn get_tabs(State(state): State<AppState>) -> impl IntoResponse {
         return (StatusCode::OK, Json(cached)).into_response();
     }
     let rows = sqlx::query(
-        "SELECT id::text, slug, title, sort_order FROM public.mall_tabs WHERE active = true ORDER BY sort_order ASC",
+        "SELECT slug AS id, slug, title, sort_order FROM public.mall_tabs WHERE active = true ORDER BY sort_order ASC",
     )
     .fetch_all(&state.db)
     .await;
