@@ -8,3 +8,6 @@ npm-debug.log*
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
+_web_rust_backup/
+*_dump.txt
+project_files_scan.txt

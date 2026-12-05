@@ -115,6 +115,9 @@ export function mapReviewDto(r: Row): ProductReview {
     rating: Number(r.rating ?? 5),
     comment: String(r.comment ?? ""),
     imageUrls: Array.isArray(r.image_urls) ? r.image_urls.map(String) : [],
+    fitFeedback: (r.fit_feedback as ProductReview["fitFeedback"]) ?? null,
+    helpfulCount: Number(r.helpful_count ?? 0),
+    isVerifiedPurchase: Boolean(r.is_verified_purchase),
     createdAt: (r.created_at as string | null) ?? null,
   };
 }
