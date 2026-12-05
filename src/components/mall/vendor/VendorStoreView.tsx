@@ -149,45 +149,29 @@ export function VendorStoreView({ vendor, products }: { vendor: Vendor; products
           </div>
         </div>
 
-        {/* Amazon Brand Store Hero Banner + Store Header + Sub-Nav */}
+        {/* Store Header + Sub-Nav (No Banner) */}
         <div className="bg-white border-b border-gray-200 shadow-sm">
-          <div className="w-full px-6 pt-3">
-            {/* Crisp Wide Store Banner */}
-            <div className="relative h-[185px] w-full overflow-hidden rounded-t-md bg-[#232F3E]">
-              <LazyWebPImage
-                src={vendor.bannerUrl}
-                alt={vendor.storeName}
-                fill
-                priority
-                sizes="100vw"
-                fallbackEmoji="🏪"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-              <div className="absolute bottom-3 left-[106px] text-white drop-shadow">
-                <div className="inline-flex items-center gap-1.5 rounded bg-[#232F3E]/90 px-2 py-0.5 text-[10.5px] font-bold text-[#FF9900]">
-                  OFFICIAL BRAND STORE
-                </div>
-              </div>
-            </div>
-
+          <div className="w-full px-6 pt-2">
             {/* Store Identity Bar + Compact Amazon Action Buttons */}
-            <div className="flex items-center justify-between gap-4 py-3 border-b border-gray-200">
+            <div className="flex items-center justify-between gap-4 py-4 border-b border-gray-200">
               <div className="flex items-center gap-4 min-w-0">
-                <div className="relative -mt-10 h-[84px] w-[84px] shrink-0 overflow-hidden rounded-full border-4 border-white bg-white shadow-md z-10">
+                <div className="relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-full border-2 border-gray-200 bg-white shadow-sm">
                   <LazyWebPImage
                     src={vendor.logoUrl}
                     alt={vendor.storeName}
                     fill
-                    sizes="90px"
+                    sizes="80px"
                     fallbackEmoji={vendor.storeName.slice(0, 1)}
                     className="object-cover"
                   />
                 </div>
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-2">
                     <h1 className="truncate text-[22px] font-extrabold text-gray-900">{vendor.storeName}</h1>
                     <BadgeCheck className="h-5 w-5 shrink-0 text-[#007185]" />
+                    <span className="inline-flex items-center rounded bg-[#232F3E] px-2 py-0.5 text-[10px] font-bold text-[#FF9900]">
+                      OFFICIAL STORE
+                    </span>
                   </div>
                   <div className="mt-0.5 flex flex-wrap items-center gap-3 text-xs text-gray-600">
                     <span className="inline-flex items-center gap-1">
