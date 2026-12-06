@@ -23,6 +23,7 @@ import { LazyWebPImage } from "@/components/common/LazyWebPImage";
 import { SafeBoundary } from "@/components/common/SafeBoundary";
 import { ProductCardMobile } from "@/components/mall/home/ProductCardMobile";
 import { AmazonProductDesktop } from "./AmazonProductDesktop";
+import { ReviewSection } from "./ReviewSection";
 import { ProductEngagementWeb } from "@/components/mall/ProductEngagementWeb";
 import { useCartStore } from "@/state/useCartStore";
 import { useWishlistStore } from "@/state/useWishlistStore";

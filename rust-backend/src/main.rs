@@ -125,12 +125,8 @@ async fn security_and_rate_limit(
         }
     }
 
-    // Bounded Per-IP Sliding Window Rate Limit (prevents OOM under 1B-scale DDoS)
     if state.rate_limits.len() > 50_000 {
-        state.rate_limits.retain(|_, v| v.0.elapsed() <= Duration::from_secs(60));
-        if state.rate_limits.len() > 80_000 {
-            state.rate_limits.clear();
-        }
+        state.rate_limits.retain(|_, v| v.0.elapsed() < Duration::from_secs(60));
     }
 
     let ip = req
@@ -166,7 +162,7 @@ async fn get_tabs(State(state): State<AppState>) -> impl IntoResponse {
         return (StatusCode::OK, Json(cached)).into_response();
     }
     let rows = sqlx::query(
-        "SELECT slug AS id, slug, title, sort_order FROM public.mall_tabs WHERE active = true ORDER BY sort_order ASC",
+        "SELECT id::text, slug, title, sort_order FROM public.mall_tabs WHERE active = true ORDER BY sort_order ASC",
     )
     .fetch_all(&state.db)
     .await;
@@ -431,7 +427,7 @@ async fn get_reviews(
     let offset = q.page.unwrap_or(0).max(0) * 20;
     let rows = sqlx::query(
         "SELECT id::text, product_id::text, user_name, user_avatar_url, rating::int, comment,
-                coalesce(to_jsonb(image_urls), '[]'::jsonb) AS image_urls,
+                coalesce(image_urls, '{}'::text[]) AS image_urls,
                 fit_feedback, coalesce(helpful_count, 0)::int AS helpful_count,
                 coalesce(is_verified_purchase, false) AS is_verified_purchase,
                 created_at::text
@@ -449,11 +445,11 @@ async fn get_reviews(
             json!({
                 "id": r.get::<String, _>("id"),
                 "productId": r.get::<String, _>("product_id"),
-                "userName": r.try_get::<Option<String>, _>("user_name").unwrap_or(None).unwrap_or_else(|| "Customer".into()),
+                "userName": r.try_get::<Option<String>, _>("user_name").unwrap_or(None),
                 "userAvatarUrl": r.try_get::<Option<String>, _>("user_avatar_url").unwrap_or(None),
                 "rating": r.try_get::<i32, _>("rating").unwrap_or(5),
-                "comment": r.try_get::<Option<String>, _>("comment").unwrap_or(None).unwrap_or_default(),
-                "imageUrls": r.try_get::<Value, _>("image_urls").unwrap_or_else(|_| json!([])),
+                "comment": r.try_get::<Option<String>, _>("comment").unwrap_or(None),
+                "imageUrls": r.try_get::<Vec<String>, _>("image_urls").unwrap_or_default(),
                 "fitFeedback": r.try_get::<Option<String>, _>("fit_feedback").unwrap_or(None),
                 "helpfulCount": r.try_get::<i32, _>("helpful_count").unwrap_or(0),
                 "isVerifiedPurchase": r.try_get::<bool, _>("is_verified_purchase").unwrap_or(false),
@@ -472,13 +468,13 @@ async fn get_fit_summary(
     if let Some(cached) = cache_get(&state, &key, 15) {
         return (StatusCode::OK, Json(cached)).into_response();
     }
-    let res = sqlx::query("SELECT public.product_fit_summary($1) AS payload")
+    let row = sqlx::query("SELECT public.product_fit_summary($1) AS summary")
         .bind(&product_id)
         .fetch_optional(&state.db)
         .await;
-    let val = match res {
-        Ok(Some(row)) => row.try_get::<Value, _>("payload").unwrap_or_else(|_| json!({})),
-        _ => json!({ "small": 0, "true_to_size": 0, "large": 0, "total_fit": 0, "with_photos": 0 }),
+    let val = match row {
+        Ok(Some(r)) => r.try_get::<Value, _>("summary").unwrap_or_else(|_| json!({})),
+        _ => json!({}),
     };
     cache_set(&state, key, val.clone());
     (StatusCode::OK, Json(val)).into_response()
@@ -493,7 +489,7 @@ async fn get_questions(
          FROM public.mall_product_questions
          WHERE product_id = $1
          ORDER BY (answer IS NOT NULL) DESC, created_at DESC
-         LIMIT 25",
+         LIMIT 30",
     )
     .bind(&product_id)
     .fetch_all(&state.db)
@@ -525,50 +521,51 @@ async fn get_flash_sale(State(state): State<AppState>) -> impl IntoResponse {
         "SELECT id::text, title, ends_at::text FROM public.mall_flash_sales WHERE active = true AND ends_at > now() ORDER BY ends_at ASC LIMIT 1",
     )
     .fetch_optional(&state.db)
-    .await
-    .ok()
-    .flatten();
+    .await;
 
-    let val = if let Some(s) = sale {
-        let sid: String = s.get("id");
-        let prods = sqlx::query(
-            "SELECT p.id::text, p.title, p.image_url, p.price::bigint, p.old_price::bigint, p.rating::float8, p.sold_count::bigint, coalesce(p.is_combo, false) AS is_combo
-             FROM public.mall_flash_sale_items fsi
-             JOIN public.mall_products p ON p.id::text = fsi.product_id::text
-             WHERE fsi.flash_sale_id::text = $1 AND p.active = true",
-        )
-        .bind(&sid)
-        .fetch_all(&state.db)
-        .await
-        .unwrap_or_default();
+    let val = match sale {
+        Ok(Some(s)) => {
+            let sid: String = s.get("id");
+            let prods = sqlx::query(
+                "SELECT p.id::text, p.title, p.image_url, p.price::bigint, p.old_price::bigint, p.rating::float8, p.sold_count::bigint
+                 FROM public.mall_flash_sale_items f
+                 JOIN public.mall_products p ON p.id::text = f.product_id::text
+                 WHERE f.flash_sale_id::text = $1 AND p.active = true
+                 LIMIT 24",
+            )
+            .bind(&sid)
+            .fetch_all(&state.db)
+            .await
+            .unwrap_or_default();
 
-        let items: Vec<Value> = prods.into_iter().map(|r| {
-            let price = r.try_get::<i64, _>("price").unwrap_or(0);
-            let old_price = r.try_get::<Option<i64>, _>("old_price").unwrap_or(None);
+            let items: Vec<Value> = prods
+                .into_iter()
+                .map(|r| {
+                    let price = r.try_get::<i64, _>("price").unwrap_or(0);
+                    let old_price = r.try_get::<Option<i64>, _>("old_price").unwrap_or(None);
+                    let disc = old_price.filter(|&op| op > price && op > 0).map(|op| ((op - price) * 100) / op);
+                    json!({
+                        "id": r.get::<String, _>("id"),
+                        "title": r.get::<String, _>("title"),
+                        "imageUrl": r.try_get::<Option<String>, _>("image_url").unwrap_or(None),
+                        "price": price,
+                        "oldPrice": old_price,
+                        "discountPercent": disc,
+                        "rating": r.try_get::<Option<f64>, _>("rating").unwrap_or(None),
+                        "soldCount": r.try_get::<Option<i64>, _>("sold_count").unwrap_or(None)
+                    })
+                })
+                .collect();
+
             json!({
-                "id": r.get::<String, _>("id"),
-                "title": r.get::<String, _>("title"),
-                "imageUrl": r.try_get::<Option<String>, _>("image_url").unwrap_or(None),
-                "price": price,
-                "oldPrice": old_price,
-                "discountPercent": old_price.filter(|&op| op > price && op > 0).map(|op| ((op - price) * 100) / op),
-                "rating": r.try_get::<Option<f64>, _>("rating").unwrap_or(None),
-                "soldCount": r.try_get::<Option<i64>, _>("sold_count").unwrap_or(None),
-                "isCombo": r.try_get::<bool, _>("is_combo").unwrap_or(false),
-                "comboItems": []
+                "id": sid,
+                "title": s.get::<String, _>("title"),
+                "endsAt": s.get::<String, _>("ends_at"),
+                "products": items
             })
-        }).collect();
-
-        json!({
-            "id": sid,
-            "title": s.get::<String, _>("title"),
-            "endsAt": s.get::<String, _>("ends_at"),
-            "products": items
-        })
-    } else {
-        json!(null)
+        }
+        _ => json!(null),
     };
-
     cache_set(&state, "flash_sale".into(), val.clone());
     (StatusCode::OK, Json(val)).into_response()
 }

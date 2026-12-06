@@ -25,6 +25,7 @@ import { resolveMallImageUrl, smartProductImageFallback } from "@/core/utils/loc
 import { formatTaka, formatCompactCount } from "@/core/utils/priceFormatter";
 import { useAppPrefsStore } from "@/state/useAppPrefsStore";
 import { useTranslation } from "@/core/i18n/useTranslation";
+import { ReviewSection } from "./ReviewSection";
 import { ProductEngagementWeb } from "@/components/mall/ProductEngagementWeb";
 
 interface Props {
@@ -741,7 +742,7 @@ export const AmazonProductDesktop = memo(function AmazonProductDesktop({
           </div>
 
           <div className="col-span-8">
-            <ProductEngagementWeb productId={p.id} initialReviews={reviews} />
+            <ReviewSection productId={p.id} initialReviews={reviews} />
           </div>
         </div>
       </section>
