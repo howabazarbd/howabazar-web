@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Truck } from "lucide-react";
+import { ArrowLeft, Truck, Printer } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
 import { formatTaka } from "@/core/utils/priceFormatter";
 
@@ -39,6 +39,26 @@ export default function SellerOrdersPage() {
     load();
   };
 
+  const printLabel = (o: OrderRow) => {
+    const win = window.open("", "_blank", "width=420,height=600");
+    if (!win) return;
+    win.document.write(`
+      <html><head><title>Shipping Label #${o.order_number}</title>
+      <style>body{font-family:sans-serif;padding:18px;border:2px solid #000;margin:12px}h2{margin:0 0 6px;background:#000;color:#fff;padding:8px 10px;font-size:15px}hr{border:none;border-top:1px dashed #999;margin:10px 0}.cod{font-size:16px;font-weight:900;margin-top:8px}</style>
+      </head><body>
+      <h2>HOWAMALL EXPRESS • ${o.payment_method.toUpperCase()}</h2>
+      <div><strong>Order #:</strong> ${o.order_number}</div>
+      <div><strong>Date:</strong> ${o.created_at?.slice(0, 10)}</div>
+      <div><strong>Status:</strong> ${o.status.toUpperCase()}</div>
+      ${o.tracking_number ? `<div><strong>Tracking:</strong> ${o.tracking_number}</div>` : ""}
+      <hr/>
+      <div class="cod">${o.payment_method.toLowerCase() === "cod" ? "COLLECT COD:" : "PAID:"} ৳ ${Number(o.total).toLocaleString()}</div>
+      <p style="font-size:11px;color:#555;margin-top:14px">Thank you for selling on HowaMall Bangladesh!</p>
+      <script>window.print();</script></body></html>
+    `);
+    win.document.close();
+  };
+
   return (
     <div className="min-h-screen bg-[#EAEDED] py-6 px-4 lg:px-8">
       <div className="mx-auto max-w-[1280px] space-y-4">
@@ -69,9 +89,16 @@ export default function SellerOrdersPage() {
                 <div className="text-xs text-gray-500">{o.created_at?.slice(0, 10)} • {o.payment_method.toUpperCase()}</div>
                 {o.tracking_number && <div className="text-xs font-semibold text-[#007185] mt-1">Tracking: {o.tracking_number}</div>}
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <span className="text-base font-black text-[#B12704]">{formatTaka(o.total)}</span>
                 <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-bold uppercase">{o.status}</span>
+                <button
+                  type="button"
+                  onClick={() => printLabel(o)}
+                  className="inline-flex items-center gap-1 rounded-full border border-zinc-900 px-3.5 py-1.5 text-xs font-bold text-zinc-900 hover:bg-gray-100 cursor-pointer"
+                >
+                  <Printer className="h-3.5 w-3.5" /> Label
+                </button>
                 {o.status === "pending" && (
                   <button type="button" onClick={() => advanceStatus(o.id, "confirmed", null)} className="rounded-full bg-[#FFD814] hover:bg-[#F7CA00] px-4 py-1.5 text-xs font-bold text-gray-900">Confirm</button>
                 )}
