@@ -34,7 +34,10 @@ export default function SellerEarningsPage() {
     const sb = getSupabaseBrowserClient();
     if (!sb) return;
     const { error } = await sb.rpc("request_payout", { p_amount: Number(amount), p_method: method, p_account: account.trim() });
-    setMsg(error ? error.message : "Payout requested!");
+    const errText = error?.message.includes("payouts_frozen")
+      ? "Vendor payouts are temporarily paused by admin. Please try again later."
+      : error?.message;
+    setMsg(error ? (errText ?? "Request failed") : "Payout requested!");
     if (!error) { setAmount(""); setAccount(""); load(); }
   };
 

@@ -85,7 +85,10 @@ export async function POST(request: NextRequest) {
     });
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+      const msg = error.message.includes("cod_orders_frozen")
+        ? "Cash on Delivery orders are temporarily paused by admin. Please try again later."
+        : error.message;
+      return NextResponse.json({ error: msg }, { status: 400 });
     }
 
     return NextResponse.json({ orderId: String(data) });
