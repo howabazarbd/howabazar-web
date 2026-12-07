@@ -52,6 +52,8 @@ export interface WholesaleDetailData {
   };
   images: { id: string; url: string; sort_order: number }[];
   variants: { id: string; size: string | null; color: string | null; stock: number }[];
+  more_from_store?: WholesaleProductItem[];
+  vouchers?: { code: string; type: string; value: number; min_order: number }[];
 }
 
 export function WholesaleProductDetailView({
@@ -144,7 +146,7 @@ export function WholesaleProductDetailView({
 
   return (
     <div className="min-h-screen bg-[#F2FBF7] pb-24 lg:pb-12">
-      {/* Sticky Top Navigation (Lazada Video Style) */}
+      {/* Sticky Top Navigation */}
       <div className="sticky top-0 lg:top-[60px] z-40 bg-white border-b border-emerald-100 shadow-sm">
         <div className="mx-auto max-w-[1320px] px-3 lg:px-6 h-12 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
@@ -184,7 +186,7 @@ export function WholesaleProductDetailView({
       {/* Main Content */}
       <div id="ws-overview" className="mx-auto max-w-[1320px] px-2.5 lg:px-6 pt-4 space-y-4">
         <div className="grid lg:grid-cols-12 gap-5 items-start">
-          {/* LEFT: Full-Width Swipe/Thumbnail Gallery */}
+          {/* LEFT: Gallery */}
           <div className="lg:col-span-5 bg-white rounded-2xl border border-emerald-100 p-3 space-y-2.5 lg:sticky lg:top-28">
             <div
               onClick={() => setZoomOpen(true)}
@@ -233,9 +235,8 @@ export function WholesaleProductDetailView({
             )}
           </div>
 
-          {/* RIGHT: Pricing, Bulk Tiers, Variants, Store & Action Box */}
+          {/* RIGHT: Pricing, Tiers, Variants, Store & Actions */}
           <div className="lg:col-span-7 space-y-3.5">
-            {/* Price & Title Card */}
             <div className="bg-white rounded-2xl border border-emerald-100 p-4 lg:p-5 space-y-3">
               <div className="rounded-xl bg-gradient-to-r from-[#064E3B] to-[#DB2777] px-3.5 py-2 text-white flex items-center justify-between text-xs font-extrabold">
                 <span>🏭 {pick("FACTORY WHOLESALE MEGA OFFER", "কারখানা সরাসরি পাইকারি অফার")}</span>
@@ -287,7 +288,6 @@ export function WholesaleProductDetailView({
               </div>
             </div>
 
-            {/* Bulk Tier Cards (Lazada "Single vs Bundle / Buy More Save More" Style) */}
             <div className="bg-white rounded-2xl border border-emerald-100 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs lg:text-sm font-extrabold text-gray-900 inline-flex items-center gap-1.5">
@@ -322,7 +322,6 @@ export function WholesaleProductDetailView({
                 })}
               </div>
 
-              {/* Variants (Colors & Sizes) */}
               {(colors.length > 0 || sizes.length > 0) && (
                 <div className="space-y-3 border-t pt-3">
                   {colors.length > 0 && (
@@ -383,7 +382,6 @@ export function WholesaleProductDetailView({
                 </div>
               )}
 
-              {/* Quantity Stepper */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
                 <div>
                   <div className="text-xs font-extrabold text-gray-900">
@@ -422,7 +420,6 @@ export function WholesaleProductDetailView({
                 </div>
               </div>
 
-              {/* Desktop Action Buttons */}
               <div className="hidden lg:grid grid-cols-2 gap-3 pt-2">
                 <button
                   type="button"
@@ -444,7 +441,6 @@ export function WholesaleProductDetailView({
               </div>
             </div>
 
-            {/* Trust Strip + Official Wholesaler Card (Lazada Store Card Style) */}
             <div className="bg-white rounded-2xl border border-emerald-100 p-4 space-y-3">
               <div className="grid grid-cols-3 gap-2 text-center text-[11px] font-semibold text-gray-700 border-b pb-3">
                 <div className="flex flex-col items-center gap-1">
@@ -492,6 +488,32 @@ export function WholesaleProductDetailView({
                   )}
                 </div>
               </div>
+
+              {/* Mobile Only: More from this Store */}
+              {Array.isArray(detail.more_from_store) && detail.more_from_store.length > 0 && (
+                <div className="lg:hidden border-t pt-3 space-y-2">
+                  <div className="text-xs font-extrabold text-emerald-800">
+                    {pick("More from Store", "এই দোকানের আরও পাইকারি পণ্য")}
+                  </div>
+                  <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    {detail.more_from_store.map((mp) => (
+                      <Link
+                        key={mp.id}
+                        href={`/wholesale/${mp.id}`}
+                        className="w-[110px] shrink-0 rounded-xl border border-emerald-100 p-1.5 bg-white"
+                      >
+                        <div className="relative aspect-square rounded-lg bg-gray-50 overflow-hidden">
+                          <LazyWebPImage src={mp.image_url} alt={mp.title} fill className="object-cover" />
+                        </div>
+                        <div className="mt-1 text-[11px] font-bold line-clamp-1">{mp.title}</div>
+                        <div className="text-xs font-black text-emerald-700">
+                          {formatTaka(mp.wholesale_price)}/{mp.wholesale_unit}
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -526,6 +548,30 @@ export function WholesaleProductDetailView({
                 "অ্যাডমিন যাচাইকৃত পাইকারি পণ্য — সরাসরি কারখানা রেটে সারাদেশে কুরিয়ার ডেলিভারি।"
               )}
           </p>
+
+          {/* Mobile Only: Full-Width Visual Gallery Showcase (Daraz / Lazada Style) */}
+          {gallery.length > 0 && (
+            <div className="lg:hidden pt-3 space-y-2 border-t">
+              <div className="text-xs font-extrabold text-gray-800">
+                {pick("Product Visual Showcase", "পণ্যের বিস্তারিত ছবিসমূহ")}
+              </div>
+              <div className="space-y-2">
+                {gallery.map((u, idx) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={idx}
+                    src={u}
+                    alt={`${p.title} ${idx + 1}`}
+                    onClick={() => {
+                      setImgIdx(idx);
+                      setZoomOpen(true);
+                    }}
+                    className="w-full rounded-xl border border-gray-100 object-contain cursor-zoom-in"
+                  />
+                ))}
+              </div>
+            </div>
+          )}
         </section>
 
         {/* Reviews + Fit Survey + Q&A */}
@@ -566,7 +612,7 @@ export function WholesaleProductDetailView({
         )}
       </div>
 
-      {/* Mobile Sticky Bottom Action Bar (Store | Chat | Add to Cart | Buy Now) */}
+      {/* Mobile Sticky Bottom Action Bar */}
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-emerald-200 px-2.5 py-2 flex items-center gap-2 shadow-lg">
         {p.vendor_id && (
           <>
