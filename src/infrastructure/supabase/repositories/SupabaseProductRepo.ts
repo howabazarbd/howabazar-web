@@ -25,7 +25,7 @@ export class SupabaseProductRepo implements ProductPort {
     const from = page * limit;
     const to = from + limit - 1;
 
-    let q = sb.from("mall_products").select(LIST_COLS).eq("active", true);
+    let q = sb.from("mall_products").select(LIST_COLS).eq("active", true).eq("wholesale_only", false);
 
     if (filter.categoryId) q = q.eq("category_id", filter.categoryId);
     if (filter.categoryIds && filter.categoryIds.length > 0) {

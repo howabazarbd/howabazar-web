@@ -171,12 +171,12 @@ export function MallHomeView({
             </div>
           </Link>
           <Link
-            href="/combos"
-            className="rounded-2xl bg-gradient-to-r from-[#4C1D95] to-[#8B5CF6] p-3 text-white text-center shadow-sm"
+            href="/wholesale"
+            className="rounded-2xl bg-gradient-to-r from-[#065F46] to-[#10B981] p-3 text-white text-center shadow-sm"
           >
-            <div className="text-sm font-extrabold">🚚 {pick("Free Delivery", "ফ্রি ডেলিভারি")}</div>
-            <div className="mt-1 inline-block rounded-full bg-black/25 px-2.5 py-0.5 text-[11px] font-bold text-[#FFF3B0]">
-              {pick("All Over Bangladesh", "সারা বাংলাদেশে")}
+            <div className="text-sm font-extrabold">🏭 {pick("Wholesale", "পাইকারি বাজার")}</div>
+            <div className="mt-1 inline-block rounded-full bg-black/25 px-2.5 py-0.5 text-[11px] font-bold text-[#FEF08A]">
+              {pick("Direct Bulk Price", "সরাসরি পাইকারি রেট")}
             </div>
           </Link>
         </div>

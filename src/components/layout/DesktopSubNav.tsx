@@ -58,6 +58,15 @@ export function DesktopSubNav() {
         </Link>
 
         <Link
+          href="/wholesale"
+          className={`rounded-sm px-2 py-1 hover:ring-1 hover:ring-white shrink-0 transition font-bold text-emerald-200 ${
+            pathname.startsWith("/wholesale") ? "ring-1 ring-white text-amber-300" : ""
+          }`}
+        >
+          🏭 {pick("Wholesale", "পাইকারি")}
+        </Link>
+
+        <Link
           href="/shop"
           className={`rounded-sm px-2 py-1 hover:ring-1 hover:ring-white shrink-0 transition ${
             pathname.startsWith("/shop") ? "ring-1 ring-white font-bold text-amber-300" : ""
