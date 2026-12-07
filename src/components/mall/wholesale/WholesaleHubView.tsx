@@ -328,7 +328,7 @@ export function WholesaleHubView({
                 return (
                   <div
                     key={`top_${p.id}`}
-                    onClick={() => openModal(p)}
+                    onClick={() => router.push(`/wholesale/${p.id}`)}
                     className="rounded-xl bg-white border border-pink-100 overflow-hidden shadow-sm flex flex-col cursor-pointer hover:shadow-md transition"
                   >
                     <div className="relative aspect-square bg-gray-50">
@@ -425,7 +425,7 @@ export function WholesaleHubView({
               return (
                 <div
                   key={p.id}
-                  onClick={() => openModal(p)}
+                  onClick={() => router.push(`/wholesale/${p.id}`)}
                   className="rounded-2xl bg-white border border-emerald-100 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col cursor-pointer"
                 >
                   <div className="relative aspect-[0.95] bg-gray-50">
