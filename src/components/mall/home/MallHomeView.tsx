@@ -163,7 +163,7 @@ export function MallHomeView({
         <div className="lg:hidden grid grid-cols-4 gap-1.5 px-2.5 py-2 bg-white">
           <Link
             href="/deals"
-            className="rounded-xl bg-gradient-to-b from-[#881337] to-[#1F0913] p-2 text-white flex flex-col justify-between h-[84px]"
+            className="rounded-xl bg-gradient-to-b from-[#881337] to-[#1F0913] p-2 text-white flex flex-col justify-between min-h-[92px]"
           >
             <span className="text-[8px] font-extrabold text-rose-300">MEGA</span>
             <div>
@@ -175,7 +175,7 @@ export function MallHomeView({
           </Link>
           <Link
             href="/wholesale"
-            className="rounded-xl bg-gradient-to-b from-[#065F46] to-[#041F18] p-2 text-white flex flex-col justify-between h-[84px]"
+            className="rounded-xl bg-gradient-to-b from-[#065F46] to-[#041F18] p-2 text-white flex flex-col justify-between min-h-[92px]"
           >
             <span className="text-[8px] font-extrabold text-emerald-300">DIRECT</span>
             <div>
@@ -187,7 +187,7 @@ export function MallHomeView({
           </Link>
           <Link
             href="/flash-deals"
-            className="rounded-xl bg-gradient-to-b from-[#991B1B] to-[#18181B] p-2 text-white flex flex-col justify-between h-[84px]"
+            className="rounded-xl bg-gradient-to-b from-[#991B1B] to-[#18181B] p-2 text-white flex flex-col justify-between min-h-[92px]"
           >
             <span className="text-[8px] font-extrabold text-amber-300">FLASH</span>
             <div>
@@ -199,7 +199,7 @@ export function MallHomeView({
           </Link>
           <Link
             href="/top-rankings"
-            className="rounded-xl bg-gradient-to-b from-[#312E81] to-[#0F172A] p-2 text-white flex flex-col justify-between h-[84px]"
+            className="rounded-xl bg-gradient-to-b from-[#312E81] to-[#0F172A] p-2 text-white flex flex-col justify-between min-h-[92px]"
           >
             <span className="text-[8px] font-extrabold text-violet-300">TOP</span>
             <div>

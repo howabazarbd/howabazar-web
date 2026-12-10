@@ -63,23 +63,23 @@ export function MobileMallHeader({
         color: solid ? "#111111" : "#FFFFFF",
       }}
     >
-      <div className="flex items-center gap-1 px-2 pt-1.5 pb-1">
-        <Link href="/account/messages" className="p-1.5 rounded-full" aria-label="Messages">
-          <Mail className="h-5 w-5" />
+      <div className="flex w-full items-center gap-1 px-2 pt-1.5 pb-1">
+        <Link href="/account/messages" className="p-1 rounded-full shrink-0" aria-label="Messages">
+          <Mail className="h-[19px] w-[19px]" />
         </Link>
 
         <button
           type="button"
           onClick={() => router.push("/search")}
-          className={`flex flex-1 h-8 items-center rounded bg-white pl-2.5 pr-0.5 text-left border ${
+          className={`flex flex-1 min-w-0 h-8 items-center gap-1 rounded bg-white pl-2 pr-0.5 text-left border ${
             solid ? "border-gray-900" : "border-transparent"
           }`}
         >
-          <span className="flex-1 truncate text-xs text-gray-500">
+          <span className="flex-1 min-w-0 truncate text-[11px] text-gray-500">
             {pick("Three-Piece, Saree & Fashion", "কী খুঁজছেন?")}
           </span>
           <span
-            className="flex h-6 w-8 items-center justify-center rounded text-white"
+            className="flex h-6 w-7 shrink-0 items-center justify-center rounded text-white"
             style={{ backgroundColor: solid ? "#111111" : baseColor }}
           >
             <Search className="h-3.5 w-3.5" />
@@ -89,26 +89,26 @@ export function MobileMallHeader({
         <button
           type="button"
           onClick={() => setLang(lang === "en" ? "bn" : "en")}
-          className={`rounded px-1.5 py-1 text-[10px] font-extrabold ${
+          className={`rounded px-1.5 py-1 text-[10px] font-extrabold shrink-0 ${
             solid ? "bg-gray-200 text-gray-900" : "bg-white/20 text-white"
           }`}
         >
           {lang === "en" ? "BN" : "EN"}
         </button>
 
-        
+        <div className="shrink-0">
+          <NotificationBell variant="mobile" solid={solid} />
+        </div>
 
-        <NotificationBell variant="mobile" solid={solid} />
-
-        <Link href="/account/wishlist" className="relative p-1" aria-label="Wishlist">
-          <Heart className="h-5 w-5" />
-          {wishCount > 0 && <span className="absolute right-0 top-0.5 h-2 w-2 rounded-full bg-brand-red" />}
+        <Link href="/account/wishlist" className="relative p-1 shrink-0" aria-label="Wishlist">
+          <Heart className="h-[19px] w-[19px]" />
+          {wishCount > 0 && <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-brand-red" />}
         </Link>
 
-        <Link href="/cart" className="relative p-1" aria-label="Cart">
-          <ShoppingCart className="h-5 w-5" />
+        <Link href="/cart" className="relative p-1 pr-1.5 shrink-0" aria-label="Cart">
+          <ShoppingCart className="h-[19px] w-[19px]" />
           {cartCount > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-400 px-1 text-[9px] font-black text-gray-900">
+            <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-400 px-1 text-[9px] font-black text-gray-900">
               {cartCount > 99 ? "99" : cartCount}
             </span>
           )}
