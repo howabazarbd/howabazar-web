@@ -14,7 +14,7 @@ export function FlashSaleRail({ title, endsAt, products }: { title: string; ends
       <div className="rounded-2xl bg-[#004B3E] p-4 text-white shadow-sm">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-3"><h2 className="text-lg font-extrabold">⚡ {title}</h2><CountdownBadge endsAt={endsAt} /></div>
-          <Link href="/deals" className="text-xs font-bold text-amber-300 hover:underline">{t("seeAll")} ›</Link>
+          <Link href="/flash-deals" className="text-xs font-bold text-amber-300 hover:underline">{t("seeAll")} ›</Link>
         </div>
         <div className="grid grid-cols-6 gap-3">
           {products.slice(0, 6).map((p) => (

@@ -63,7 +63,7 @@ export function DesktopSubNav() {
             pathname.startsWith("/wholesale") ? "ring-1 ring-white text-amber-300" : ""
           }`}
         >
-          🏭 {pick("Wholesale", "পাইকারি")}
+          {pick("Wholesale", "পাইকারি")}
         </Link>
 
         <Link

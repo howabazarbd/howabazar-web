@@ -1,0 +1,2178 @@
+=== src\components\layout\DesktopSubNav.tsx ===
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu } from "lucide-react";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+const NAV_CATEGORIES = [
+  { slug: "woman", en: "Woman", bn: "নারী" },
+  { slug: "man", en: "Man", bn: "পুরুষ" },
+  { slug: "kids", en: "Kids", bn: "কিডস" },
+  { slug: "shoes", en: "Shoes", bn: "জুতা" },
+  { slug: "bags", en: "Bags", bn: "ব্যাগ" },
+  { slug: "jewellery", en: "Jewellery", bn: "গহনা" },
+  { slug: "beauty", en: "Beauty", bn: "বিউটি" },
+  { slug: "mobile", en: "Mobile", bn: "মোবাইল" },
+  { slug: "electronics", en: "Electronics", bn: "ইলেকট্রনিক্স" },
+  { slug: "home", en: "Home", bn: "হোম" },
+  { slug: "sports", en: "Sports", bn: "স্পোর্টস" },
+  { slug: "gifts", en: "Gifts", bn: "গিফটস" },
+  { slug: "underwear", en: "Underwear", bn: "আন্ডারওয়্যার" },
+  { slug: "others", en: "Others", bn: "অন্যান্য" },
+];
+
+export function DesktopSubNav() {
+  const pathname = usePathname();
+  const { lang, pick } = useTranslation();
+
+  return (
+    <nav className="hidden lg:block bg-[#195851] text-white">
+      <div className="flex h-[39px] w-full items-center gap-0.5 px-3 text-[13px] font-medium overflow-x-auto no-scrollbar">
+        <Link
+          href="/category/all"
+          className={`flex items-center gap-1 rounded-sm px-2 py-1 font-bold hover:ring-1 hover:ring-white shrink-0 transition ${
+            pathname === "/category/all" ? "ring-1 ring-white" : ""
+          }`}
+        >
+          <Menu className="h-4 w-4" />
+          <span>{pick("All", "সব")}</span>
+        </Link>
+
+        <Link
+          href="/deals"
+          className={`rounded-sm px-2 py-1 hover:ring-1 hover:ring-white shrink-0 transition ${
+            pathname === "/deals" ? "ring-1 ring-white font-bold text-amber-300" : ""
+          }`}
+        >
+          {pick("Today's Deals", "আজকের ডিলস")}
+        </Link>
+
+        <Link
+          href="/combos"
+          className={`rounded-sm px-2 py-1 hover:ring-1 hover:ring-white shrink-0 transition ${
+            pathname === "/combos" ? "ring-1 ring-white font-bold text-amber-300" : ""
+          }`}
+        >
+          {pick("Combo Zone", "কম্বো জোন")}
+        </Link>
+
+        <Link
+          href="/wholesale"
+          className={`rounded-sm px-2 py-1 hover:ring-1 hover:ring-white shrink-0 transition font-bold text-emerald-200 ${
+            pathname.startsWith("/wholesale") ? "ring-1 ring-white text-amber-300" : ""
+          }`}
+        >
+          🏭 {pick("Wholesale", "পাইকারি")}
+        </Link>
+
+        <Link
+          href="/shop"
+          className={`rounded-sm px-2 py-1 hover:ring-1 hover:ring-white shrink-0 transition ${
+            pathname.startsWith("/shop") ? "ring-1 ring-white font-bold text-amber-300" : ""
+          }`}
+        >
+          {pick("Stores", "দোকান")}
+        </Link>
+
+        {NAV_CATEGORIES.map((cat) => {
+          const href = `/category/${cat.slug}`;
+          const active = pathname === href;
+          return (
+            <Link
+              key={cat.slug}
+              href={href}
+              className={`rounded-sm px-2 py-1 hover:ring-1 hover:ring-white shrink-0 transition whitespace-nowrap ${
+                active ? "ring-1 ring-white font-bold text-amber-300" : ""
+              }`}
+            >
+              {lang === "bn" ? cat.bn : cat.en}
+            </Link>
+          );
+        })}
+
+        <div className="flex-1" />
+
+        <Link
+          href="/seller"
+          className="rounded-sm px-2.5 py-1 text-[13px] font-bold text-amber-300 hover:ring-1 hover:ring-white shrink-0 transition"
+        >
+          {pick("Sell", "বিক্রি করুন")}
+        </Link>
+      </div>
+    </nav>
+  );
+}
+=== src\components\layout\MobileBottomNav.tsx ===
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Home, LayoutGrid, Store, Flame, User } from "lucide-react";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+export function MobileBottomNav() {
+  const pathname = usePathname();
+  const { t, pick } = useTranslation();
+  const items = [
+    { href: "/", label: t("home"), icon: Home, match: (p: string) => p === "/" },
+    { href: "/category/all", label: t("category"), icon: LayoutGrid, match: (p: string) => p.startsWith("/category") },
+    { href: "/shop", label: t("shop"), icon: Store, match: (p: string) => p.startsWith("/shop") },
+    { href: "/trending", label: t("trending"), icon: Flame, match: (p: string) => p.startsWith("/trending") },
+    { href: "/account", label: pick("Account", "অ্যাকাউন্ট"), icon: User, match: (p: string) => p.startsWith("/account") },
+  ];
+  return (
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] pb-[env(safe-area-inset-bottom)]">
+      <div className="grid h-[58px] grid-cols-5 items-center">
+        {items.map((item) => {
+          const active = item.match(pathname);
+          const Icon = item.icon;
+          return (
+            <Link key={item.href} href={item.href} className={`flex flex-col items-center justify-center gap-1 py-1 px-0.5 ${active ? "text-brand-red" : "text-gray-500"}`}>
+              <Icon className="h-5 w-5 shrink-0" />
+              <span className={`truncate max-w-full text-[10px] leading-tight ${active ? "font-bold" : "font-medium"}`}>{item.label}</span>
+              <span className={`h-0.5 w-5 rounded ${active ? "bg-brand-red" : "bg-transparent"}`} />
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+=== src\components\mall\product\AmazonProductDesktop.tsx ===
+"use client";
+
+import Link from "next/link";
+import { memo, useRef, useState } from "react";
+import {
+  Star,
+  Share2,
+  Heart,
+  MapPin,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  CheckCircle2,
+  ShieldCheck,
+  RotateCcw,
+  Truck,
+  Lock,
+  X,
+  ZoomIn,
+} from "lucide-react";
+import type { MallProduct, ProductDetail } from "@/core/domain/mall/Product";
+import type { ProductReview } from "@/core/domain/mall/Review";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import { resolveMallImageUrl, smartProductImageFallback } from "@/core/utils/localImages";
+import { formatTaka, formatCompactCount } from "@/core/utils/priceFormatter";
+import { useAppPrefsStore } from "@/state/useAppPrefsStore";
+import { useTranslation } from "@/core/i18n/useTranslation";
+import { ReviewSection } from "./ReviewSection";
+import { ProductEngagementWeb } from "@/components/mall/ProductEngagementWeb";
+
+interface Props {
+  detail: ProductDetail;
+  related: MallProduct[];
+  reviews: ProductReview[];
+  images: (string | null)[];
+  imgIdx: number;
+  setImgIdx: (i: number) => void;
+  selectedVariantId: string | null;
+  setSelectedVariantId: (id: string) => void;
+  qty: number;
+  setQty: (q: number) => void;
+  addedToast: boolean;
+  wished: boolean;
+  onToggleWish: () => void;
+  onAdd: (buyNow: boolean) => void;
+}
+
+function isSafeBgUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  const t = url.trim();
+  return t.startsWith("/") || t.startsWith("https://") || t.startsWith("http://");
+}
+
+export const AmazonProductDesktop = memo(function AmazonProductDesktop({
+  detail,
+  related,
+  reviews,
+  images,
+  imgIdx,
+  setImgIdx,
+  selectedVariantId,
+  setSelectedVariantId,
+  qty,
+  setQty,
+  addedToast,
+  wished,
+  onToggleWish,
+  onAdd,
+}: Props) {
+  const { pick, t } = useTranslation();
+  const regionName = useAppPrefsStore((s) => s.regionName);
+
+  const p = detail.product;
+  const selectedVariant =
+    detail.variants.find((v) => v.id === selectedVariantId) ?? null;
+  const activePrice = selectedVariant?.price ?? p.price;
+  const maxStock = Math.min(
+    10,
+    Math.max(1, selectedVariant?.stock ?? p.stock ?? 10)
+  );
+  const colors = Array.from(
+    new Set(detail.variants.map((v) => v.color).filter((c): c is string => Boolean(c)))
+  );
+  const sizes = Array.from(
+    new Set(detail.variants.map((v) => v.size).filter((s): s is string => Boolean(s)))
+  );
+
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const [openSection, setOpenSection] = useState<string>("highlights");
+  const relatedRef = useRef<HTMLDivElement>(null);
+
+  // Amazon Hover Zoom Lens State
+  const imgBoxRef = useRef<HTMLDivElement>(null);
+  const [hoverZoom, setHoverZoom] = useState(false);
+  const [lens, setLens] = useState({ x: 50, y: 50, px: 0, py: 0, w: 420, h: 420 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = imgBoxRef.current?.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) return;
+    const px = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+    const py = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+    setLens({
+      x: (px / rect.width) * 100,
+      y: (py / rect.height) * 100,
+      px,
+      py,
+      w: rect.width,
+      h: rect.height,
+    });
+  };
+
+  const activeImgRaw = images[imgIdx] ?? null;
+  const resolvedZoomSrc =
+    resolveMallImageUrl(activeImgRaw) ?? smartProductImageFallback(p.title);
+  const safeZoomSrc = isSafeBgUrl(resolvedZoomSrc) ? resolvedZoomSrc : null;
+
+  const lensSize = 150;
+  const lensLeft = Math.max(0, Math.min(lens.w - lensSize, lens.px - lensSize / 2));
+  const lensTop = Math.max(0, Math.min(lens.h - lensSize, lens.py - lensSize / 2));
+
+  const scrollRelated = (dir: number) => {
+    relatedRef.current?.scrollBy({ left: dir * 720, behavior: "smooth" });
+  };
+
+  const ratingValue = p.rating ?? 4.8;
+  const reviewCount = p.reviewCount ?? reviews.length;
+
+  return (
+    <div className="hidden lg:block bg-white min-h-screen w-full">
+      {/* Top Official Store Strip */}
+      <div className="border-b border-gray-200 bg-[#F7F8F8] w-full">
+        <div className="flex w-full items-center justify-between px-6 py-2 text-xs">
+          <div className="flex items-center gap-3">
+            <span className="font-bold text-gray-900">
+              {p.isCombo
+                ? pick("HowaMall Super Value Combo Collection", "হাওয়ামল সুপার ভ্যালু কম্বো কালেকশন")
+                : pick("Verified HowaMall Official Selection", "ভেরিফাইড হাওয়ামল অফিসিয়াল সিলেকশন")}
+            </span>
+            <span className="rounded bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
+              {pick("100% Authentic • Fast COD", "১০০% আসল • দ্রুত ক্যাশ অন ডেলিভারি")}
+            </span>
+          </div>
+          <Link
+            href={p.vendorId ? `/shop/${p.vendorId}` : "/shop"}
+            className="font-semibold text-[#007185] hover:underline"
+          >
+            {pick("Visit Official Store ›", "অফিসিয়াল স্টোর দেখুন ›")}
+          </Link>
+        </div>
+      </div>
+
+      {/* Breadcrumb */}
+      <div className="w-full px-6 pt-3 pb-2 text-xs text-gray-600 flex items-center gap-1.5">
+        <Link href="/" className="hover:underline text-[#007185]">
+          {pick("Home", "হোম")}
+        </Link>
+        <span>›</span>
+        <Link
+          href={p.categoryId ? `/category/${p.categoryId}` : "/category/all"}
+          className="hover:underline text-[#007185] capitalize"
+        >
+          {p.categoryId ? p.categoryId.replace(/_/g, " ") : pick("All Categories", "সব ক্যাটাগরি")}
+        </Link>
+        <span>›</span>
+        <span className="truncate max-w-xl text-gray-800 font-medium">{p.title}</span>
+      </div>
+
+      {/* Full-Width Amazon 3-Column Core Product Grid */}
+      <div className="w-full px-6 py-4 grid grid-cols-12 gap-7 items-start">
+        {/* LEFT COLUMN (5 cols): Vertical Thumbnails + Main Image + Amazon Hover Zoom Lens */}
+        <div className="col-span-5 sticky top-20 flex gap-3">
+          {/* Vertical Thumbnails */}
+          <div className="flex w-14 shrink-0 flex-col gap-2">
+            {images.slice(0, 6).map((u, idx) => (
+              <button
+                key={`${u ?? "img"}_${idx}`}
+                type="button"
+                onMouseEnter={() => setImgIdx(idx)}
+                onClick={() => setImgIdx(idx)}
+                className={`relative h-14 w-14 overflow-hidden rounded-md border bg-white transition ${
+                  imgIdx === idx
+                    ? "border-[#007185] ring-2 ring-[#007185]/30"
+                    : "border-gray-300 hover:border-gray-500"
+                }`}
+              >
+                <LazyWebPImage
+                  src={u}
+                  alt={`${p.title} ${idx + 1}`}
+                  fill
+                  sizes="60px"
+                  className="object-contain p-0.5"
+                />
+              </button>
+            ))}
+          </div>
+
+          {/* Main Image + Hover Lens + Flyout Zoom Panel */}
+          <div className="relative flex-1 flex flex-col items-center">
+            <div
+              ref={imgBoxRef}
+              onMouseEnter={() => setHoverZoom(true)}
+              onMouseLeave={() => setHoverZoom(false)}
+              onMouseMove={handleMouseMove}
+              onClick={() => setZoomOpen(true)}
+              className="relative aspect-square w-full cursor-crosshair overflow-hidden rounded-lg border border-gray-200 bg-white"
+            >
+              <LazyWebPImage
+                src={activeImgRaw}
+                alt={p.title}
+                fill
+                priority
+                sizes="(max-width: 1440px) 40vw, 560px"
+                className="object-contain p-2"
+              />
+
+              {/* Amazon Blue Dotted Hover Lens */}
+              {hoverZoom && safeZoomSrc && (
+                <div
+                  className="pointer-events-none absolute border border-[#007185] bg-sky-400/20 shadow-inner"
+                  style={{
+                    width: `${lensSize}px`,
+                    height: `${lensSize}px`,
+                    left: `${lensLeft}px`,
+                    top: `${lensTop}px`,
+                    backgroundImage:
+                      "radial-gradient(rgba(0,113,133,0.35) 1px, transparent 1px)",
+                    backgroundSize: "6px 6px",
+                  }}
+                />
+              )}
+
+              <button
+                type="button"
+                aria-label="Share product"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigator.share?.({ title: p.title, url: window.location.href }).catch(() => {});
+                }}
+                className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white/95 text-gray-700 shadow-sm hover:bg-gray-100"
+              >
+                <Share2 className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Amazon Right-Side Live 2.4x Zoom Flyout Preview */}
+            {hoverZoom && safeZoomSrc && (
+              <div className="pointer-events-none absolute left-[calc(100%+18px)] top-0 z-50 h-[520px] w-[540px] overflow-hidden rounded-lg border border-gray-300 bg-white shadow-2xl">
+                <div
+                  className="h-full w-full bg-no-repeat"
+                  style={{
+                    backgroundImage: `url("${safeZoomSrc}")`,
+                    backgroundSize: "240%",
+                    backgroundPosition: `${lens.x}% ${lens.y}%`,
+                  }}
+                />
+              </div>
+            )}
+
+            <div className="mt-2.5 flex items-center gap-3 text-xs">
+              <span className="text-gray-500">
+                {pick("Roll over image to zoom in", "জুম করতে ছবির ওপর মাউস রাখুন")}
+              </span>
+              <span className="text-gray-300">|</span>
+              <button
+                type="button"
+                onClick={() => setZoomOpen(true)}
+                className="inline-flex items-center gap-1 font-medium text-[#007185] hover:underline"
+              >
+                <ZoomIn className="h-3.5 w-3.5" />
+                <span>{pick("Click to see full view", "বড় করে দেখুন")}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* MIDDLE COLUMN (4 cols) */}
+        <div className="col-span-4 space-y-3">
+          <div>
+            <h1 className="text-[22px] font-semibold leading-snug text-gray-900">
+              {p.title}
+            </h1>
+            <Link
+              href={p.vendorId ? `/shop/${p.vendorId}` : "/shop"}
+              className="mt-1 inline-block text-xs font-medium text-[#007185] hover:underline"
+            >
+              {pick("Visit the HowaMall Official Store", "হাওয়ামল অফিসিয়াল স্টোর ভিজিট করুন")}
+            </Link>
+
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-semibold text-gray-900">{ratingValue.toFixed(1)}</span>
+              <div className="flex text-[#DE7921]">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <Star key={i} className="h-4 w-4 fill-[#DE7921]" />
+                ))}
+              </div>
+              <a href="#desktop-reviews" className="text-[#007185] hover:underline">
+                ({reviewCount} {pick("ratings", "রিভিউ")})
+              </a>
+              <span className="text-gray-300">|</span>
+              <span className="font-medium text-gray-700">
+                {p.soldCount
+                  ? `${formatCompactCount(p.soldCount)}+ ${pick("bought in past month", "টি বিক্রি হয়েছে")}`
+                  : pick("Popular New Arrival", "নতুন জনপ্রিয় পণ্য")}
+              </span>
+            </div>
+
+            <div className="mt-2 flex items-center gap-2">
+              <span className="inline-flex items-center rounded bg-[#232F3E] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                HowaMall&apos;s <span className="ml-1 text-[#FF9900]">Choice</span>
+              </span>
+              {p.isCombo && (
+                <span className="rounded bg-purple-700 px-2 py-0.5 text-[11px] font-bold text-white">
+                  ⚡ SUPER COMBO
+                </span>
+              )}
+            </div>
+          </div>
+
+          <hr className="border-gray-200" />
+
+          <div className="space-y-1">
+            <div className="flex items-baseline gap-2.5">
+              {p.discountPercent && p.discountPercent > 0 && (
+                <span className="text-2xl font-light text-[#CC0C39]">
+                  -{p.discountPercent}%
+                </span>
+              )}
+              <span className="text-[28px] font-semibold text-gray-900 leading-none">
+                {formatTaka(activePrice)}
+              </span>
+            </div>
+            {p.oldPrice && !selectedVariant && (
+              <div className="text-xs text-gray-500">
+                {pick("List Price:", "পূর্বমূল্য:")}{" "}
+                <span className="line-through">{formatTaka(p.oldPrice)}</span>
+              </div>
+            )}
+            <div className="text-xs text-gray-700">
+              {pick("Inclusive of all taxes • Pay via COD, bKash, or Nagad", "সকল চার্জ অন্তর্ভুক্ত • ক্যাশ অন ডেলিভারি ও বিকাশ সুবিধা")}
+            </div>
+          </div>
+
+          {p.comboItems.length > 0 && (
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3">
+              <p className="text-xs font-bold text-gray-900 mb-2">
+                {pick(
+                  `Package Includes (${p.comboItems.length} Items)`,
+                  `প্যাকেজে থাকছে (${p.comboItems.length}টি আইটেম)`
+                )}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {p.comboItems.map((item) => (
+                  <span
+                    key={item}
+                    className="inline-flex items-center gap-1 rounded border border-gray-200 bg-white px-2.5 py-1 text-xs font-semibold text-gray-800"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {(colors.length > 0 || sizes.length > 0) && (
+            <div className="space-y-3 border-t border-gray-200 pt-3">
+              {colors.length > 0 && (
+                <div>
+                  <div className="text-xs text-gray-700 mb-1.5">
+                    {pick("Color:", "কালার:")}{" "}
+                    <span className="font-bold text-gray-900">
+                      {selectedVariant?.color ?? colors[0]}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {colors.map((c) => {
+                      const match = detail.variants.find((v) => v.color === c);
+                      const active = selectedVariant?.color === c;
+                      return (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => match && setSelectedVariantId(match.id)}
+                          className={`rounded-md px-3 py-1.5 text-xs font-semibold border transition ${
+                            active
+                              ? "border-[#007185] bg-sky-50 text-gray-900 ring-1 ring-[#007185]"
+                              : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                          }`}
+                        >
+                          {c}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {sizes.length > 0 && (
+                <div>
+                  <div className="text-xs text-gray-700 mb-1.5">
+                    {pick("Size:", "সাইজ:")}{" "}
+                    <span className="font-bold text-gray-900">
+                      {selectedVariant?.size ?? sizes[0]}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {sizes.map((s) => {
+                      const match =
+                        detail.variants.find(
+                          (v) =>
+                            v.size === s &&
+                            (!selectedVariant?.color || v.color === selectedVariant.color)
+                        ) ?? detail.variants.find((v) => v.size === s);
+                      const active = selectedVariant?.size === s;
+                      return (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={() => match && setSelectedVariantId(match.id)}
+                          className={`rounded-md px-3.5 py-1.5 text-xs font-semibold border transition ${
+                            active
+                              ? "border-[#007185] bg-sky-50 text-gray-900 ring-1 ring-[#007185]"
+                              : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                          }`}
+                        >
+                          {s}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="divide-y divide-gray-200 border-t border-b border-gray-200 mt-3">
+            <div>
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenSection(openSection === "highlights" ? "" : "highlights")
+                }
+                className="flex w-full items-center justify-between py-3 text-left text-sm font-bold text-gray-900 hover:text-[#007185]"
+              >
+                <span>{pick("Top highlights", "মূল বৈশিষ্ট্য")}</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${
+                    openSection === "highlights" ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+              {openSection === "highlights" && (
+                <ul className="pb-3 pl-4 list-disc space-y-1.5 text-xs text-gray-700">
+                  <li>{pick("100% Authentic & Quality Checked by HowaMall", "১০০% আসল এবং হাওয়ামল কোয়ালিটি চেকড পণ্য")}</li>
+                  <li>{pick("Express Delivery in Kushtia & fast shipping all over Bangladesh", "কুষ্টিয়ায় এক্সপ্রেস ডেলিভারি ও সারা বাংলাদেশে দ্রুত হোম ডেলিভারি")}</li>
+                  <li>{pick("Easy 7-Day Return & Replacement Guarantee", "৭ দিনের সহজ রিটার্ন ও রিপ্লেসমেন্ট গ্যারান্টি")}</li>
+                  <li>{pick("Cash on Delivery (COD) available nationwide", "সারা দেশে ক্যাশ অন ডেলিভারি সুবিধা")}</li>
+                </ul>
+              )}
+            </div>
+
+            <div>
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenSection(openSection === "details" ? "" : "details")
+                }
+                className="flex w-full items-center justify-between py-3 text-left text-sm font-bold text-gray-900 hover:text-[#007185]"
+              >
+                <span>{pick("Item details", "পণ্যের বিস্তারিত")}</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${
+                    openSection === "details" ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+              {openSection === "details" && (
+                <p className="pb-3 text-xs leading-relaxed text-gray-700 whitespace-pre-line">
+                  {p.description ||
+                    pick(
+                      "Premium quality product curated for everyday comfort and durability. Verified merchant stock ready for immediate dispatch.",
+                      "প্রিমিয়াম কোয়ালিটির পণ্য — দ্রুত ডেলিভারি ও সহজ পেমেন্ট সুবিধাসহ।"
+                    )}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenSection(openSection === "warranty" ? "" : "warranty")
+                }
+                className="flex w-full items-center justify-between py-3 text-left text-sm font-bold text-gray-900 hover:text-[#007185]"
+              >
+                <span>{pick("Warranty & Returns", "ওয়ারেন্টি ও রিটার্ন")}</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${
+                    openSection === "warranty" ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+              {openSection === "warranty" && (
+                <div className="pb-3 grid grid-cols-3 gap-2 text-[11px] text-gray-700">
+                  <div className="flex items-center gap-1.5 rounded bg-gray-50 p-2">
+                    <ShieldCheck className="h-4 w-4 text-emerald-700 shrink-0" />
+                    <span>{pick("Buyer Protection", "ক্রেতা সুরক্ষা")}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 rounded bg-gray-50 p-2">
+                    <RotateCcw className="h-4 w-4 text-[#007185] shrink-0" />
+                    <span>{pick("7 Days Return", "৭ দিন রিটার্ন")}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 rounded bg-gray-50 p-2">
+                    <Truck className="h-4 w-4 text-amber-700 shrink-0" />
+                    <span>{pick("Fast Shipping", "দ্রুত ডেলিভারি")}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN (3 cols): Amazon Buy Box */}
+        <div className="col-span-3 sticky top-20 rounded-lg border border-gray-300 bg-white p-4 shadow-sm space-y-3">
+          <div className="text-[26px] font-bold text-gray-900 leading-none">
+            {formatTaka(activePrice)}
+          </div>
+
+          <div className="text-xs text-gray-700 space-y-1">
+            <p>
+              <span className="font-semibold text-[#007185]">
+                {pick("Express Delivery", "এক্সপ্রেস ডেলিভারি")}
+              </span>{" "}
+              {pick("available in Kushtia & nationwide across Bangladesh.", "কুষ্টিয়া ও সারা বাংলাদেশে।")}
+            </p>
+            <div className="flex items-center gap-1 text-xs font-medium text-[#007185] pt-1">
+              <MapPin className="h-3.5 w-3.5 shrink-0" />
+              <span>
+                {pick("Deliver to", "ডেলিভারি:")} <strong>{regionName}</strong>
+              </span>
+            </div>
+          </div>
+
+          <div className="text-base font-semibold text-[#007600]">
+            {pick("In Stock", "স্টকে আছে")}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label htmlFor="desktop-qty" className="text-xs font-medium text-gray-700">
+              {pick("Quantity:", "পরিমাণ:")}
+            </label>
+            <select
+              id="desktop-qty"
+              value={qty}
+              onChange={(e) => setQty(Number(e.target.value))}
+              className="flex-1 rounded-lg border border-gray-300 bg-[#F0F2F2] px-2.5 py-1.5 text-xs font-semibold text-gray-900 shadow-sm outline-none hover:bg-gray-200 cursor-pointer"
+            >
+              {Array.from({ length: maxStock }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-2 pt-1">
+            <button
+              type="button"
+              onClick={() => onAdd(false)}
+              className="w-full rounded-full bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] py-2.5 text-[13px] font-semibold text-gray-900 shadow-sm transition cursor-pointer"
+            >
+              {addedToast ? `✓ ${t("added")}` : t("addToCart")}
+            </button>
+            <button
+              type="button"
+              onClick={() => onAdd(true)}
+              className="w-full rounded-full bg-[#FFA41C] hover:bg-[#FA8900] border border-[#FF8F00] py-2.5 text-[13px] font-semibold text-gray-900 shadow-sm transition cursor-pointer"
+            >
+              {t("buyNow")}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-y-1.5 pt-2 text-[11px] text-gray-600 border-t border-gray-200">
+            <span>{pick("Ships from", "পাঠাবে")}</span>
+            <span className="font-medium text-gray-900">HowaBazar Express</span>
+
+            <span>{pick("Sold by", "বিক্রেতা")}</span>
+            <Link
+              href={p.vendorId ? `/shop/${p.vendorId}` : "/shop"}
+              className="font-medium text-[#007185] hover:underline truncate"
+            >
+              HowaMall Verified
+            </Link>
+
+            <span>{pick("Returns", "রিটার্ন")}</span>
+            <span className="font-medium text-[#007185]">
+              {pick("7-day easy return", "৭ দিনের সহজ রিটার্ন")}
+            </span>
+
+            <span>{pick("Payment", "পেমেন্ট")}</span>
+            <span className="inline-flex items-center gap-1 font-medium text-gray-900">
+              <Lock className="h-3 w-3 text-gray-500" />
+              COD / bKash
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={onToggleWish}
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white py-2 text-xs font-semibold text-gray-800 hover:bg-gray-50 transition"
+          >
+            <Heart
+              className={`h-3.5 w-3.5 ${
+                wished ? "fill-brand-red text-brand-red" : "text-gray-600"
+              }`}
+            />
+            <span>
+              {wished
+                ? pick("Saved in Wishlist", "উইশলিস্টে সেভ আছে")
+                : pick("Add to List", "উইশলিস্টে সেভ করুন")}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* Related Products Carousel (Full Width) */}
+      {related.length > 0 && (
+        <section className="w-full px-6 py-6 border-t border-gray-200 mt-4">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-bold text-gray-900">
+              {pick("Products related to this item", "এই পণ্যের সাথে সম্পর্কিত আরও পণ্য")}
+            </h2>
+            <span className="text-xs text-gray-500">
+              {pick("HowaMall Recommendations", "হাওয়ামল রেকমেন্ডেশন")}
+            </span>
+          </div>
+
+          <div className="relative flex items-center">
+            <button
+              type="button"
+              onClick={() => scrollRelated(-1)}
+              aria-label="Scroll related left"
+              className="mr-2 flex h-10 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+
+            <div
+              ref={relatedRef}
+              className="flex flex-1 gap-4 overflow-x-auto no-scrollbar scroll-smooth py-1"
+            >
+              {related.map((item, idx) => (
+                <Link
+                  key={item.id}
+                  href={`/product/${item.id}`}
+                  className="group flex w-[205px] shrink-0 flex-col"
+                >
+                  <div className="relative aspect-square w-full overflow-hidden rounded border border-gray-100 bg-gray-50">
+                    <LazyWebPImage
+                      src={item.imageUrl}
+                      alt={item.title}
+                      fill
+                      sizes="210px"
+                      className="object-contain p-2 transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <h3 className="mt-2 line-clamp-2 text-[13px] font-medium text-[#007185] group-hover:text-[#C7511F] group-hover:underline leading-snug min-h-[36px]">
+                    {item.title}
+                  </h3>
+                  <div className="mt-1 flex items-center gap-1 text-xs">
+                    <div className="flex text-[#DE7921]">
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <Star key={s} className="h-3.5 w-3.5 fill-[#DE7921]" />
+                      ))}
+                    </div>
+                    <span className="text-[#007185]">
+                      {formatCompactCount(item.soldCount ?? 120)}
+                    </span>
+                  </div>
+                  {idx % 3 === 0 && (
+                    <span className="mt-1 inline-block w-fit rounded bg-[#232F3E] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                      HowaMall&apos;s <span className="text-[#FF9900]">Choice</span>
+                    </span>
+                  )}
+                  <div className="mt-1 flex items-baseline gap-1.5">
+                    {item.discountPercent && (
+                      <span className="text-xs font-semibold text-[#CC0C39]">
+                        -{item.discountPercent}%
+                      </span>
+                    )}
+                    <span className="text-base font-bold text-gray-900">
+                      {formatTaka(item.price)}
+                    </span>
+                  </div>
+                  {item.oldPrice && (
+                    <div className="text-[11px] text-gray-500">
+                      List: <span className="line-through">{formatTaka(item.oldPrice)}</span>
+                    </div>
+                  )}
+                  <div className="mt-0.5 text-[11px] text-gray-600">
+                    {pick("Express Delivery in BD", "সারা দেশে দ্রুত ডেলিভারি")}
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => scrollRelated(1)}
+              aria-label="Scroll related right"
+              className="ml-2 flex h-10 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* Customer Reviews Section */}
+      <section
+        id="desktop-reviews"
+        className="w-full px-6 py-6 border-t border-gray-200"
+      >
+        <div className="grid grid-cols-12 gap-8">
+          <div className="col-span-4 space-y-2">
+            <h2 className="text-lg font-bold text-gray-900">
+              {pick("Customer reviews", "ক্রেতাদের রিভিউ")}
+            </h2>
+            <div className="flex items-center gap-2">
+              <div className="flex text-[#DE7921]">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <Star key={i} className="h-5 w-5 fill-[#DE7921]" />
+                ))}
+              </div>
+              <span className="text-base font-bold text-gray-900">
+                {ratingValue.toFixed(1)} out of 5
+              </span>
+            </div>
+            <p className="text-xs text-gray-600">
+              {reviewCount} {pick("verified customer ratings", "ভেরিফাইড রেটিং")}
+            </p>
+          </div>
+
+          <div className="col-span-8">
+            <ReviewSection productId={p.id} initialReviews={reviews} />
+          </div>
+        </div>
+      </section>
+
+      {/* Lightbox Modal */}
+      {zoomOpen && (
+        <div
+          onClick={() => setZoomOpen(false)}
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-3xl rounded-xl bg-white p-4 shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setZoomOpen(false)}
+              aria-label="Close full view"
+              className="absolute right-3 top-3 z-10 rounded-full bg-gray-100 p-2 hover:bg-gray-200"
+            >
+              <X className="h-5 w-5 text-gray-800" />
+            </button>
+            <div className="relative aspect-square max-h-[75vh] w-full overflow-hidden rounded-lg bg-white">
+              <LazyWebPImage
+                src={activeImgRaw}
+                alt={p.title}
+                fill
+                sizes="800px"
+                className="object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+});
+=== src\components\mall\wholesale\WholesaleProductDetailView.tsx ===
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import {
+  ArrowLeft,
+  ShoppingCart,
+  Store,
+  MessageSquare,
+  ShieldCheck,
+  Truck,
+  RotateCcw,
+  Plus,
+  Minus,
+  Layers,
+  Star,
+  Check,
+  X,
+  ZoomIn,
+} from "lucide-react";
+import type { ProductReview } from "@/core/domain/mall/Review";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import { formatTaka, formatCompactCount } from "@/core/utils/priceFormatter";
+import { useTranslation } from "@/core/i18n/useTranslation";
+import { ProductEngagementWeb } from "@/components/mall/ProductEngagementWeb";
+import {
+  resolveTierUnitPrice,
+  useWholesaleCartStore,
+  type WholesaleTier,
+} from "@/state/useWholesaleCartStore";
+import type { WholesaleProductItem } from "./WholesaleHubView";
+
+export interface WholesaleDetailData {
+  product: {
+    id: string;
+    vendor_id: string | null;
+    store_name: string;
+    category_id: string | null;
+    title: string;
+    description: string;
+    image_url: string | null;
+    retail_price: number;
+    wholesale_price: number;
+    wholesale_min_qty: number;
+    wholesale_unit: string;
+    wholesale_tiers: WholesaleTier[];
+    rating: number;
+    sold_count: number;
+    review_count: number;
+    stock: number;
+  };
+  images: { id: string; url: string; sort_order: number }[];
+  variants: { id: string; size: string | null; color: string | null; stock: number }[];
+  more_from_store?: WholesaleProductItem[];
+  vouchers?: { code: string; type: string; value: number; min_order: number }[];
+}
+
+export function WholesaleProductDetailView({
+  detail,
+  reviews,
+  related,
+}: {
+  detail: WholesaleDetailData;
+  reviews: ProductReview[];
+  related: WholesaleProductItem[];
+}) {
+  const router = useRouter();
+  const { pick } = useTranslation();
+  const wsItems = useWholesaleCartStore((s) => s.items);
+  const addWsItem = useWholesaleCartStore((s) => s.addItem);
+  const wsCartCount = wsItems.reduce((sum, i) => sum + i.quantity, 0);
+
+  const p = detail.product;
+  const gallery =
+    detail.images.length > 0
+      ? detail.images.map((i) => i.url)
+      : p.image_url
+      ? [p.image_url]
+      : [];
+
+  const [imgIdx, setImgIdx] = useState(0);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
+    detail.variants[0]?.id ?? null
+  );
+  const [qty, setQty] = useState(Math.max(1, p.wholesale_min_qty));
+  const [addedToast, setAddedToast] = useState(false);
+
+  const selectedVariant = detail.variants.find((v) => v.id === selectedVariantId) ?? null;
+  const maxStock = Math.max(
+    p.wholesale_min_qty,
+    selectedVariant?.stock ?? p.stock ?? 500
+  );
+
+  const activeUnit = resolveTierUnitPrice(
+    p.wholesale_price,
+    p.wholesale_tiers ?? [],
+    qty
+  );
+  const disc =
+    p.retail_price > activeUnit
+      ? Math.round(((p.retail_price - activeUnit) * 100) / p.retail_price)
+      : 0;
+  const totalSaved = Math.max(0, (p.retail_price - activeUnit) * qty);
+
+  const colors = Array.from(
+    new Set(detail.variants.map((v) => v.color).filter((c): c is string => Boolean(c)))
+  );
+  const sizes = Array.from(
+    new Set(detail.variants.map((v) => v.size).filter((s): s is string => Boolean(s)))
+  );
+
+  const allTiers = [
+    { min_qty: p.wholesale_min_qty, price: p.wholesale_price },
+    ...(p.wholesale_tiers ?? []),
+  ]
+    .filter((t) => t.min_qty > 0 && t.price > 0)
+    .filter((t, i, arr) => arr.findIndex((x) => x.min_qty === t.min_qty) === i)
+    .sort((a, b) => a.min_qty - b.min_qty);
+
+  const handleAdd = (buyNow: boolean) => {
+    const vLabel = [selectedVariant?.color, selectedVariant?.size].filter(Boolean).join(" / ");
+    addWsItem({
+      productId: p.id,
+      variantId: selectedVariant?.id ?? null,
+      title: vLabel ? `${p.title} (${vLabel})` : p.title,
+      imageUrl: gallery[0] ?? p.image_url,
+      storeName: p.store_name,
+      unitLabel: p.wholesale_unit,
+      baseWholesalePrice: p.wholesale_price,
+      retailPrice: p.retail_price,
+      minQty: p.wholesale_min_qty,
+      maxQty: maxStock,
+      tiers: p.wholesale_tiers ?? [],
+      quantity: qty,
+      vendorId: p.vendor_id,
+    });
+    if (buyNow) {
+      router.push("/wholesale/checkout");
+    } else {
+      setAddedToast(true);
+      setTimeout(() => setAddedToast(false), 1600);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F2FBF7] pb-24 lg:pb-12">
+      {/* Sticky Top Navigation */}
+      <div className="sticky top-0 lg:top-[60px] z-40 bg-white border-b border-emerald-100 shadow-sm">
+        <div className="mx-auto max-w-[1320px] px-3 lg:px-6 h-12 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <Link
+              href="/wholesale"
+              className="p-1.5 rounded-full hover:bg-emerald-50 text-gray-800 shrink-0"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Link>
+            <div className="hidden sm:flex items-center gap-5 text-xs font-bold text-gray-600">
+              <a href="#ws-overview" className="text-emerald-700 border-b-2 border-emerald-700 py-3">
+                {pick("Overview", "বিস্তারিত")}
+              </a>
+              <a href="#ws-reviews" className="hover:text-emerald-700 py-3">
+                {pick("Reviews", "রিভিউ")} ({reviews.length})
+              </a>
+              <a href="#ws-details" className="hover:text-emerald-700 py-3">
+                {pick("Specifications", "স্পেসিফিকেশন")}
+              </a>
+              <a href="#ws-recommend" className="hover:text-emerald-700 py-3">
+                {pick("Recommend", "আরও পণ্য")}
+              </a>
+            </div>
+            <span className="sm:hidden truncate text-xs font-bold text-gray-800">{p.title}</span>
+          </div>
+
+          <Link
+            href="/wholesale/cart"
+            className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 text-white px-3.5 py-1.5 text-xs font-extrabold shrink-0"
+          >
+            <ShoppingCart className="h-3.5 w-3.5" />
+            <span>{pick("Bulk Cart", "পাইকারি কার্ট")} ({wsCartCount})</span>
+          </Link>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div id="ws-overview" className="mx-auto max-w-[1320px] px-2.5 lg:px-6 pt-4 space-y-4">
+        <div className="grid lg:grid-cols-12 gap-5 items-start">
+          {/* LEFT: Gallery */}
+          <div className="lg:col-span-5 bg-white rounded-2xl border border-emerald-100 p-3 space-y-2.5 lg:sticky lg:top-28">
+            <div
+              onClick={() => setZoomOpen(true)}
+              className="relative aspect-square w-full overflow-hidden rounded-xl bg-gray-50 cursor-zoom-in"
+            >
+              <LazyWebPImage
+                src={gallery[imgIdx] ?? null}
+                alt={p.title}
+                fill
+                priority
+                className="object-contain p-2"
+              />
+              <span className="absolute left-3 top-3 rounded-md bg-emerald-700 px-2.5 py-1 text-[10px] font-black text-white">
+                WHOLESALE
+              </span>
+              {disc > 0 && (
+                <span className="absolute right-3 top-3 rounded-md bg-[#DB2777] px-2 py-1 text-xs font-black text-white">
+                  -{disc}%
+                </span>
+              )}
+              {gallery.length > 0 && (
+                <span className="absolute bottom-3 right-3 rounded-full bg-black/65 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                  {imgIdx + 1}/{gallery.length}
+                </span>
+              )}
+              <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold text-gray-800 shadow">
+                <ZoomIn className="h-3 w-3" /> {pick("Zoom", "জুম")}
+              </span>
+            </div>
+
+            {gallery.length > 1 && (
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {gallery.map((u, idx) => (
+                  <button
+                    key={`${u}_${idx}`}
+                    type="button"
+                    onClick={() => setImgIdx(idx)}
+                    className={`relative h-16 w-16 shrink-0 rounded-lg overflow-hidden border-2 cursor-pointer ${
+                      imgIdx === idx ? "border-emerald-600" : "border-gray-200"
+                    }`}
+                  >
+                    <LazyWebPImage src={u} alt={`${p.title} ${idx + 1}`} fill className="object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* RIGHT: Pricing, Tiers, Variants, Store & Actions */}
+          <div className="lg:col-span-7 space-y-3.5">
+            <div className="bg-white rounded-2xl border border-emerald-100 p-4 lg:p-5 space-y-3">
+              <div className="rounded-xl bg-gradient-to-r from-[#064E3B] to-[#DB2777] px-3.5 py-2 text-white flex items-center justify-between text-xs font-extrabold">
+                <span>🏭 {pick("FACTORY WHOLESALE MEGA OFFER", "কারখানা সরাসরি পাইকারি অফার")}</span>
+                <span className="text-amber-300">MOQ: {p.wholesale_min_qty} {p.wholesale_unit}</span>
+              </div>
+
+              <div className="flex flex-wrap items-baseline gap-2.5">
+                <span className="text-3xl font-black text-emerald-700">
+                  {formatTaka(activeUnit)}
+                </span>
+                <span className="text-xs font-bold text-gray-500">/ {p.wholesale_unit}</span>
+                {p.retail_price > activeUnit && (
+                  <span className="text-sm text-gray-400 line-through">
+                    {formatTaka(p.retail_price)}
+                  </span>
+                )}
+                {disc > 0 && (
+                  <span className="rounded bg-pink-50 px-2 py-0.5 text-xs font-black text-[#DB2777]">
+                    {disc}% {pick("cheaper than retail", "খুচরার চেয়ে কম")}
+                  </span>
+                )}
+              </div>
+
+              {totalSaved > 0 && (
+                <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-xs font-bold text-emerald-800">
+                  💰 {pick(
+                    `You save ${formatTaka(totalSaved)} on ${qty} ${p.wholesale_unit} compared to retail!`,
+                    `খুচরা দামের তুলনায় ${qty} ${p.wholesale_unit}-এ আপনার সাশ্রয় ${formatTaka(totalSaved)}!`
+                  )}
+                </div>
+              )}
+
+              <h1 className="text-base lg:text-xl font-extrabold text-gray-900 leading-snug">
+                {p.title}
+              </h1>
+
+              <div className="flex flex-wrap items-center gap-3 text-xs text-gray-600">
+                <span className="inline-flex items-center gap-1 font-bold text-gray-900">
+                  <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                  {Number(p.rating ?? 4.8).toFixed(1)}
+                </span>
+                <span>({p.review_count || reviews.length} {pick("Reviews", "রিভিউ")})</span>
+                <span>•</span>
+                <span>{formatCompactCount(p.sold_count)} {pick("Sold", "বিক্রি")}</span>
+                <span>•</span>
+                <span className="font-bold text-emerald-700">
+                  {pick("In Stock:", "স্টক:")} {p.stock} {p.wholesale_unit}
+                </span>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-emerald-100 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs lg:text-sm font-extrabold text-gray-900 inline-flex items-center gap-1.5">
+                  <Layers className="h-4 w-4 text-emerald-700" />
+                  {pick("Bulk Price Tiers (Click to select quantity)", "পাইকারি টায়ার রেট (বেশি নিলে আরও কম দাম)")}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {allTiers.map((tier, idx) => {
+                  const active = activeUnit === tier.price && qty >= tier.min_qty;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setQty(Math.min(maxStock, tier.min_qty))}
+                      className={`rounded-xl border p-3 text-left transition cursor-pointer ${
+                        active
+                          ? "border-emerald-600 bg-emerald-50 ring-2 ring-emerald-600/30"
+                          : "border-gray-200 bg-gray-50/50 hover:border-emerald-300"
+                      }`}
+                    >
+                      <div className="text-[11px] font-bold text-gray-600">
+                        {tier.min_qty}+ {p.wholesale_unit}
+                      </div>
+                      <div className="text-base font-black text-emerald-700">
+                        {formatTaka(tier.price)}
+                        <span className="text-[10px] font-semibold text-gray-500">/{p.wholesale_unit}</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {(colors.length > 0 || sizes.length > 0) && (
+                <div className="space-y-3 border-t pt-3">
+                  {colors.length > 0 && (
+                    <div>
+                      <div className="text-xs font-bold text-gray-700 mb-1.5">
+                        {pick("Color:", "কালার:")} {selectedVariant?.color ?? colors[0]}
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {colors.map((c) => {
+                          const match = detail.variants.find((v) => v.color === c);
+                          const active = selectedVariant?.color === c;
+                          return (
+                            <button
+                              key={c}
+                              type="button"
+                              onClick={() => match && setSelectedVariantId(match.id)}
+                              className={`rounded-lg px-3 py-1.5 text-xs font-bold border cursor-pointer ${
+                                active ? "border-emerald-600 bg-emerald-50 text-emerald-900" : "border-gray-200 bg-white"
+                              }`}
+                            >
+                              {c}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  {sizes.length > 0 && (
+                    <div>
+                      <div className="text-xs font-bold text-gray-700 mb-1.5">
+                        {pick("Size / Option:", "সাইজ / অপশন:")} {selectedVariant?.size ?? sizes[0]}
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {sizes.map((s) => {
+                          const match =
+                            detail.variants.find(
+                              (v) =>
+                                v.size === s &&
+                                (!selectedVariant?.color || v.color === selectedVariant.color)
+                            ) ?? detail.variants.find((v) => v.size === s);
+                          const active = selectedVariant?.size === s;
+                          return (
+                            <button
+                              key={s}
+                              type="button"
+                              onClick={() => match && setSelectedVariantId(match.id)}
+                              className={`rounded-lg px-3 py-1.5 text-xs font-bold border cursor-pointer ${
+                                active ? "border-emerald-600 bg-emerald-50 text-emerald-900" : "border-gray-200 bg-white"
+                              }`}
+                            >
+                              {s}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+                <div>
+                  <div className="text-xs font-extrabold text-gray-900">
+                    {pick("Order Quantity", "অর্ডারের পরিমাণ")}
+                  </div>
+                  <div className="text-[11px] text-gray-500">
+                    Min: {p.wholesale_min_qty} {p.wholesale_unit}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setQty((q) => Math.max(p.wholesale_min_qty, q - 1))}
+                    className="h-9 w-9 rounded-lg border border-gray-300 flex items-center justify-center cursor-pointer"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <input
+                    type="number"
+                    min={p.wholesale_min_qty}
+                    max={maxStock}
+                    value={qty}
+                    onChange={(e) => {
+                      const v = Number(e.target.value) || p.wholesale_min_qty;
+                      setQty(Math.min(maxStock, Math.max(p.wholesale_min_qty, v)));
+                    }}
+                    className="w-20 rounded-lg border border-gray-300 py-1.5 text-center text-sm font-extrabold"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setQty((q) => Math.min(maxStock, q + 1))}
+                    className="h-9 w-9 rounded-lg border border-gray-300 flex items-center justify-center cursor-pointer"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="hidden lg:grid grid-cols-2 gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => handleAdd(false)}
+                  className="rounded-full bg-[#DB2777] hover:bg-[#BE185D] py-3 text-sm font-extrabold text-white shadow cursor-pointer inline-flex items-center justify-center gap-2"
+                >
+                  {addedToast ? <Check className="h-4 w-4" /> : <ShoppingCart className="h-4 w-4" />}
+                  {addedToast
+                    ? pick("Added to Bulk Cart!", "পাইকারি কার্টে যুক্ত হয়েছে!")
+                    : `${pick("Add to Bulk Cart", "পাইকারি কার্টে নিন")} (${formatTaka(activeUnit * qty)})`}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAdd(true)}
+                  className="rounded-full bg-emerald-700 hover:bg-emerald-800 py-3 text-sm font-extrabold text-white shadow cursor-pointer"
+                >
+                  {pick("Buy Wholesale Now", "এখনই পাইকারি অর্ডার করুন")}
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-emerald-100 p-4 space-y-3">
+              <div className="grid grid-cols-3 gap-2 text-center text-[11px] font-semibold text-gray-700 border-b pb-3">
+                <div className="flex flex-col items-center gap-1">
+                  <ShieldCheck className="h-5 w-5 text-emerald-700" />
+                  <span>{pick("Admin Approved", "অ্যাডমিন অনুমোদিত")}</span>
+                </div>
+                <div className="flex flex-col items-center gap-1">
+                  <Truck className="h-5 w-5 text-emerald-700" />
+                  <span>{pick("All-BD Bulk Delivery", "সারা দেশে ডেলিভারি")}</span>
+                </div>
+                <div className="flex flex-col items-center gap-1">
+                  <RotateCcw className="h-5 w-5 text-emerald-700" />
+                  <span>{pick("7-Day Inspection", "৭ দিন যাচাই সুবিধা")}</span>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="h-11 w-11 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                    <Store className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-extrabold text-gray-900 truncate">{p.store_name}</div>
+                    <div className="text-[11px] text-emerald-700 font-semibold">
+                      {pick("Verified Wholesale Supplier", "ভেরিফাইড পাইকারি সরবরাহকারী")}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-2 shrink-0">
+                  {p.vendor_id && (
+                    <>
+                      <Link
+                        href={`/account/messages?vendor=${p.vendor_id}`}
+                        className="rounded-full border border-gray-300 px-3 py-1.5 text-xs font-bold text-gray-800"
+                      >
+                        {pick("Chat", "চ্যাট")}
+                      </Link>
+                      <Link
+                        href={`/shop/${p.vendor_id}`}
+                        className="rounded-full bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white"
+                      >
+                        {pick("Visit Store", "দোকান দেখুন")}
+                      </Link>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Mobile Only: More from this Store */}
+              {Array.isArray(detail.more_from_store) && detail.more_from_store.length > 0 && (
+                <div className="lg:hidden border-t pt-3 space-y-2">
+                  <div className="text-xs font-extrabold text-emerald-800">
+                    {pick("More from Store", "এই দোকানের আরও পাইকারি পণ্য")}
+                  </div>
+                  <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    {detail.more_from_store.map((mp) => (
+                      <Link
+                        key={mp.id}
+                        href={`/wholesale/${mp.id}`}
+                        className="w-[110px] shrink-0 rounded-xl border border-emerald-100 p-1.5 bg-white"
+                      >
+                        <div className="relative aspect-square rounded-lg bg-gray-50 overflow-hidden">
+                          <LazyWebPImage src={mp.image_url} alt={mp.title} fill className="object-cover" />
+                        </div>
+                        <div className="mt-1 text-[11px] font-bold line-clamp-1">{mp.title}</div>
+                        <div className="text-xs font-black text-emerald-700">
+                          {formatTaka(mp.wholesale_price)}/{mp.wholesale_unit}
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Full Product Specifications & Description */}
+        <section id="ws-details" className="bg-white rounded-2xl border border-emerald-100 p-4 lg:p-6 space-y-3">
+          <h2 className="text-base font-extrabold text-gray-900">
+            {pick("Product Details & Wholesale Specifications", "পণ্যের বিস্তারিত ও পাইকারি তথ্য")}
+          </h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+            <div className="rounded-xl bg-emerald-50/60 p-3">
+              <span className="text-gray-500 block">{pick("Minimum Order (MOQ)", "সর্বনিম্ন অর্ডার")}</span>
+              <strong className="text-emerald-900">{p.wholesale_min_qty} {p.wholesale_unit}</strong>
+            </div>
+            <div className="rounded-xl bg-emerald-50/60 p-3">
+              <span className="text-gray-500 block">{pick("Unit Type", "ইউনিট")}</span>
+              <strong className="text-emerald-900">{p.wholesale_unit}</strong>
+            </div>
+            <div className="rounded-xl bg-emerald-50/60 p-3">
+              <span className="text-gray-500 block">{pick("Category", "ক্যাটাগরি")}</span>
+              <strong className="text-emerald-900 capitalize">{(p.category_id ?? "wholesale").replace(/_/g, " ")}</strong>
+            </div>
+            <div className="rounded-xl bg-emerald-50/60 p-3">
+              <span className="text-gray-500 block">{pick("Available Stock", "মজুদ স্টক")}</span>
+              <strong className="text-emerald-900">{p.stock} {p.wholesale_unit}</strong>
+            </div>
+          </div>
+          <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-line pt-1">
+            {p.description ||
+              pick(
+                "Admin-approved factory wholesale item with verified stock and nationwide courier shipping across Bangladesh.",
+                "অ্যাডমিন যাচাইকৃত পাইকারি পণ্য — সরাসরি কারখানা রেটে সারাদেশে কুরিয়ার ডেলিভারি।"
+              )}
+          </p>
+
+          {/* Mobile Only: Full-Width Visual Gallery Showcase (Daraz / Lazada Style) */}
+          {gallery.length > 0 && (
+            <div className="lg:hidden pt-3 space-y-2 border-t">
+              <div className="text-xs font-extrabold text-gray-800">
+                {pick("Product Visual Showcase", "পণ্যের বিস্তারিত ছবিসমূহ")}
+              </div>
+              <div className="space-y-2">
+                {gallery.map((u, idx) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={idx}
+                    src={u}
+                    alt={`${p.title} ${idx + 1}`}
+                    onClick={() => {
+                      setImgIdx(idx);
+                      setZoomOpen(true);
+                    }}
+                    className="w-full rounded-xl border border-gray-100 object-contain cursor-zoom-in"
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Reviews + Fit Survey + Q&A */}
+        <section id="ws-reviews">
+          <ProductEngagementWeb productId={p.id} initialReviews={reviews} />
+        </section>
+
+        {/* Related Wholesale Recommendations */}
+        {related.length > 0 && (
+          <section id="ws-recommend" className="space-y-3">
+            <h2 className="text-base font-extrabold text-gray-900 px-1">
+              {pick("More Wholesale Recommendations", "আরও পাইকারি পণ্য দেখুন")}
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+              {related.map((item) => (
+                <Link
+                  key={item.id}
+                  href={`/wholesale/${item.id}`}
+                  className="rounded-xl bg-white border border-emerald-100 overflow-hidden hover:shadow-md transition flex flex-col"
+                >
+                  <div className="relative aspect-square bg-gray-50">
+                    <LazyWebPImage src={item.image_url} alt={item.title} fill className="object-cover" />
+                    <span className="absolute bottom-1.5 left-1.5 rounded bg-black/75 px-1.5 py-0.5 text-[9px] font-bold text-amber-300">
+                      Min {item.wholesale_min_qty} {item.wholesale_unit}
+                    </span>
+                  </div>
+                  <div className="p-2.5">
+                    <div className="text-xs font-bold text-gray-900 line-clamp-1">{item.title}</div>
+                    <div className="text-sm font-black text-emerald-700 mt-0.5">
+                      {formatTaka(item.wholesale_price)}
+                      <span className="text-[10px] font-normal text-gray-500">/{item.wholesale_unit}</span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      {/* Mobile Sticky Bottom Action Bar */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-emerald-200 px-2.5 py-2 flex items-center gap-2 shadow-lg">
+        {p.vendor_id && (
+          <>
+            <Link href={`/shop/${p.vendor_id}`} className="flex flex-col items-center px-1.5 text-gray-700">
+              <Store className="h-5 w-5 text-emerald-700" />
+              <span className="text-[10px] font-semibold">{pick("Store", "দোকান")}</span>
+            </Link>
+            <Link href={`/account/messages?vendor=${p.vendor_id}`} className="flex flex-col items-center px-1.5 text-gray-700">
+              <MessageSquare className="h-5 w-5 text-emerald-700" />
+              <span className="text-[10px] font-semibold">{pick("Chat", "চ্যাট")}</span>
+            </Link>
+          </>
+        )}
+        <button
+          type="button"
+          onClick={() => handleAdd(false)}
+          className="flex-1 rounded-full bg-[#DB2777] py-2.5 text-xs font-extrabold text-white cursor-pointer"
+        >
+          {addedToast ? "✓ Added" : pick("Add to Cart", "কার্টে নিন")}
+        </button>
+        <button
+          type="button"
+          onClick={() => handleAdd(true)}
+          className="flex-1 rounded-full bg-emerald-700 py-2.5 text-xs font-extrabold text-white cursor-pointer"
+        >
+          {pick("Buy Now", "অর্ডার করুন")}
+        </button>
+      </div>
+
+      {/* Full Zoom Modal */}
+      {zoomOpen && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 p-4"
+          onClick={() => setZoomOpen(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setZoomOpen(false)}
+            className="absolute right-4 top-4 rounded-full bg-white/20 p-2 text-white"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <div className="relative w-full max-w-2xl aspect-square">
+            <LazyWebPImage
+              src={gallery[imgIdx] ?? null}
+              alt={p.title}
+              fill
+              className="object-contain"
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+=== src\state\useWholesaleCartStore.ts ===
+"use client";
+
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+export interface WholesaleTier {
+  min_qty: number;
+  price: number;
+}
+
+export interface WholesaleCartItem {
+  id: string;
+  productId: string;
+  variantId: string | null;
+  title: string;
+  imageUrl: string | null;
+  storeName: string;
+  unitLabel: string;
+  baseWholesalePrice: number;
+  retailPrice: number;
+  minQty: number;
+  maxQty: number;
+  tiers: WholesaleTier[];
+  quantity: number;
+  vendorId: string | null;
+}
+
+export function resolveTierUnitPrice(
+  basePrice: number,
+  tiers: WholesaleTier[],
+  qty: number
+): number {
+  let active = basePrice;
+  const sorted = [...(tiers ?? [])]
+    .filter((t) => t.min_qty > 0 && t.price > 0)
+    .sort((a, b) => b.min_qty - a.min_qty);
+  for (const t of sorted) {
+    if (qty >= t.min_qty && t.price < active) {
+      active = t.price;
+      break;
+    }
+  }
+  return active;
+}
+
+interface WholesaleCartState {
+  items: WholesaleCartItem[];
+  addItem: (item: Omit<WholesaleCartItem, "id">) => void;
+  updateQty: (id: string, qty: number) => void;
+  removeItem: (id: string) => void;
+  clearCart: () => void;
+}
+
+export const useWholesaleCartStore = create<WholesaleCartState>()(
+  persist(
+    (set) => ({
+      items: [],
+      addItem: (item) =>
+        set((state) => {
+          const key = `ws_${item.productId}_${item.variantId ?? "default"}`;
+          const safeMin = Math.max(1, item.minQty);
+          const safeMax = Math.max(safeMin, item.maxQty);
+          const existing = state.items.find((x) => x.id === key);
+          if (existing) {
+            const nextQty = Math.min(safeMax, Math.max(safeMin, existing.quantity + item.quantity));
+            return {
+              items: state.items.map((x) => (x.id === key ? { ...x, quantity: nextQty } : x)),
+            };
+          }
+          return {
+            items: [
+              ...state.items,
+              {
+                ...item,
+                id: key,
+                quantity: Math.min(safeMax, Math.max(safeMin, item.quantity)),
+              },
+            ],
+          };
+        }),
+      updateQty: (id, qty) =>
+        set((state) => ({
+          items: state.items.map((x) => {
+            if (x.id !== id) return x;
+            const safeMin = Math.max(1, x.minQty);
+            const safeMax = Math.max(safeMin, x.maxQty);
+            return { ...x, quantity: Math.min(safeMax, Math.max(safeMin, qty)) };
+          }),
+        })),
+      removeItem: (id) =>
+        set((state) => ({ items: state.items.filter((x) => x.id !== id) })),
+      clearCart: () => set({ items: [] }),
+    }),
+    { name: "howabazar-wholesale-cart-v1" }
+  )
+);
+=== src\core\domain\mall\Product.ts ===
+export interface ProductImage {
+  id: string;
+  url: string;
+  sortOrder: number;
+}
+
+export interface ProductVariant {
+  id: string;
+  productId: string;
+  size: string | null;
+  color: string | null;
+  sku: string | null;
+  price: number;
+  stock: number;
+}
+
+export interface MallProduct {
+  id: string;
+  title: string;
+  imageUrl: string | null;
+  price: number;
+  oldPrice: number | null;
+  discountPercent: number | null;
+  rating: number | null;
+  soldCount: number | null;
+  reviewCount: number | null;
+  isCombo: boolean;
+  comboTarget: string | null;
+  comboItems: string[];
+  categoryId?: string | null;
+  vendorId?: string | null;
+  description?: string | null;
+  stock?: number;
+  sizeChartUrl?: string | null;
+}
+
+export interface ProductDetail {
+  product: MallProduct;
+  images: ProductImage[];
+  variants: ProductVariant[];
+}
+=== src\app\(mall)\deals\page.tsx ===
+import { repositories } from "@/infrastructure/RepositoryProvider";
+import { FALLBACK_PRODUCTS } from "@/core/utils/fallbackShowcase";
+import { AmazonDealsDesktop } from "@/components/mall/deals/AmazonDealsDesktop";
+import { SafeBoundary } from "@/components/common/SafeBoundary";
+
+export const revalidate = 60;
+
+export default async function DealsPage() {
+  const live = await repositories.product
+    .listProducts({ sort: "popular", limit: 48 })
+    .catch(() => []);
+  const filtered = (live.length > 0 ? live : FALLBACK_PRODUCTS).filter(
+    (p) => p.discountPercent || p.oldPrice || p.isCombo
+  );
+  const products = filtered.length > 0 ? filtered : FALLBACK_PRODUCTS;
+
+  return (
+    <SafeBoundary>
+      <AmazonDealsDesktop
+        products={products}
+        pageTitle="🔥 Hot Deals & Mega Sale"
+        pageSubtitle="Up to 70% OFF • Kushtia Express & Nationwide Cash on Delivery"
+        defaultFilter="all"
+      />
+    </SafeBoundary>
+  );
+}
+=== src\app\(account)\account\page.tsx ===
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+  ShoppingBag, Heart, Tag, MapPin, Star, MessageSquare, RotateCcw,
+  Bell, Store, Globe, Home, LogIn, LogOut, BadgeCheck, ShieldCheck, Package, Lock
+} from "lucide-react";
+import { useWishlistStore } from "@/state/useWishlistStore";
+import { useTranslation } from "@/core/i18n/useTranslation";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import { SafeBoundary } from "@/components/common/SafeBoundary";
+
+interface UserInfo {
+  id: string;
+  name: string;
+  subtitle: string;
+  avatarUrl: string | null;
+}
+
+interface MyVendorInfo {
+  id: string;
+  store_name: string;
+  status: string;
+}
+
+export default function AccountPage() {
+  const wishCount = useWishlistStore((s) => s.items.length);
+  const { lang, setLang, pick } = useTranslation();
+
+  const [user, setUser] = useState<UserInfo | null>(null);
+  const [vendor, setVendor] = useState<MyVendorInfo | null>(null);
+  const [couponCount, setCouponCount] = useState<number | null>(null);
+  const [unreadMsgs, setUnreadMsgs] = useState(0);
+
+  useEffect(() => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    sb.auth.getUser().then(async ({ data }) => {
+      const u = data.user;
+      if (!u) return;
+      const meta = (u.user_metadata ?? {}) as Record<string, unknown>;
+      const fullName = String(meta.full_name ?? meta.name ?? "HowaMall User");
+      const avatar = (meta.avatar_url ?? meta.picture ?? null) as string | null;
+      setUser({
+        id: u.id,
+        name: fullName,
+        subtitle: String(meta.phone ?? u.email ?? ""),
+        avatarUrl: avatar,
+      });
+
+      const [vRes, cRes, mRes] = await Promise.all([
+        sb.rpc("my_vendor"),
+        sb.from("mall_coupons").select("code", { count: "exact", head: true }).eq("active", true),
+        sb.rpc("chat_unread_total"),
+      ]);
+      if (Array.isArray(vRes.data) && vRes.data[0]) setVendor(vRes.data[0] as MyVendorInfo);
+      if (typeof cRes.count === "number") setCouponCount(cRes.count);
+      if (typeof mRes.data === "number") setUnreadMsgs(mRes.data);
+    });
+  }, []);
+
+  const signOut = async () => {
+    const sb = getSupabaseBrowserClient();
+    if (sb) await sb.auth.signOut();
+    setUser(null);
+    setVendor(null);
+    window.location.href = "/";
+  };
+
+  const services = [
+    { href: "/account/orders", label: pick("Orders", "অর্ডার"), icon: ShoppingBag, bg: "bg-pink-50 text-pink-600", badge: 0 },
+    { href: "/account/wishlist", label: pick("Wishlist", "পছন্দ"), icon: Heart, bg: "bg-red-50 text-brand-red", badge: 0 },
+    { href: "/account/coupons", label: pick("Coupons", "কুপন"), icon: Tag, bg: "bg-orange-50 text-orange-600", badge: 0 },
+    { href: "/account/addresses", label: pick("Addresses", "ঠিকানা"), icon: MapPin, bg: "bg-rose-50 text-brand-red", badge: 0 },
+    { href: "/account/reviews", label: pick("Reviews", "রিভিউ"), icon: Star, bg: "bg-amber-50 text-amber-600", badge: 0 },
+    { href: "/account/messages", label: pick("Messages", "মেসেজ"), icon: MessageSquare, bg: "bg-purple-50 text-purple-700", badge: unreadMsgs },
+    { href: "/account/orders", label: pick("Returns", "রিটার্ন"), icon: RotateCcw, bg: "bg-blue-50 text-blue-600", badge: 0 },
+    { href: "/account/notifications", label: pick("Alerts", "নোটিফিকেশন"), icon: Bell, bg: "bg-yellow-50 text-amber-600", badge: 0 },
+    { href: "/market", label: pick("HowaMarket", "হাওয়ামার্কেট"), icon: Home, bg: "bg-sky-50 text-sky-600", badge: 0 },
+    user
+      ? { href: "#logout", label: pick("Logout", "লগআউট"), icon: LogOut, bg: "bg-red-50 text-brand-red", badge: 0, onClick: signOut }
+      : { href: "/login", label: pick("Sign In", "লগইন"), icon: LogIn, bg: "bg-emerald-50 text-emerald-600", badge: 0 },
+  ];
+
+  const isApprovedVendor = vendor?.status === "approved";
+
+  const amazonCards = [
+    {
+      href: "/account/orders",
+      icon: Package,
+      iconBg: "bg-amber-50 text-[#C45500]",
+      title: pick("Your Orders", "আপনার অর্ডারসমূহ"),
+      desc: pick("Track, return, cancel an order, or buy items again", "অর্ডার ট্র্যাক, রিটার্ন, বাতিল অথবা পুনরায় কিনুন"),
+    },
+    {
+      href: user ? "#logout" : "/login",
+      onClick: user ? signOut : undefined,
+      icon: Lock,
+      iconBg: "bg-sky-50 text-[#007185]",
+      title: pick("Login & security", "লগইন ও সিকিউরিটি"),
+      desc: user
+        ? pick(`Signed in as ${user.name} • Click to Sign Out`, `${user.name} হিসেবে লগইন আছেন • লগআউট করুন`)
+        : pick("Sign in to sync orders, wishlist & saved addresses", "অর্ডার, উইশলিস্ট ও ঠিকানা সিঙ্ক করতে সাইন ইন করুন"),
+    },
+    {
+      href: "/account/addresses",
+      icon: MapPin,
+      iconBg: "bg-emerald-50 text-[#00453E]",
+      title: pick("Your Addresses", "আপনার ঠিকানাসমূহ"),
+      desc: pick("Edit, remove, or set default delivery address in BD", "ডেলিভারির ঠিকানা যোগ, পরিবর্তন বা ডিফল্ট করুন"),
+    },
+    {
+      href: "/account/wishlist",
+      icon: Heart,
+      iconBg: "bg-rose-50 text-[#CC0C39]",
+      title: pick(`Your Wishlist (${wishCount})`, `পছন্দের তালিকা (${wishCount})`),
+      desc: pick("View, manage, and move saved items straight to cart", "সেভ করা পণ্য দেখুন ও সরাসরি কার্টে যুক্ত করুন"),
+    },
+    {
+      href: "/account/coupons",
+      icon: Tag,
+      iconBg: "bg-orange-50 text-orange-600",
+      title: pick(`Coupons & Vouchers (${couponCount ?? 0})`, `কুপন ও ভাউচার (${couponCount ?? 0})`),
+      desc: pick("Copy active promo codes & free delivery offers", "চলমান ডিসকাউন্ট কোড ও ফ্রি ডেলিভারি অফার দেখুন"),
+    },
+    {
+      href: "/account/messages",
+      icon: MessageSquare,
+      iconBg: "bg-purple-50 text-purple-700",
+      title: pick(`Message Center (${unreadMsgs})`, `মেসেজ সেন্টার (${unreadMsgs})`),
+      desc: pick("Read buyer-seller chats & order updates", "দোকানদারের সাথে চ্যাট ও অর্ডার আপডেট দেখুন"),
+    },
+    {
+      href: "/account/reviews",
+      icon: Star,
+      iconBg: "bg-yellow-50 text-[#DE7921]",
+      title: pick("Your Reviews", "আপনার রিভিউসমূহ"),
+      desc: pick("View and manage ratings you gave on purchased products", "কেনা পণ্যে দেওয়া আপনার রিভিউগুলো দেখুন"),
+    },
+    {
+      href: isApprovedVendor ? "/seller/dashboard" : "/seller",
+      icon: Store,
+      iconBg: "bg-zinc-100 text-zinc-900",
+      title: isApprovedVendor
+        ? pick("Vendor Dashboard", "সেলার ড্যাশবোর্ড")
+        : pick("Sell on HowaMall", "হাওয়ামলে বিক্রি করুন"),
+      desc: vendor?.store_name
+        ? pick(`Manage store: ${vendor.store_name}`, `স্টোর পরিচালনা করুন: ${vendor.store_name}`)
+        : pick("Open your online store & sell across Kushtia & Bangladesh", "কুষ্টিয়া ও সারা বাংলাদেশে আপনার অনলাইন দোকান খুলুন"),
+    },
+    {
+      href: "/deals",
+      icon: ShieldCheck,
+      iconBg: "bg-teal-50 text-[#00453E]",
+      title: pick("Today's Deals & Combos", "আজকের ডিল ও কম্বো"),
+      desc: pick("Explore verified flash deals & up to 70% savings", "ভেরিফাইড ফ্ল্যাশ ডিল ও কম্বো অফার দেখুন"),
+    },
+  ];
+
+  return (
+    <SafeBoundary>
+      {/* ───── DESKTOP VIEW (Exact Amazon "Your Account" 3x3 Grid) ───── */}
+      <div className="hidden lg:block bg-white min-h-screen w-full px-8 py-7">
+        <div className="mx-auto max-w-[1160px] space-y-6">
+          {/* Header Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-4">
+            <div className="flex items-center gap-4">
+              <div className="relative h-14 w-14 overflow-hidden rounded-full border border-gray-300 bg-[#00453E] text-white flex items-center justify-center font-black text-lg">
+                <LazyWebPImage
+                  src={user?.avatarUrl}
+                  alt={user?.name ?? "HB"}
+                  fill
+                  fallbackEmoji={user ? user.name.slice(0, 1).toUpperCase() : "HB"}
+                  className="object-cover"
+                />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-[28px] font-normal text-gray-900 leading-tight">
+                    {pick("Your Account", "আপনার অ্যাকাউন্ট")}
+                  </h1>
+                  {user && <BadgeCheck className="h-5 w-5 text-[#007185]" />}
+                </div>
+                <p className="text-xs text-gray-600 mt-0.5">
+                  {user
+                    ? `${user.name} • ${user.subtitle}`
+                    : pick(
+                        "Welcome Guest! Sign in to sync orders, addresses & wishlist across devices.",
+                        "স্বাগতম! আপনার অর্ডার, ঠিকানা ও উইশলিস্ট সিঙ্ক করতে সাইন ইন করুন।"
+                      )}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setLang(lang === "en" ? "bn" : "en")}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-[#F0F2F2] px-3.5 py-2 text-xs font-semibold text-gray-900 hover:bg-gray-200 transition"
+              >
+                <Globe className="h-4 w-4 text-[#00453E]" />
+                <span>{lang === "en" ? "English → বাংলা" : "বাংলা → English"}</span>
+              </button>
+
+              {user ? (
+                <button
+                  type="button"
+                  onClick={signOut}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-bold text-[#CC0C39] hover:bg-red-50 transition"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span>{pick("Sign Out", "লগআউট")}</span>
+                </button>
+              ) : (
+                <Link
+                  href="/login"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] px-5 py-2 text-xs font-bold text-gray-900 shadow-sm transition"
+                >
+                  <LogIn className="h-4 w-4" />
+                  <span>{pick("Sign in", "সাইন ইন করুন")}</span>
+                </Link>
+              )}
+            </div>
+          </div>
+
+          {/* 3x3 Amazon Account Cards Grid */}
+          <div className="grid grid-cols-3 gap-4">
+            {amazonCards.map((card) => {
+              const Icon = card.icon;
+              const inner = (
+                <div className="flex h-full items-start gap-4 rounded-lg border border-gray-300 bg-white p-5 hover:bg-[#F7F8F8] hover:border-gray-400 transition">
+                  <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg ${card.iconBg}`}>
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h2 className="text-[17px] font-medium text-gray-900 leading-snug">
+                      {card.title}
+                    </h2>
+                    <p className="mt-1 text-[13px] text-gray-600 leading-snug">
+                      {card.desc}
+                    </p>
+                  </div>
+                </div>
+              );
+
+              if (card.onClick) {
+                return (
+                  <button key={card.title} type="button" onClick={card.onClick} className="text-left h-full">
+                    {inner}
+                  </button>
+                );
+              }
+              return (
+                <Link key={card.title} href={card.href} className="block h-full">
+                  {inner}
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* Amazon Bottom 3-Column Utility Box */}
+          <div className="grid grid-cols-3 gap-5 border-t border-gray-200 pt-6">
+            <div className="rounded-lg border border-gray-200 p-4">
+              <h3 className="text-sm font-bold text-gray-900 mb-2">
+                {pick("Ordering & Shopping Preferences", "অর্ডার ও শপিং সেটিংস")}
+              </h3>
+              <ul className="space-y-1.5 text-xs text-[#007185]">
+                <li><Link href="/account/orders" className="hover:underline">{pick("Track your packages", "পার্সেল ট্র্যাক করুন")}</Link></li>
+                <li><Link href="/account/addresses" className="hover:underline">{pick("Manage delivery addresses", "ডেলিভারি ঠিকানা পরিবর্তন")}</Link></li>
+                <li><Link href="/cart" className="hover:underline">{pick("View Shopping Cart", "শপিং কার্ট দেখুন")}</Link></li>
+              </ul>
+            </div>
+
+            <div className="rounded-lg border border-gray-200 p-4">
+              <h3 className="text-sm font-bold text-gray-900 mb-2">
+                {pick("Offers & Programs", "অফার ও প্রোগ্রাম")}
+              </h3>
+              <ul className="space-y-1.5 text-xs text-[#007185]">
+                <li><Link href="/combos" className="hover:underline">{pick("Super Combo Zone", "সুপার কম্বো জোন")}</Link></li>
+                <li><Link href="/deals" className="hover:underline">{pick("Today's Lightning Deals", "আজকের লাইটনিং ডিল")}</Link></li>
+                <li><Link href="/account/coupons" className="hover:underline">{pick("Redeem promo vouchers", "ভাউচার কোড সংগ্রহ")}</Link></li>
+              </ul>
+            </div>
+
+            <div className="rounded-lg border border-gray-200 p-4">
+              <h3 className="text-sm font-bold text-gray-900 mb-2">
+                {pick("Stores & Support", "স্টোর ও সাপোর্ট")}
+              </h3>
+              <ul className="space-y-1.5 text-xs text-[#007185]">
+                <li><Link href="/shop" className="hover:underline">{pick("Browse Official HowaMall Stores", "অফিসিয়াল স্টোরসমূহ")}</Link></li>
+                <li><Link href="/account/messages" className="hover:underline">{pick("Contact seller support", "সেলারের সাথে কথা বলুন")}</Link></li>
+                <li><Link href="/seller" className="hover:underline">{pick("Become a verified seller", "ভেরিফাইড বিক্রেতা হোন")}</Link></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ───── MOBILE VIEW (Exact Unchanged Mobile Account Screen) ───── */}
+      <div className="lg:hidden min-h-screen bg-brand-bg pb-6">
+        <div className="rounded-b-3xl bg-gradient-to-b from-[#F1F2F6] to-[#EAECEF] px-4 pt-4 pb-10 border-b border-gray-200">
+          <div className="flex items-center justify-between">
+            <h1 className="text-lg font-extrabold text-gray-900">{pick("My Account", "আমার অ্যাকাউন্ট")}</h1>
+            <button
+              type="button"
+              onClick={() => setLang(lang === "en" ? "bn" : "en")}
+              className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-gray-800 border"
+            >
+              <Globe className="h-3.5 w-3.5 text-brand-red" />
+              {lang === "en" ? "EN → বাংলা" : "বাংলা → EN"}
+            </button>
+          </div>
+
+          <div className="mt-4 flex items-center gap-3">
+            <div className="relative h-16 w-16 overflow-hidden rounded-full bg-white border-2 border-white shadow">
+              <LazyWebPImage
+                src={user?.avatarUrl}
+                alt={user?.name ?? "Guest"}
+                fill
+                fallbackEmoji={user ? user.name.slice(0, 1).toUpperCase() : "HB"}
+                className="object-cover"
+              />
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-lg font-extrabold text-gray-900">
+                  {user ? user.name : pick("Guest User", "অতিথি ইউজার")}
+                </span>
+                {user && <BadgeCheck className="h-4 w-4 text-blue-500" />}
+              </div>
+              {user ? (
+                <p className="text-xs text-gray-500">{user.subtitle}</p>
+              ) : (
+                <Link href="/login" className="text-xs font-bold text-brand-red hover:underline">
+                  {pick("Sign in to sync orders & addresses →", "অর্ডার ও ঠিকানা দেখতে লগইন করুন →")}
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="-mt-6 px-3 space-y-3">
+          <div className="grid grid-cols-3 rounded-2xl bg-white py-3 text-center shadow-sm border border-gray-100">
+            <Link href="/account/orders" className="border-r border-gray-100">
+              <div className="text-base font-extrabold text-gray-900">{pick("View", "দেখুন")}</div>
+              <div className="text-[11px] text-gray-500">{pick("My Orders", "আমার অর্ডার")}</div>
+            </Link>
+            <Link href="/account/wishlist" className="border-r border-gray-100">
+              <div className="text-base font-extrabold text-brand-red">{wishCount}</div>
+              <div className="text-[11px] text-gray-500">{pick("My Wishlist", "পছন্দের তালিকা")}</div>
+            </Link>
+            <Link href="/account/coupons">
+              <div className="text-base font-extrabold text-gray-900">{couponCount ?? "–"}</div>
+              <div className="text-[11px] text-gray-500">{pick("Coupons", "কুপন")}</div>
+            </Link>
+          </div>
+
+          <div className="rounded-2xl bg-white p-3.5 shadow-sm border border-gray-100">
+            <h2 className="text-sm font-extrabold text-gray-900 mb-3 px-1">{pick("My Services", "আমার সার্ভিসসমূহ")}</h2>
+            <div className="grid grid-cols-5 gap-y-4 gap-x-1">
+              {services.map((s) => {
+                const Icon = s.icon;
+                if (s.onClick) {
+                  return (
+                    <button key={s.label} type="button" onClick={s.onClick} className="flex flex-col items-center text-center">
+                      <div className={`flex h-11 w-11 items-center justify-center rounded-full ${s.bg}`}><Icon className="h-5 w-5" /></div>
+                      <span className="mt-1.5 text-[10.5px] font-semibold text-gray-800 leading-tight">{s.label}</span>
+                    </button>
+                  );
+                }
+                return (
+                  <Link key={s.label} href={s.href} className="relative flex flex-col items-center text-center">
+                    <div className={`flex h-11 w-11 items-center justify-center rounded-full ${s.bg}`}><Icon className="h-5 w-5" /></div>
+                    {s.badge > 0 && (
+                      <span className="absolute right-2 top-0 rounded-full bg-brand-red px-1.5 text-[9px] font-extrabold text-white">{s.badge}</span>
+                    )}
+                    <span className="mt-1.5 text-[10.5px] font-semibold text-gray-800 leading-tight">{s.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          <Link
+            href={isApprovedVendor ? "/seller/dashboard" : "/seller"}
+            className="flex items-center justify-between rounded-2xl bg-gradient-to-r from-zinc-900 to-zinc-800 p-4 text-white shadow-sm"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-brand-red">
+                <Store className="h-6 w-6" />
+              </div>
+              <div>
+                <div className="text-sm font-extrabold">
+                  {isApprovedVendor
+                    ? pick("Vendor Dashboard", "সেলার ড্যাশবোর্ড")
+                    : vendor?.status === "pending"
+                    ? pick("Application Under Review", "আবেদন রিভিউ চলছে")
+                    : pick("Become a Vendor", "দোকানদার হোন")}
+                </div>
+                <div className="text-[11px] text-gray-300">
+                  {vendor?.store_name || pick("Start selling across Kushtia & BD", "কুষ্টিয়া ও সারাদেশে আপনার পণ্য বিক্রি করুন")}
+                </div>
+              </div>
+            </div>
+            <span className="rounded-full bg-white px-3.5 py-1.5 text-xs font-extrabold text-gray-900">
+              {isApprovedVendor ? pick("Open", "খুলুন") : pick("View", "দেখুন")}
+            </span>
+          </Link>
+        </div>
+      </div>
+    </SafeBoundary>
+  );
+}

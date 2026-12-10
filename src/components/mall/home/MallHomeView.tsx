@@ -158,25 +158,55 @@ export function MallHomeView({
       {/* Mobile 5x3 Category / Subcategory Circles */}
       {catSection && <CategoryCircleStrip categories={catSection.categories} />}
 
-      {/* Mobile Dual Promo Cards */}
+      {/* Mobile 4 Feature Cards (Exact Android MallHomeScreen Parity) */}
       {selectedTab === "all" && (
-        <div className="lg:hidden grid grid-cols-2 gap-2.5 px-3 py-2">
+        <div className="lg:hidden grid grid-cols-4 gap-1.5 px-2.5 py-2 bg-white">
           <Link
             href="/deals"
-            className="rounded-2xl bg-gradient-to-r from-[#D90429] to-[#FF4D6D] p-3 text-white text-center shadow-sm"
+            className="rounded-xl bg-gradient-to-b from-[#881337] to-[#1F0913] p-2 text-white flex flex-col justify-between h-[84px]"
           >
-            <div className="text-sm font-extrabold">🔥 {pick("Big Sale", "বিগ সেল")}</div>
-            <div className="mt-1 inline-block rounded-full bg-black/25 px-2.5 py-0.5 text-[11px] font-bold text-[#FFF3B0]">
-              {pick("Up to 70% OFF", "৭০% পর্যন্ত ছাড়")}
+            <span className="text-[8px] font-extrabold text-rose-300">MEGA</span>
+            <div>
+              <div className="text-[11px] font-extrabold leading-tight truncate">{pick("Big Sale", "বিগ সেল")}</div>
+              <div className="mt-1 inline-block rounded-full bg-white/15 px-1.5 py-0.5 text-[8px] font-bold truncate max-w-full">
+                {pick("Up to 70%", "৭০% ছাড়")}
+              </div>
             </div>
           </Link>
           <Link
             href="/wholesale"
-            className="rounded-2xl bg-gradient-to-r from-[#065F46] to-[#10B981] p-3 text-white text-center shadow-sm"
+            className="rounded-xl bg-gradient-to-b from-[#065F46] to-[#041F18] p-2 text-white flex flex-col justify-between h-[84px]"
           >
-            <div className="text-sm font-extrabold">🏭 {pick("Wholesale", "পাইকারি বাজার")}</div>
-            <div className="mt-1 inline-block rounded-full bg-black/25 px-2.5 py-0.5 text-[11px] font-bold text-[#FEF08A]">
-              {pick("Direct Bulk Price", "সরাসরি পাইকারি রেট")}
+            <span className="text-[8px] font-extrabold text-emerald-300">DIRECT</span>
+            <div>
+              <div className="text-[11px] font-extrabold leading-tight truncate">{pick("Wholesale", "পাইকারি")}</div>
+              <div className="mt-1 inline-block rounded-full bg-white/15 px-1.5 py-0.5 text-[8px] font-bold truncate max-w-full">
+                {pick("Factory", "ফ্যাক্টরি")}
+              </div>
+            </div>
+          </Link>
+          <Link
+            href="/flash-deals"
+            className="rounded-xl bg-gradient-to-b from-[#991B1B] to-[#18181B] p-2 text-white flex flex-col justify-between h-[84px]"
+          >
+            <span className="text-[8px] font-extrabold text-amber-300">FLASH</span>
+            <div>
+              <div className="text-[11px] font-extrabold leading-tight truncate">{pick("Flash Sale", "ফ্ল্যাশ")}</div>
+              <div className="mt-1 inline-block rounded-full bg-white/15 px-1.5 py-0.5 text-[8px] font-bold truncate max-w-full">
+                {pick("Shop Fast", "কিনুন ›")}
+              </div>
+            </div>
+          </Link>
+          <Link
+            href="/top-rankings"
+            className="rounded-xl bg-gradient-to-b from-[#312E81] to-[#0F172A] p-2 text-white flex flex-col justify-between h-[84px]"
+          >
+            <span className="text-[8px] font-extrabold text-violet-300">TOP</span>
+            <div>
+              <div className="text-[11px] font-extrabold leading-tight truncate">{pick("Discover", "সেরা পণ্য")}</div>
+              <div className="mt-1 inline-block rounded-full bg-white/15 px-1.5 py-0.5 text-[8px] font-bold truncate max-w-full">
+                {pick("Top Picks", "দেখুন ›")}
+              </div>
             </div>
           </Link>
         </div>

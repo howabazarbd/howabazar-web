@@ -1,0 +1,193 @@
+D:\howabazar-web\howabazar-web\src\middleware.ts
+D:\howabazar-web\howabazar-web\src\app\error.tsx
+D:\howabazar-web\howabazar-web\src\app\globals.css
+D:\howabazar-web\howabazar-web\src\app\layout.tsx
+D:\howabazar-web\howabazar-web\src\app\not-found.tsx
+D:\howabazar-web\howabazar-web\src\app\(account)\account\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(account)\account\addresses\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(account)\account\coupons\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(account)\account\messages\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(account)\account\notifications\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(account)\account\orders\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(account)\account\orders\[id]\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(account)\account\reviews\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(account)\account\wishlist\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(auth)\login\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(mall)\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(mall)\cart\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(mall)\category\[slug]\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(mall)\checkout\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(mall)\combos\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(mall)\deals\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(mall)\product\[id]\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(mall)\search\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(mall)\shop\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(mall)\shop\[id]\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(mall)\trending\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(mall)\wholesale\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(mall)\wholesale\cart\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(mall)\wholesale\checkout\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(mall)\wholesale\[id]\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(vendor)\seller\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(vendor)\seller\dashboard\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(vendor)\seller\earnings\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(vendor)\seller\orders\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(vendor)\seller\products\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(vendor)\seller\products\[id]\page.tsx
+D:\howabazar-web\howabazar-web\src\app\(vendor)\seller\settings\page.tsx
+D:\howabazar-web\howabazar-web\src\app\about\page.tsx
+D:\howabazar-web\howabazar-web\src\app\api\checkout\route.ts
+D:\howabazar-web\howabazar-web\src\app\api\health\route.ts
+D:\howabazar-web\howabazar-web\src\app\api\mall\sections\route.ts
+D:\howabazar-web\howabazar-web\src\app\api\mall\tab\route.ts
+D:\howabazar-web\howabazar-web\src\app\api\revalidate\route.ts
+D:\howabazar-web\howabazar-web\src\app\api\wholesale\checkout\route.ts
+D:\howabazar-web\howabazar-web\src\app\auth\callback\route.ts
+D:\howabazar-web\howabazar-web\src\app\privacy\page.tsx
+D:\howabazar-web\howabazar-web\src\app\refund-policy\page.tsx
+D:\howabazar-web\howabazar-web\src\app\terms\page.tsx
+D:\howabazar-web\howabazar-web\src\components\common\CountdownBadge.tsx
+D:\howabazar-web\howabazar-web\src\components\common\LazyWebPImage.tsx
+D:\howabazar-web\howabazar-web\src\components\common\PriceTag.tsx
+D:\howabazar-web\howabazar-web\src\components\common\SafeBoundary.tsx
+D:\howabazar-web\howabazar-web\src\components\common\ScrollToTopButton.tsx
+D:\howabazar-web\howabazar-web\src\components\common\SkeletonLoaders.tsx
+D:\howabazar-web\howabazar-web\src\components\layout\AppShell.tsx
+D:\howabazar-web\howabazar-web\src\components\layout\DesktopFooter.tsx
+D:\howabazar-web\howabazar-web\src\components\layout\DesktopHeader.tsx
+D:\howabazar-web\howabazar-web\src\components\layout\DesktopQuickDock.tsx
+D:\howabazar-web\howabazar-web\src\components\layout\DesktopSubNav.tsx
+D:\howabazar-web\howabazar-web\src\components\layout\MobileBottomNav.tsx
+D:\howabazar-web\howabazar-web\src\components\layout\MobileMallHeader.tsx
+D:\howabazar-web\howabazar-web\src\components\layout\NotificationBell.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\ProductEngagementWeb.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\cart\CartView.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\category\ShajgojCategoryView.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\checkout\DarazAddressForm.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\checkout\DarazCheckoutView.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\deals\AmazonDealsDesktop.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\home\AmazonDesktopHome.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\home\CategoryCircleStrip.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\home\CategoryQuadGrid.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\home\DealOfTheDaySection.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\home\FlashSaleRail.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\home\HeroShowcase.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\home\MallHomeView.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\home\MegaProductGrid.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\home\ProductCardDesktop.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\home\ProductCardMobile.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\product\AmazonProductDesktop.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\product\ProductDetailView.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\product\ProductGallery.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\product\ReviewSection.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\product\VariantSelector.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\search\AmazonResultsView.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\vendor\VendorStoreView.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\wholesale\WholesaleHubView.tsx
+D:\howabazar-web\howabazar-web\src\components\mall\wholesale\WholesaleProductDetailView.tsx
+D:\howabazar-web\howabazar-web\src\components\market\MarketAdCard.tsx
+D:\howabazar-web\howabazar-web\src\components\market\MarketHeroBanner.tsx
+D:\howabazar-web\howabazar-web\src\components\market\MarketHomeView.tsx
+D:\howabazar-web\howabazar-web\src\core\config\backend.ts
+D:\howabazar-web\howabazar-web\src\core\config\env.ts
+D:\howabazar-web\howabazar-web\src\core\config\regions.ts
+D:\howabazar-web\howabazar-web\src\core\domain\auth\UserSession.ts
+D:\howabazar-web\howabazar-web\src\core\domain\mall\Address.ts
+D:\howabazar-web\howabazar-web\src\core\domain\mall\Cart.ts
+D:\howabazar-web\howabazar-web\src\core\domain\mall\Category.ts
+D:\howabazar-web\howabazar-web\src\core\domain\mall\Coupon.ts
+D:\howabazar-web\howabazar-web\src\core\domain\mall\HomeSection.ts
+D:\howabazar-web\howabazar-web\src\core\domain\mall\Order.ts
+D:\howabazar-web\howabazar-web\src\core\domain\mall\Product.ts
+D:\howabazar-web\howabazar-web\src\core\domain\mall\Review.ts
+D:\howabazar-web\howabazar-web\src\core\domain\mall\Vendor.ts
+D:\howabazar-web\howabazar-web\src\core\domain\market\MarketAd.ts
+D:\howabazar-web\howabazar-web\src\core\i18n\dictionary.ts
+D:\howabazar-web\howabazar-web\src\core\i18n\useTranslation.ts
+D:\howabazar-web\howabazar-web\src\core\legal\legalContent.ts
+D:\howabazar-web\howabazar-web\src\core\ports\AddressPort.ts
+D:\howabazar-web\howabazar-web\src\core\ports\AuthPort.ts
+D:\howabazar-web\howabazar-web\src\core\ports\CartPort.ts
+D:\howabazar-web\howabazar-web\src\core\ports\CategoryPort.ts
+D:\howabazar-web\howabazar-web\src\core\ports\CheckoutPort.ts
+D:\howabazar-web\howabazar-web\src\core\ports\HomePort.ts
+D:\howabazar-web\howabazar-web\src\core\ports\MarketPort.ts
+D:\howabazar-web\howabazar-web\src\core\ports\OrderPort.ts
+D:\howabazar-web\howabazar-web\src\core\ports\ProductPort.ts
+D:\howabazar-web\howabazar-web\src\core\ports\VendorPort.ts
+D:\howabazar-web\howabazar-web\src\core\security\headers.ts
+D:\howabazar-web\howabazar-web\src\core\security\idempotency.ts
+D:\howabazar-web\howabazar-web\src\core\security\rateLimiter.ts
+D:\howabazar-web\howabazar-web\src\core\security\sanitizer.ts
+D:\howabazar-web\howabazar-web\src\core\security\validators.ts
+D:\howabazar-web\howabazar-web\src\core\utils\discountCalculator.ts
+D:\howabazar-web\howabazar-web\src\core\utils\fallbackShowcase.ts
+D:\howabazar-web\howabazar-web\src\core\utils\imageCompressor.ts
+D:\howabazar-web\howabazar-web\src\core\utils\localAssets.ts
+D:\howabazar-web\howabazar-web\src\core\utils\localImages.ts
+D:\howabazar-web\howabazar-web\src\core\utils\priceFormatter.ts
+D:\howabazar-web\howabazar-web\src\core\utils\seo.ts
+D:\howabazar-web\howabazar-web\src\hooks\useDebounce.ts
+D:\howabazar-web\howabazar-web\src\hooks\useIntersectionLazy.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\RepositoryProvider.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\cache\memoryCache.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\firebase\webPush.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\rust-api\httpClient.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\rust-api\repositories\RustHomeRepo.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\rust-api\repositories\RustOrderRepo.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\rust-api\repositories\RustProductRepo.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\supabase\client.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\supabase\middleware.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\supabase\server.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\supabase\mappers\mallMappers.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\supabase\mappers\marketMappers.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\supabase\repositories\SupabaseAddressRepo.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\supabase\repositories\SupabaseCartRepo.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\supabase\repositories\SupabaseCategoryRepo.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\supabase\repositories\SupabaseCheckoutRepo.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\supabase\repositories\SupabaseHomeRepo.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\supabase\repositories\SupabaseMarketRepo.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\supabase\repositories\SupabaseOrderRepo.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\supabase\repositories\SupabaseProductRepo.ts
+D:\howabazar-web\howabazar-web\src\infrastructure\supabase\repositories\SupabaseVendorRepo.ts
+D:\howabazar-web\howabazar-web\src\state\useAppPrefsStore.ts
+D:\howabazar-web\howabazar-web\src\state\useCartStore.ts
+D:\howabazar-web\howabazar-web\src\state\useWholesaleCartStore.ts
+D:\howabazar-web\howabazar-web\src\state\useWishlistStore.ts
+=== package.json ===
+{
+  "name": "howabazar-web",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.5.2",
+    "@supabase/supabase-js": "^2.49.1",
+    "@tanstack/react-query": "^5.66.0",
+    "firebase": "^13.4.0",
+    "lucide-react": "^0.475.0",
+    "next": "^15.1.6",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^3.24.2",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.3"
+  }
+}
+

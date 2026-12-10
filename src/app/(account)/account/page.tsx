@@ -76,7 +76,7 @@ export default function AccountPage() {
     { href: "/account/addresses", label: pick("Addresses", "ঠিকানা"), icon: MapPin, bg: "bg-rose-50 text-brand-red", badge: 0 },
     { href: "/account/reviews", label: pick("Reviews", "রিভিউ"), icon: Star, bg: "bg-amber-50 text-amber-600", badge: 0 },
     { href: "/account/messages", label: pick("Messages", "মেসেজ"), icon: MessageSquare, bg: "bg-purple-50 text-purple-700", badge: unreadMsgs },
-    { href: "/account/orders", label: pick("Returns", "রিটার্ন"), icon: RotateCcw, bg: "bg-blue-50 text-blue-600", badge: 0 },
+    { href: "/account/returns", label: pick("Returns", "রিটার্ন"), icon: RotateCcw, bg: "bg-blue-50 text-blue-600", badge: 0 },
     { href: "/account/notifications", label: pick("Alerts", "নোটিফিকেশন"), icon: Bell, bg: "bg-yellow-50 text-amber-600", badge: 0 },
     { href: "/market", label: pick("HowaMarket", "হাওয়ামার্কেট"), icon: Home, bg: "bg-sky-50 text-sky-600", badge: 0 },
     user
@@ -279,7 +279,8 @@ export default function AccountPage() {
               </h3>
               <ul className="space-y-1.5 text-xs text-[#007185]">
                 <li><Link href="/combos" className="hover:underline">{pick("Super Combo Zone", "সুপার কম্বো জোন")}</Link></li>
-                <li><Link href="/deals" className="hover:underline">{pick("Today's Lightning Deals", "আজকের লাইটনিং ডিল")}</Link></li>
+                <li><Link href="/flash-deals" className="hover:underline">{pick("Flash Deals Hub", "ফ্ল্যাশ ডিলস")}</Link></li>
+                <li><Link href="/top-rankings" className="hover:underline">{pick("Top Rankings", "টপ র‍্যাংকিং")}</Link></li>
                 <li><Link href="/account/coupons" className="hover:underline">{pick("Redeem promo vouchers", "ভাউচার কোড সংগ্রহ")}</Link></li>
               </ul>
             </div>
