@@ -7,7 +7,7 @@ export const AddressSchema = z.object({
   phone: z.string().trim().regex(BD_PHONE_REGEX, "Valid Bangladesh mobile number required"),
   division: z.string().trim().min(2).max(40),
   district: z.string().trim().min(2).max(40),
-  area: z.string().trim().min(2).max(60),
+  area: z.string().trim().min(2).max(120), // "Union, Upazila" combined value
   addressLine: z.string().trim().min(3).max(200),
   isDefault: z.boolean().optional().default(false),
 });

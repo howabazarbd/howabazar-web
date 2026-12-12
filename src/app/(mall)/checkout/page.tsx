@@ -12,6 +12,7 @@ import { AddressSchema } from "@/core/security/validators";
 import { createIdempotencyKey } from "@/core/security/idempotency";
 import { BD_DIVISIONS, districtsForDivision, getCourierOptionsForDistrict, isInsideKushtia } from "@/core/config/regions";
 import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
+import { LocationCascadeFields } from "@/components/common/LocationCascadeFields";
 
 export default function CheckoutPage() {
   const { lang, pick } = useTranslation();
@@ -334,14 +335,14 @@ export default function CheckoutPage() {
             <input required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="Recipient's Name *" className="w-full rounded border px-3 py-2 text-sm" />
             <input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone Number (01XXXXXXXXX) *" className="w-full rounded border px-3 py-2 text-sm" />
             <div className="grid grid-cols-2 gap-2">
-              <select value={form.division} onChange={(e) => setForm({ ...form, division: e.target.value, district: districtsForDivision(e.target.value)[0]?.en ?? form.district })} className="rounded border px-2 py-2 text-sm">
+              <select value={form.division} onChange={(e) => setForm({ ...form, division: e.target.value, district: districtsForDivision(e.target.value)[0]?.en ?? form.district, area: "" })} className="rounded border px-2 py-2 text-sm">
                 {BD_DIVISIONS.map((d) => <option key={d.slug} value={d.en}>{d.en}</option>)}
               </select>
-              <select required value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} className="rounded border px-2 py-2 text-sm">
+              <select required value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value, area: "" })} className="rounded border px-2 py-2 text-sm">
                 {districtsForDivision(form.division).map((d) => <option key={d.en} value={d.en}>{lang === "bn" ? d.bn : d.en}</option>)}
               </select>
             </div>
-            <input required value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} placeholder="Area / Thana (e.g. Mirpur) *" className="w-full rounded border px-3 py-2 text-sm" />
+            <LocationCascadeFields district={form.district} area={form.area} onAreaChange={(area) => setForm((f) => ({ ...f, area }))} selectClassName="w-full min-w-0 rounded border px-2 py-2 text-sm" inputClassName="w-full rounded border px-3 py-2 text-sm" areaPlaceholder="Area / Thana (e.g. Mirpur) *" />
             <input required value={form.addressLine} onChange={(e) => setForm({ ...form, addressLine: e.target.value })} placeholder="House no. / road / village *" className="w-full rounded border px-3 py-2 text-sm" />
             {formErr && <p className="text-xs text-brand-red font-semibold">{formErr}</p>}
             <button type="submit" className="w-full rounded-full bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] py-2.5 text-sm font-bold text-gray-900">Save address</button>
