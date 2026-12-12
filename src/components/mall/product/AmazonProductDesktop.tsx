@@ -287,15 +287,21 @@ export const AmazonProductDesktop = memo(function AmazonProductDesktop({
             </Link>
 
             <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-semibold text-gray-900">{ratingValue.toFixed(1)}</span>
-              <div className="flex text-[#DE7921]">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <Star key={i} className="h-4 w-4 fill-[#DE7921]" />
-                ))}
-              </div>
-              <a href="#desktop-reviews" className="text-[#007185] hover:underline">
-                ({reviewCount} {pick("ratings", "রিভিউ")})
-              </a>
+              {reviewCount > 0 && p.rating != null ? (
+                <>
+                  <span className="font-semibold text-gray-900">{ratingValue.toFixed(1)}</span>
+                  <div className="flex text-[#DE7921]">
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <Star key={i} className="h-4 w-4 fill-[#DE7921]" />
+                    ))}
+                  </div>
+                  <a href="#desktop-reviews" className="text-[#007185] hover:underline">
+                    ({reviewCount} {pick("ratings", "রিভিউ")})
+                  </a>
+                </>
+              ) : (
+                <span className="text-gray-400">{pick("No reviews yet", "এখনো কোনো রিভিউ নেই")}</span>
+              )}
               <span className="text-gray-300">|</span>
               <span className="font-medium text-gray-700">
                 {p.soldCount
@@ -726,16 +732,20 @@ export const AmazonProductDesktop = memo(function AmazonProductDesktop({
             <h2 className="text-lg font-bold text-gray-900">
               {pick("Customer reviews", "ক্রেতাদের রিভিউ")}
             </h2>
-            <div className="flex items-center gap-2">
-              <div className="flex text-[#DE7921]">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <Star key={i} className="h-5 w-5 fill-[#DE7921]" />
-                ))}
+            {reviewCount > 0 && p.rating != null ? (
+              <div className="flex items-center gap-2">
+                <div className="flex text-[#DE7921]">
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <Star key={i} className="h-5 w-5 fill-[#DE7921]" />
+                  ))}
+                </div>
+                <span className="text-base font-bold text-gray-900">
+                  {ratingValue.toFixed(1)} out of 5
+                </span>
               </div>
-              <span className="text-base font-bold text-gray-900">
-                {ratingValue.toFixed(1)} out of 5
-              </span>
-            </div>
+            ) : (
+              <p className="text-sm text-gray-400">{pick("No reviews yet", "এখনো কোনো রিভিউ নেই")}</p>
+            )}
             <p className="text-xs text-gray-600">
               {reviewCount} {pick("verified customer ratings", "ভেরিফাইড রেটিং")}
             </p>

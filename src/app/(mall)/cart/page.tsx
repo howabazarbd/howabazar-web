@@ -159,6 +159,13 @@ export default function CartPage() {
                 <span className="font-bold">{formatTaka(subtotal)}</span>
               </div>
 
+              <p className="text-xs text-gray-600 leading-relaxed">
+                {pick(
+                  "Delivery charge is added at checkout by district: Kushtia ৳60–80, nationwide ৳120–150. Grand total = subtotal + delivery charge, shown before you place the order.",
+                  "ডেলিভারি চার্জ জেলা অনুযায়ী চেকআউটে যোগ হবে: কুষ্টিয়া ৳৬০–৮০, সারাদেশ ৳১২০–১৫০। সর্বমোট = মোট মূল্য + ডেলিভারি চার্জ — অর্ডারের আগেই দেখানো হবে।"
+                )}
+              </p>
+
               <Link
                 href="/checkout"
                 className="block w-full rounded-full bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] py-2.5 text-center text-[13px] font-semibold text-gray-900 shadow-sm transition"
@@ -231,6 +238,18 @@ export default function CartPage() {
                 <span>{pick("Subtotal", "মোট মূল্য")}</span>
                 <span className="font-bold text-gray-900">{formatTaka(subtotal)}</span>
               </div>
+              <div className="mt-2 flex justify-between text-sm text-gray-600">
+                <span>{pick("Delivery charge", "ডেলিভারি চার্জ")}</span>
+                <span className="text-right text-xs font-semibold text-gray-500">
+                  {pick("At checkout: Kushtia ৳60–80, nationwide ৳120–150", "চেকআউটে: কুষ্টিয়া ৳৬০–৮০, সারাদেশ ৳১২০–১৫০")}
+                </span>
+              </div>
+              <p className="mt-2 text-[11px] text-gray-500">
+                {pick(
+                  "Grand total (subtotal + delivery charge) is shown at checkout before you place the order.",
+                  "সর্বমোট (মোট মূল্য + ডেলিভারি চার্জ) অর্ডারের আগে চেকআউটে দেখানো হবে।"
+                )}
+              </p>
               <Link
                 href="/checkout"
                 className="mt-4 block w-full rounded-lg bg-brand-red py-3 text-center text-sm font-extrabold text-white"

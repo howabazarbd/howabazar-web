@@ -88,7 +88,7 @@ export const AmazonResultsView = memo(function AmazonResultsView({
 
   const filtered = useMemo(() => {
     const list = products.filter((p) => {
-      if (minRating > 0 && (p.rating ?? 4.8) < minRating) return false;
+      if (minRating > 0 && ((p.reviewCount ?? 0) === 0 || p.rating == null || p.rating < minRating)) return false;
       if (discountFilter === "combo" && !p.isCombo) return false;
       if (discountFilter === "30plus" && (p.discountPercent ?? 0) < 30) return false;
       if (priceRange === "under_1000" && p.price >= 1000) return false;
@@ -115,7 +115,7 @@ export const AmazonResultsView = memo(function AmazonResultsView({
     const sorted = [...list];
     if (sortBy === "price_low") return sorted.sort((a, b) => a.price - b.price);
     if (sortBy === "price_high") return sorted.sort((a, b) => b.price - a.price);
-    if (sortBy === "rating") return sorted.sort((a, b) => (b.rating ?? 4.8) - (a.rating ?? 4.8));
+    if (sortBy === "rating") return sorted.sort((a, b) => ((b.reviewCount ?? 0) > 0 ? b.rating ?? 0 : 0) - ((a.reviewCount ?? 0) > 0 ? a.rating ?? 0 : 0));
     if (sortBy === "discount") return sorted.sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0));
     return sorted;
   }, [products, minRating, discountFilter, priceRange, selectedTargets, sortBy]);
@@ -495,24 +495,28 @@ export const AmazonResultsView = memo(function AmazonResultsView({
                           {p.title}
                         </h2>
 
-                        <div className="mt-1.5 flex items-center gap-1 text-xs">
-                          <span className="font-semibold text-gray-900">
-                            {(p.rating ?? 4.7).toFixed(1)}
-                          </span>
-                          <div className="flex text-[#DE7921]">
-                            {[1, 2, 3, 4, 5].map((s) => (
-                              <Star key={s} className="h-3.5 w-3.5 fill-[#DE7921]" />
-                            ))}
+                        {(p.reviewCount ?? 0) > 0 && p.rating != null && (
+                          <div className="mt-1.5 flex items-center gap-1 text-xs">
+                            <span className="font-semibold text-gray-900">
+                              {p.rating.toFixed(1)}
+                            </span>
+                            <div className="flex text-[#DE7921]">
+                              {[1, 2, 3, 4, 5].map((s) => (
+                                <Star key={s} className="h-3.5 w-3.5 fill-[#DE7921]" />
+                              ))}
+                            </div>
+                            <span className="text-[#007185]">
+                              ({formatCompactCount(p.reviewCount ?? 0)})
+                            </span>
                           </div>
-                          <span className="text-[#007185]">
-                            ({formatCompactCount(p.soldCount ?? 150)})
-                          </span>
-                        </div>
+                        )}
 
-                        <div className="mt-0.5 text-[11.5px] text-gray-600">
-                          {formatCompactCount(p.soldCount ?? 200)}+{" "}
-                          {pick("bought in past month", "টি বিক্রি হয়েছে")}
-                        </div>
+                        {(p.soldCount ?? 0) > 0 && (
+                          <div className="mt-0.5 text-[11.5px] text-gray-600">
+                            {formatCompactCount(p.soldCount ?? 0)}+{" "}
+                            {pick("bought in past month", "টি বিক্রি হয়েছে")}
+                          </div>
+                        )}
 
                         <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
                           <span className="text-[21px] font-bold text-gray-900 leading-none">
@@ -527,7 +531,7 @@ export const AmazonResultsView = memo(function AmazonResultsView({
 
                         <div className="mt-1.5 text-[11.5px] text-gray-700 leading-snug">
                           {pick(
-                            "FREE delivery Express in Kushtia & COD nationwide",
+                            "Express delivery in Kushtia & COD nationwide (delivery charge at checkout)",
                             "কুষ্টিয়ায় দ্রুত ডেলিভারি ও সারা দেশে COD সুবিধা"
                           )}
                         </div>

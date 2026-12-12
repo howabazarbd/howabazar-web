@@ -78,7 +78,7 @@ export default function AccountPage() {
     { href: "/account/messages", label: pick("Messages", "মেসেজ"), icon: MessageSquare, bg: "bg-purple-50 text-purple-700", badge: unreadMsgs },
     { href: "/account/returns", label: pick("Returns", "রিটার্ন"), icon: RotateCcw, bg: "bg-blue-50 text-blue-600", badge: 0 },
     { href: "/account/notifications", label: pick("Alerts", "নোটিফিকেশন"), icon: Bell, bg: "bg-yellow-50 text-amber-600", badge: 0 },
-    { href: "/market", label: pick("HowaMarket", "হাওয়ামার্কেট"), icon: Home, bg: "bg-sky-50 text-sky-600", badge: 0 },
+    { href: "/shop", label: pick("HowaMarket", "হাওয়ামার্কেট"), icon: Home, bg: "bg-sky-50 text-sky-600", badge: 0 },
     user
       ? { href: "#logout", label: pick("Logout", "লগআউট"), icon: LogOut, bg: "bg-red-50 text-brand-red", badge: 0, onClick: signOut }
       : { href: "/login", label: pick("Sign In", "লগইন"), icon: LogIn, bg: "bg-emerald-50 text-emerald-600", badge: 0 },

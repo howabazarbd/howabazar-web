@@ -123,6 +123,14 @@ export default function LoginPage() {
             />
           </div>
 
+          {mode === "login" && (
+            <div className="text-right">
+              <Link href="/forgot-password" className="text-xs font-semibold text-[#007185] hover:underline">
+                {pick("Forgot password?", "পাসওয়ার্ড ভুলে গেছেন?")}
+              </Link>
+            </div>
+          )}
+
           {msg && (
             <p className={`rounded p-2.5 text-xs font-semibold ${msg.ok ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-red-50 text-[#CC0C39] border border-red-200"}`}>
               {msg.text}
