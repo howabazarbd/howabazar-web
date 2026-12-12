@@ -50,7 +50,11 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  if (PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))) {
+  if (
+    PROTECTED_PREFIXES.some(
+      (p) => pathname === p || pathname.startsWith(`${p}/`)
+    )
+  ) {
     const hasSessionCookie = request.cookies
       .getAll()
       .some((c) => c.name.includes("auth-token") || c.name.includes("hb_session"));
