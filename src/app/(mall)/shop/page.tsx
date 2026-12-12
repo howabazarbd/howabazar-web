@@ -110,7 +110,7 @@ export default async function ShopsPage({
                           <MapPin className="h-3 w-3 text-[#C45500]" /> {[v.upazila, v.district].filter(Boolean).join(", ")}
                         </p>
                       )}
-                      <p className="mt-1 text-xs font-semibold text-[#DE7921]">★ {v.rating.toFixed(1)} <span className="text-gray-600 font-normal">• {v.productCount} Products</span></p>
+                      <p className="mt-1 text-xs font-semibold text-[#DE7921]">{v.reviewCount > 0 && v.rating > 0 ? `★ ${v.rating.toFixed(1)}` : <span className="text-gray-400 font-normal">No reviews yet</span>} <span className="text-gray-600 font-normal">• {v.productCount} Products</span></p>
                     </div>
                   </Link>
                 ))}

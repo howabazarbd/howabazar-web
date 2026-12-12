@@ -4,6 +4,7 @@ import type { ShopBanner, Vendor } from "@/core/domain/mall/Vendor";
 import { sanitizeSearchQuery } from "@/core/security/sanitizer";
 import { getSupabasePublicClient } from "../server";
 import { mapProductDto, mapShopBannerDto, mapVendorDto } from "../mappers/mallMappers";
+import { filterRetailVisible } from "@/core/utils/retailVisibility";
 
 export class SupabaseVendorRepo implements VendorPort {
   async getShops(params: {
@@ -52,13 +53,13 @@ export class SupabaseVendorRepo implements VendorPort {
     const from = page * 24;
     const { data } = await sb
       .from("mall_products")
-      .select("id, title, image_url, price, old_price, rating, sold_count, is_combo, combo_target, combo_items")
+      .select("id, title, image_url, price, old_price, rating, sold_count, review_count, wholesale_only, is_combo, combo_target, combo_items")
       .eq("vendor_id", vendorId)
       .eq("active", true)
       .order("created_at", { ascending: false })
       .range(from, from + 23);
 
-    return (data ?? []).map(mapProductDto);
+    return filterRetailVisible((data ?? []).map(mapProductDto));
   }
 
   async getShopBanners(placement = "shop_home"): Promise<ShopBanner[]> {

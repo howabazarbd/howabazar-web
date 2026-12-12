@@ -1,4 +1,3 @@
-import type { MallProduct } from "@/core/domain/mall/Product";
 import type { MallTab } from "@/core/domain/mall/Category";
 import type { MallSection } from "@/core/domain/mall/HomeSection";
 
@@ -19,15 +18,6 @@ export const FALLBACK_TABS: MallTab[] = [
   { slug: "underwear", title: "Underwear", iconUrl: "/images/mall/cat_underwear.webp", emoji: "🩲" },
   { slug: "combo", title: "Combo", iconUrl: "/images/mall/cat_combo.webp", emoji: "⚡" },
   { slug: "others", title: "Others", iconUrl: "/images/mall/cat_others.webp", emoji: "📦" },
-];
-
-export const FALLBACK_PRODUCTS: MallProduct[] = [
-  { id: "demo-1", title: "Arabic Style Thobe With Premium Combo Package (4 Items)", imageUrl: "/images/mall/cat_combo_man.webp", price: 3250, oldPrice: 4500, discountPercent: 28, rating: 4.9, soldCount: 1240, reviewCount: 86, isCombo: true, comboTarget: "man", comboItems: ["Arabic Thobe", "Sneakers", "Luxury Watch", "Head Scarf"] },
-  { id: "demo-2", title: "Family Combo Package (Man + Woman + Kids) Eid Special", imageUrl: "/images/mall/cat_combo.webp", price: 1999, oldPrice: 4999, discountPercent: 60, rating: 4.8, soldCount: 5400, reviewCount: 312, isCombo: true, comboTarget: "all", comboItems: ["Polo Shirt", "Party Dress", "Kids Hoodie", "Sneakers"] },
-  { id: "demo-3", title: "Smart Watch AMOLED Calling + ANC Wireless Earbuds Combo", imageUrl: "/images/mall/cat_e_smartwatch.webp", price: 1850, oldPrice: 2800, discountPercent: 34, rating: 4.7, soldCount: 890, reviewCount: 44, isCombo: false, comboTarget: null, comboItems: [] },
-  { id: "demo-4", title: "Luxury Jamdani & Three-Piece Festive Collection", imageUrl: "/images/mall/cat_w_threepiece.webp", price: 2450, oldPrice: 3200, discountPercent: 23, rating: 4.9, soldCount: 2100, reviewCount: 128, isCombo: false, comboTarget: null, comboItems: [] },
-  { id: "demo-5", title: "Premium Leather Sneakers Breathable Sports Edition", imageUrl: "/images/mall/cat_s_sneakers.webp", price: 1290, oldPrice: 1950, discountPercent: 34, rating: 4.6, soldCount: 670, reviewCount: 39, isCombo: false, comboTarget: null, comboItems: [] },
-  { id: "demo-6", title: "Korean Glass Skin Care Vitamin-C Glow Serum 50ml", imageUrl: "/images/mall/cat_b_serum.webp", price: 690, oldPrice: 990, discountPercent: 30, rating: 4.8, soldCount: 3100, reviewCount: 205, isCombo: false, comboTarget: null, comboItems: [] },
 ];
 
 export const FALLBACK_CATEGORIES = [
@@ -51,6 +41,6 @@ export const FALLBACK_CATEGORIES = [
 export function getFallbackSections(): MallSection[] {
   return [
     { id: "fallback_cats", type: "category_grid", title: null, columns: 5, endsAt: null, actionType: null, actionValue: null, banners: [], categories: FALLBACK_CATEGORIES, products: [] },
-    { id: "fallback_grid", type: "product_grid", title: "Just For You", columns: 2, endsAt: null, actionType: null, actionValue: null, banners: [], categories: [], products: FALLBACK_PRODUCTS },
+    { id: "fallback_grid", type: "product_grid", title: "Just For You", columns: 2, endsAt: null, actionType: null, actionValue: null, banners: [], categories: [], products: [] },
   ];
 }

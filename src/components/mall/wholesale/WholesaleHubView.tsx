@@ -475,9 +475,16 @@ export function WholesaleHubView({
                     )}
 
                     <div className="mt-1.5 flex items-center gap-1 text-[11px] text-gray-500">
-                      <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                      <span className="font-bold text-gray-800">{(p.rating ?? 4.8).toFixed(1)}</span>
-                      <span>({formatCompactCount(p.sold_count)} sold)</span>
+                      {p.review_count > 0 && p.rating > 0 ? (
+                        <>
+                          <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                          <span className="font-bold text-gray-800">{p.rating.toFixed(1)}</span>
+                          <span>({formatCompactCount(p.review_count)})</span>
+                        </>
+                      ) : (
+                        <span className="text-gray-400">{pick("No reviews yet", "এখনো কোনো রিভিউ নেই")}</span>
+                      )}
+                      {p.sold_count > 0 && <span>• {formatCompactCount(p.sold_count)} sold</span>}
                     </div>
 
                     <button
