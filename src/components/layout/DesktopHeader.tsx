@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { useTranslation } from "@/core/i18n/useTranslation";
-import { KUSHTIA_UPAZILAS, BD_DIVISIONS } from "@/core/config/regions";
+import { KUSHTIA_UPAZILAS, BD_DIVISIONS, districtsForDivision } from "@/core/config/regions";
 import { useAppPrefsStore } from "@/state/useAppPrefsStore";
 import { useCartStore } from "@/state/useCartStore";
 import { useWishlistStore } from "@/state/useWishlistStore";
@@ -327,6 +327,32 @@ export function DesktopHeader() {
                   );
                 })}
               </div>
+              <select
+                value=""
+                aria-label={pick("Choose your district", "আপনার জেলা বেছে নিন")}
+                onChange={(e) => {
+                  const district = districtsForDivision(
+                    e.target.selectedOptions[0]?.dataset.division
+                  ).find((d) => d.en === e.target.value);
+                  if (!district) return;
+                  setRegionName(lang === "bn" ? district.bn : district.en);
+                  setRegionOpen(false);
+                }}
+                className="mt-3 w-full rounded-lg border border-gray-200 px-3 py-2 text-left text-xs font-semibold text-gray-800 outline-none hover:border-gray-300"
+              >
+                <option value="" disabled>
+                  {pick("Choose your district (all 64 districts)", "আপনার জেলা বেছে নিন (সব ৬৪ জেলা)")}
+                </option>
+                {BD_DIVISIONS.map((division) => (
+                  <optgroup key={division.slug} label={lang === "bn" ? division.bn : division.en}>
+                    {districtsForDivision(division.en).map((d) => (
+                      <option key={d.en} value={d.en} data-division={division.en}>
+                        {lang === "bn" ? d.bn : d.en}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
             </div>
           </div>
         </div>
