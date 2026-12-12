@@ -61,7 +61,7 @@ function MessagesInner() {
         <Link href="/account" className="p-1 rounded hover:bg-gray-100"><ArrowLeft className="h-5 w-5" /></Link>
         <h1 className="text-lg font-extrabold text-gray-900">Messages</h1>
       </div>
-      <div className="grid md:grid-cols-12 rounded-b-xl bg-white border border-t-0 min-h-[60vh]">
+      <div className="grid grid-cols-1 md:grid-cols-12 rounded-b-xl bg-white border border-t-0 min-h-[60vh]">
         <div className="md:col-span-4 border-r divide-y">
           {threads.length === 0 ? (
             <p className="p-6 text-xs text-gray-400 text-center">No chats yet. Tap Chat on any Store page.</p>

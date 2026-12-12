@@ -49,7 +49,7 @@ export default function SellerEarningsPage() {
           <h1 className="text-lg font-extrabold text-gray-900">My Income &amp; Withdrawals</h1>
         </div>
 
-        <div className="grid md:grid-cols-12 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
           <div className="md:col-span-5 rounded-xl bg-white p-5 border border-gray-200 space-y-3">
             <div className="flex items-center gap-2 text-sm font-bold text-gray-600"><Wallet className="h-4 w-4 text-[#00453E]" /> Available Balance</div>
             <div className="text-3xl font-black text-gray-900">{formatTaka(balance)}</div>

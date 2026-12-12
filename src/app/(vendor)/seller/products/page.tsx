@@ -128,9 +128,9 @@ export default function SellerProductsPage() {
           </button>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {rows.map((r) => (
-            <div key={r.id} className="flex gap-3 rounded-xl bg-white p-3.5 border border-gray-200">
+            <div key={r.id} className="flex min-w-0 gap-3 rounded-xl bg-white p-3.5 border border-gray-200">
               <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-gray-100">
                 <LazyWebPImage src={r.image_url} alt={r.title} fill sizes="90px" className="object-cover" />
               </div>

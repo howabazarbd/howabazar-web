@@ -82,7 +82,7 @@ export default function SellerDashboardPage() {
           </Link>
         )}
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <Link href="/seller/products" className="rounded-xl bg-white p-5 border border-gray-200 hover:shadow-md transition space-y-2">
             <Package className="h-7 w-7 text-[#007185]" />
             <div className="text-base font-bold text-gray-900">Products ({stats?.total_products ?? 0})</div>

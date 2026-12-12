@@ -19,3 +19,9 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+/* Never let a wide element push the page (and fixed modals) sideways on mobile */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
