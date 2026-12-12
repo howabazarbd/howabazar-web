@@ -58,16 +58,16 @@ export default function SellerSettingsPage() {
             <input required value={storeName} onChange={(e) => setStoreName(e.target.value)} className="w-full rounded border px-3 py-2 text-sm" />
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs font-bold text-gray-700 mb-1">Upazila</label>
-              <select value={upazila} onChange={(e) => setUpazila(e.target.value)} className="w-full rounded border px-3 py-2 text-sm">
+              <select value={upazila} onChange={(e) => setUpazila(e.target.value)} className="w-full min-w-0 rounded border px-3 py-2 text-sm">
                 {KUSHTIA_UPAZILAS.map((u) => <option key={u.id} value={u.nameEn}>{u.nameEn}</option>)}
                 <option value="Outside Kushtia">Outside Kushtia</option>
               </select>
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block text-xs font-bold text-gray-700 mb-1">Primary Category</label>
-              <select value={cat} onChange={(e) => setCat(e.target.value)} className="w-full rounded border px-3 py-2 text-sm capitalize">
+              <select value={cat} onChange={(e) => setCat(e.target.value)} className="w-full min-w-0 rounded border px-3 py-2 text-sm capitalize">
                 {["fashion", "electronics", "mobile", "home", "beauty", "jewellery", "bags", "grocery", "kids", "sports", "gifts", "others"].map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
