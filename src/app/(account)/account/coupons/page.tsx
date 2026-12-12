@@ -14,7 +14,7 @@ export default function CouponsPage() {
   useEffect(() => {
     const sb = getSupabaseBrowserClient();
     if (!sb) return;
-    sb.from("mall_coupons").select("code, type, value, min_order, expires_at").eq("active", true).then(({ data }) => {
+    sb.rpc("get_public_coupons").then(({ data }) => {
       if (Array.isArray(data)) setCoupons(data as CouponRow[]);
     });
   }, []);

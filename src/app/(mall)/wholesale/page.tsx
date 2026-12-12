@@ -21,11 +21,7 @@ export default async function WholesalePage() {
         p_limit: 60,
         p_offset: 0,
       }),
-      sb
-        .from("mall_coupons")
-        .select("code, type, value, min_order")
-        .eq("active", true)
-        .limit(12),
+      sb.rpc("get_public_coupons"),
     ]);
     if (Array.isArray(prodRes.data)) products = prodRes.data as WholesaleProductItem[];
     if (Array.isArray(cpnRes.data)) coupons = cpnRes.data as WholesaleCouponItem[];

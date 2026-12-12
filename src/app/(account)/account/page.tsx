@@ -52,11 +52,11 @@ export default function AccountPage() {
 
       const [vRes, cRes, mRes] = await Promise.all([
         sb.rpc("my_vendor"),
-        sb.from("mall_coupons").select("code", { count: "exact", head: true }).eq("active", true),
+        sb.rpc("get_public_coupons"),
         sb.rpc("chat_unread_total"),
       ]);
       if (Array.isArray(vRes.data) && vRes.data[0]) setVendor(vRes.data[0] as MyVendorInfo);
-      if (typeof cRes.count === "number") setCouponCount(cRes.count);
+      if (Array.isArray(cRes.data)) setCouponCount(cRes.data.length);
       if (typeof mRes.data === "number") setUnreadMsgs(mRes.data);
     });
   }, []);
