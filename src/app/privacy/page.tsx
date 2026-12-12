@@ -26,6 +26,9 @@ export default function LegalPage() {
           <div className="font-bold text-gray-900">{pick("Compliance & Support", "আইনি সহায়তা ও যোগাযোগ")}</div>
           <div>Email: {ABOUT_INFO.supportEmail}</div>
           <div>Address: {ABOUT_INFO.hqAddress}</div>
+          <div>
+            <Link href="/account-deletion" className="font-bold text-brand-red hover:underline">{pick("Delete your account", "অ্যাকাউন্ট মুছুন")}</Link>
+          </div>
         </div>
       </div>
     </div>

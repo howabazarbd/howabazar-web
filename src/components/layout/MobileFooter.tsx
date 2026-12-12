@@ -13,6 +13,7 @@ export function MobileFooter() {
     { href: "/sell", en: "Sell", bn: "বিক্রি করুন" },
     { href: "/terms", en: "Terms", bn: "শর্তাবলী" },
     { href: "/privacy", en: "Privacy", bn: "গোপনীয়তা" },
+    { href: "/account-deletion", en: "Delete Account", bn: "অ্যাকাউন্ট মুছুন" },
   ];
   return (
     <footer className="lg:hidden mt-6 bg-brand-navyLight text-gray-200">

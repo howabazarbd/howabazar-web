@@ -32,6 +32,7 @@ export function DesktopFooter() {
             <li><Link href="/combos" className="hover:underline">Combo Deals Program</Link></li>
             <li><Link href="/deals" className="hover:underline">Today&apos;s Deals</Link></li>
             <li><Link href="/privacy" className="hover:underline">Privacy Policy</Link></li>
+            <li><Link href="/account-deletion" className="hover:underline">Delete Account</Link></li>
           </ul>
         </div>
 
