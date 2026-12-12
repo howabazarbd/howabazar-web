@@ -252,11 +252,11 @@ export default function SellerOnboardingPage() {
           <form onSubmit={apply} className="space-y-4">
             <div className="space-y-3">
               <h2 className="text-xs font-extrabold uppercase tracking-wider text-gray-500">1. Store Details</h2>
-              <div className="grid sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Store Name *" className="w-full rounded-lg border px-3 py-2.5 text-sm" />
                 <input required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Verified Mobile (01XXXXXXXXX) *" className="w-full rounded-lg border px-3 py-2.5 text-sm" />
               </div>
-              <div className="grid sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full rounded-lg border px-3 py-2.5 text-sm capitalize">
                   {CATS.map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
@@ -277,12 +277,12 @@ export default function SellerOnboardingPage() {
                 </span>
               </div>
 
-              <div className="grid sm:grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <input required value={nid} onChange={(e) => setNid(e.target.value)} placeholder="NID Number (10/13/17 digits) *" className="w-full rounded-lg border bg-white px-3 py-2 text-xs" />
                 <input value={tradeLic} onChange={(e) => setTradeLic(e.target.value)} placeholder="Trade License No. (optional)" className="w-full rounded-lg border bg-white px-3 py-2 text-xs" />
               </div>
 
-              <div className="grid sm:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {[
                   { field: "nid_front" as const, label: "NID Front Photo *", path: nidFrontPath, preview: nidFrontPreview },
                   { field: "nid_back" as const, label: "NID Back Photo *", path: nidBackPath, preview: nidBackPreview },
@@ -318,7 +318,7 @@ export default function SellerOnboardingPage() {
               <div className="flex items-center gap-1.5 text-xs font-bold text-gray-900">
                 <Wallet className="h-4 w-4 text-[#F85606]" /> 3. Payout Account (For Earnings Withdrawal)
               </div>
-              <div className="grid sm:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <select value={payoutMethod} onChange={(e) => setPayoutMethod(e.target.value as "bkash" | "nagad" | "bank")} className="rounded-lg border bg-white px-3 py-2 text-xs font-semibold">
                   <option value="bkash">bKash Personal/Merchant</option>
                   <option value="nagad">Nagad Account</option>
