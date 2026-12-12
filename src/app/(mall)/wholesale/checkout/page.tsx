@@ -7,7 +7,7 @@ import { formatTaka } from "@/core/utils/priceFormatter";
 import { useTranslation } from "@/core/i18n/useTranslation";
 import { AddressSchema } from "@/core/security/validators";
 import { createIdempotencyKey } from "@/core/security/idempotency";
-import { BD_DIVISIONS, getCourierOptionsForDistrict } from "@/core/config/regions";
+import { BD_DIVISIONS, districtsForDivision, getCourierOptionsForDistrict } from "@/core/config/regions";
 import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
 import {
   resolveTierUnitPrice,
@@ -227,10 +227,12 @@ export default function WholesaleCheckoutPage() {
             <input required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="Name *" className="w-full rounded border px-3 py-2 text-sm" />
             <input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone (01XXXXXXXXX) *" className="w-full rounded border px-3 py-2 text-sm" />
             <div className="grid grid-cols-2 gap-2">
-              <select value={form.division} onChange={(e) => setForm({ ...form, division: e.target.value })} className="rounded border px-2 py-2 text-sm">
+              <select value={form.division} onChange={(e) => setForm({ ...form, division: e.target.value, district: districtsForDivision(e.target.value)[0]?.en ?? form.district })} className="rounded border px-2 py-2 text-sm">
                 {BD_DIVISIONS.map((d) => <option key={d.slug} value={d.en}>{d.en}</option>)}
               </select>
-              <input required value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} placeholder="District *" className="rounded border px-3 py-2 text-sm" />
+              <select required value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} className="rounded border px-2 py-2 text-sm">
+                {districtsForDivision(form.division).map((d) => <option key={d.en} value={d.en}>{lang === "bn" ? d.bn : d.en}</option>)}
+              </select>
             </div>
             <input required value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} placeholder="Area / Thana *" className="w-full rounded border px-3 py-2 text-sm" />
             <input required value={form.addressLine} onChange={(e) => setForm({ ...form, addressLine: e.target.value })} placeholder="Address line *" className="w-full rounded border px-3 py-2 text-sm" />

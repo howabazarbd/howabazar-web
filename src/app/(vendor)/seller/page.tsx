@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Store, CheckCircle2, FileText, Upload, ShieldCheck, Wallet, RotateCw, X, LogIn } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
-import { KUSHTIA_UPAZILAS } from "@/core/config/regions";
+import { BD_DIVISIONS, KUSHTIA_UPAZILAS, districtsForDivision } from "@/core/config/regions";
 
 const CATS = ["fashion", "electronics", "mobile", "home", "beauty", "jewellery", "bags", "grocery", "kids", "sports", "gifts", "others"];
 
@@ -52,6 +52,8 @@ export default function SellerOnboardingPage() {
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [division, setDivision] = useState("Khulna");
+  const [district, setDistrict] = useState("Kushtia");
   const [upazila, setUpazila] = useState("Kushtia Sadar");
   const [category, setCategory] = useState("fashion");
   const [nid, setNid] = useState("");
@@ -183,9 +185,9 @@ export default function SellerOnboardingPage() {
     }
 
     await sb.rpc("vendor_set_location_category", {
-      p_upazila: upazila,
+      p_upazila: upazila.trim() || district,
       p_union_name: null,
-      p_district: upazila === "Outside Kushtia" ? "Dhaka" : "Kushtia",
+      p_district: district,
       p_primary_category: category,
       p_latitude: null,
       p_longitude: null,
@@ -257,13 +259,24 @@ export default function SellerOnboardingPage() {
                 <input required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Verified Mobile (01XXXXXXXXX) *" className="w-full rounded-lg border px-3 py-2.5 text-sm" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <select value={division} onChange={(e) => { const nextDistrict = districtsForDivision(e.target.value)[0]?.en ?? district; setDivision(e.target.value); setDistrict(nextDistrict); setUpazila(nextDistrict === "Kushtia" ? "Kushtia Sadar" : nextDistrict); }} className="w-full rounded-lg border px-3 py-2.5 text-sm">
+                  {BD_DIVISIONS.map((d) => <option key={d.slug} value={d.en}>{d.en} ({d.bn})</option>)}
+                </select>
+                <select value={district} onChange={(e) => { setDistrict(e.target.value); setUpazila(e.target.value === "Kushtia" ? "Kushtia Sadar" : e.target.value); }} className="w-full rounded-lg border px-3 py-2.5 text-sm">
+                  {districtsForDivision(division).map((d) => <option key={d.en} value={d.en}>{d.en} ({d.bn})</option>)}
+                </select>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full rounded-lg border px-3 py-2.5 text-sm capitalize">
                   {CATS.map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
-                <select value={upazila} onChange={(e) => setUpazila(e.target.value)} className="w-full rounded-lg border px-3 py-2.5 text-sm">
-                  {KUSHTIA_UPAZILAS.map((u) => <option key={u.id} value={u.nameEn}>{u.nameEn}</option>)}
-                  <option value="Outside Kushtia">Outside Kushtia (Other BD)</option>
-                </select>
+                {district === "Kushtia" ? (
+                  <select value={upazila} onChange={(e) => setUpazila(e.target.value)} className="w-full rounded-lg border px-3 py-2.5 text-sm">
+                    {KUSHTIA_UPAZILAS.map((u) => <option key={u.id} value={u.nameEn}>{u.nameEn}</option>)}
+                  </select>
+                ) : (
+                  <input value={upazila} onChange={(e) => setUpazila(e.target.value)} placeholder="Upazila / Area *" className="w-full rounded-lg border px-3 py-2.5 text-sm" />
+                )}
               </div>
             </div>
 

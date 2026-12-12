@@ -6,7 +6,7 @@ import type { MarketAd, MarketCategory } from "@/infrastructure/supabase/reposit
 import { LazyWebPImage } from "@/components/common/LazyWebPImage";
 import { formatTaka } from "@/core/utils/priceFormatter";
 import { useTranslation } from "@/core/i18n/useTranslation";
-import { KUSHTIA_UPAZILAS } from "@/core/config/regions";
+import { BD_DIVISIONS, KUSHTIA_UPAZILAS, districtsForDivision } from "@/core/config/regions";
 
 const MARKET_BANNERS = ["drawable:banner_1", "drawable:banner_2", "drawable:banner_3", "drawable:banner_4", "drawable:banner_5"];
 
@@ -61,8 +61,17 @@ export function MarketHomeView({ categories, ads }: { categories: MarketCategory
                 className="bg-transparent text-xs font-semibold text-gray-800 outline-none max-w-[110px]"
               >
                 <option value="">{pick("Whole Country", "সারাদেশ")}</option>
-                {KUSHTIA_UPAZILAS.map((u) => (
-                  <option key={u.id} value={u.nameEn}>{lang === "bn" ? u.nameBn : u.nameEn}</option>
+                <optgroup label={pick("Kushtia Upazilas", "কুষ্টিয়ার উপজেলা")}>
+                  {KUSHTIA_UPAZILAS.map((u) => (
+                    <option key={u.id} value={u.nameEn}>{lang === "bn" ? u.nameBn : u.nameEn}</option>
+                  ))}
+                </optgroup>
+                {BD_DIVISIONS.map((division) => (
+                  <optgroup key={division.slug} label={lang === "bn" ? division.bn : division.en}>
+                    {districtsForDivision(division.en).map((d) => (
+                      <option key={d.en} value={d.en}>{lang === "bn" ? d.bn : d.en}</option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </div>

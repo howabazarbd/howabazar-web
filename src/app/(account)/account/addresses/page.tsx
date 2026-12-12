@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, MapPin, Plus, Trash2 } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
 import { AddressSchema } from "@/core/security/validators";
-import { BD_DIVISIONS } from "@/core/config/regions";
+import { BD_DIVISIONS, districtsForDivision } from "@/core/config/regions";
 import { useTranslation } from "@/core/i18n/useTranslation";
 
 interface AddrRow {
@@ -20,7 +20,7 @@ interface AddrRow {
 }
 
 export default function AddressesPage() {
-  const { pick } = useTranslation();
+  const { lang, pick } = useTranslation();
   const [list, setList] = useState<AddrRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -121,10 +121,12 @@ export default function AddressesPage() {
             <input required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="Recipient's Name *" className="w-full rounded border px-3 py-2 text-sm" />
             <input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone (01XXXXXXXXX) *" className="w-full rounded border px-3 py-2 text-sm" />
             <div className="grid grid-cols-2 gap-2">
-              <select value={form.division} onChange={(e) => setForm({ ...form, division: e.target.value })} className="w-full min-w-0 rounded border px-2 py-2 text-sm">
+              <select value={form.division} onChange={(e) => setForm({ ...form, division: e.target.value, district: districtsForDivision(e.target.value)[0]?.en ?? form.district })} className="w-full min-w-0 rounded border px-2 py-2 text-sm">
                 {BD_DIVISIONS.map((d) => <option key={d.slug} value={d.en}>{d.en}</option>)}
               </select>
-              <input required value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} placeholder="District *" className="w-full min-w-0 rounded border px-3 py-2 text-sm" />
+              <select required value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} className="w-full min-w-0 rounded border px-2 py-2 text-sm">
+                {districtsForDivision(form.division).map((d) => <option key={d.en} value={d.en}>{lang === "bn" ? d.bn : d.en}</option>)}
+              </select>
             </div>
             <input required value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} placeholder="Area / Thana *" className="w-full rounded border px-3 py-2 text-sm" />
             <input required value={form.addressLine} onChange={(e) => setForm({ ...form, addressLine: e.target.value })} placeholder="House / road / village *" className="w-full rounded border px-3 py-2 text-sm" />
