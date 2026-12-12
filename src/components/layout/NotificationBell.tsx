@@ -76,11 +76,11 @@ export function NotificationBell({
       <Link
         href="/account/notifications"
         aria-label="Notifications"
-        className={`relative p-1 ${solid ? "text-gray-900" : "text-white"}`}
+        className={`relative flex h-8 w-8 shrink-0 items-center justify-center ${solid ? "text-gray-900" : "text-white"}`}
       >
         <Bell className="h-5 w-5" />
         {unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-red px-1 text-[9px] font-black text-white">
+          <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-red px-1 text-[9px] font-black text-white">
             {unread > 99 ? "99+" : unread}
           </span>
         )}

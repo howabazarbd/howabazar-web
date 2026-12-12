@@ -115,16 +115,16 @@ export default function AddressesPage() {
       )}
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <form onSubmit={save} className="w-full max-w-md rounded-xl bg-white p-5 space-y-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto">
+          <form onSubmit={save} className="w-full min-w-0 max-w-md max-h-full overflow-y-auto rounded-xl bg-white p-4 sm:p-5 space-y-3">
             <div className="flex justify-between border-b pb-2"><h3 className="font-bold">Add Shipping Address</h3><button type="button" onClick={() => setOpen(false)} className="text-xs font-bold text-gray-500">Close</button></div>
             <input required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="Recipient's Name *" className="w-full rounded border px-3 py-2 text-sm" />
             <input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone (01XXXXXXXXX) *" className="w-full rounded border px-3 py-2 text-sm" />
             <div className="grid grid-cols-2 gap-2">
-              <select value={form.division} onChange={(e) => setForm({ ...form, division: e.target.value })} className="rounded border px-2 py-2 text-sm">
+              <select value={form.division} onChange={(e) => setForm({ ...form, division: e.target.value })} className="w-full min-w-0 rounded border px-2 py-2 text-sm">
                 {BD_DIVISIONS.map((d) => <option key={d.slug} value={d.en}>{d.en}</option>)}
               </select>
-              <input required value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} placeholder="District *" className="rounded border px-3 py-2 text-sm" />
+              <input required value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} placeholder="District *" className="w-full min-w-0 rounded border px-3 py-2 text-sm" />
             </div>
             <input required value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} placeholder="Area / Thana *" className="w-full rounded border px-3 py-2 text-sm" />
             <input required value={form.addressLine} onChange={(e) => setForm({ ...form, addressLine: e.target.value })} placeholder="House / road / village *" className="w-full rounded border px-3 py-2 text-sm" />

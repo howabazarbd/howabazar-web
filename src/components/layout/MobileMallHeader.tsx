@@ -63,8 +63,8 @@ export function MobileMallHeader({
         color: solid ? "#111111" : "#FFFFFF",
       }}
     >
-      <div className="flex w-full items-center gap-1 px-2 pt-1.5 pb-1">
-        <Link href="/account/messages" className="p-1 rounded-full shrink-0" aria-label="Messages">
+      <div className="flex w-full items-center gap-0.5 px-1.5 pt-2 pb-1">
+        <Link href="/account/messages" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full" aria-label="Messages">
           <Mail className="h-[19px] w-[19px]" />
         </Link>
 
@@ -89,23 +89,21 @@ export function MobileMallHeader({
         <button
           type="button"
           onClick={() => setLang(lang === "en" ? "bn" : "en")}
-          className={`rounded px-1.5 py-1 text-[10px] font-extrabold shrink-0 ${
+          className={`flex h-8 shrink-0 items-center rounded px-1.5 text-[10px] font-extrabold ${
             solid ? "bg-gray-200 text-gray-900" : "bg-white/20 text-white"
           }`}
         >
           {lang === "en" ? "BN" : "EN"}
         </button>
 
-        <div className="shrink-0">
-          <NotificationBell variant="mobile" solid={solid} />
-        </div>
+        <NotificationBell variant="mobile" solid={solid} />
 
-        <Link href="/account/wishlist" className="relative p-1 shrink-0" aria-label="Wishlist">
+        <Link href="/account/wishlist" className="relative flex h-8 w-8 shrink-0 items-center justify-center" aria-label="Wishlist">
           <Heart className="h-[19px] w-[19px]" />
-          {wishCount > 0 && <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-brand-red" />}
+          {wishCount > 0 && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-brand-red" />}
         </Link>
 
-        <Link href="/cart" className="relative p-1 pr-1.5 shrink-0" aria-label="Cart">
+        <Link href="/cart" className="relative flex h-8 w-8 shrink-0 items-center justify-center" aria-label="Cart">
           <ShoppingCart className="h-[19px] w-[19px]" />
           {cartCount > 0 && (
             <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-400 px-1 text-[9px] font-black text-gray-900">

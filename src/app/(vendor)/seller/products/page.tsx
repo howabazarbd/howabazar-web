@@ -116,14 +116,14 @@ export default function SellerProductsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#EAEDED] py-6 px-4 lg:px-8">
+    <div className="min-h-screen bg-[#EAEDED] py-6 px-3 sm:px-4 lg:px-8">
       <div className="mx-auto max-w-[1280px] space-y-4">
-        <div className="flex items-center justify-between rounded-xl bg-white p-4 border border-gray-200">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-2 rounded-xl bg-white p-3 sm:p-4 border border-gray-200">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link href="/seller/dashboard" className="p-1.5 rounded-lg hover:bg-gray-100"><ArrowLeft className="h-5 w-5" /></Link>
-            <h1 className="text-lg font-extrabold text-gray-900">Manage Products ({rows.length})</h1>
+            <h1 className="min-w-0 text-base sm:text-lg font-extrabold text-gray-900">Manage Products ({rows.length})</h1>
           </div>
-          <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 rounded-full bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] px-4 py-2 text-xs font-bold text-gray-900">
+          <button type="button" onClick={() => setOpen(true)} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] px-3 sm:px-4 py-2 text-xs font-bold text-gray-900">
             <Plus className="h-4 w-4" /> Add Product
           </button>
         </div>
@@ -154,25 +154,25 @@ export default function SellerProductsPage() {
       </div>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
-          <form onSubmit={saveProduct} className="w-full max-w-lg rounded-xl bg-white p-5 space-y-3 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto">
+          <form onSubmit={saveProduct} className="w-full min-w-0 max-w-lg max-h-full overflow-y-auto rounded-xl bg-white p-4 sm:p-5 space-y-3 shadow-2xl">
             <div className="flex justify-between border-b pb-2">
               <h2 className="font-bold text-gray-900">Add New Product (Auto WebP)</h2>
               <button type="button" onClick={() => setOpen(false)} className="text-xs font-bold text-gray-500">Close</button>
             </div>
-            <input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Product Title *" className="w-full rounded border px-3 py-2 text-sm" />
+            <input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Product Title *" className="w-full min-w-0 rounded border px-3 py-2 text-sm" />
             <div className="grid grid-cols-2 gap-2">
-              <select value={cat} onChange={(e) => setCat(e.target.value)} className="rounded border px-2 py-2 text-sm capitalize">
+              <select value={cat} onChange={(e) => setCat(e.target.value)} className="w-full min-w-0 rounded border px-2 py-2 text-sm capitalize">
                 {CAT_SLUGS.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
-              <input required type="number" min={0} value={stock} onChange={(e) => setStock(e.target.value)} placeholder="Stock *" className="rounded border px-3 py-2 text-sm" />
+              <input required type="number" min={0} value={stock} onChange={(e) => setStock(e.target.value)} placeholder="Stock *" className="w-full min-w-0 rounded border px-3 py-2 text-sm" />
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <input required type="number" min={1} value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Selling Price (৳) *" className="rounded border px-3 py-2 text-sm" />
-              <input type="number" min={1} value={oldPrice} onChange={(e) => setOldPrice(e.target.value)} placeholder="Old Price (optional)" className="rounded border px-3 py-2 text-sm" />
+              <input required type="number" min={1} value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Selling Price (৳) *" className="w-full min-w-0 rounded border px-3 py-2 text-sm" />
+              <input type="number" min={1} value={oldPrice} onChange={(e) => setOldPrice(e.target.value)} placeholder="Old Price (optional)" className="w-full min-w-0 rounded border px-3 py-2 text-sm" />
             </div>
-            <textarea value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Description" rows={3} className="w-full rounded border px-3 py-2 text-sm" />
-            <label className="flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-gray-300 p-4 text-xs font-bold text-gray-700 cursor-pointer hover:bg-gray-50">
+            <textarea value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Description" rows={3} className="w-full min-w-0 rounded border px-3 py-2 text-sm" />
+            <label className="flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-gray-300 p-4 text-center text-xs font-bold text-gray-700 cursor-pointer hover:bg-gray-50">
               <Upload className="h-4 w-4 text-[#00453E]" />
               <span>{uploading ? "Compressing & Uploading WebP..." : `Upload Photos (${imageUrls.length}/8)`}</span>
               <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => handleUpload(e.target.files)} />
