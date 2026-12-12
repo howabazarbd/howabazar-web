@@ -108,7 +108,7 @@ export function ProductDetailView({ detail, related, reviews }: Props) {
       />
 
       {/* ───── MOBILE VIEW (Exact Unchanged Android/SHEIN Mobile Layout) ───── */}
-      <div className="lg:hidden min-h-screen bg-[#F6F6F7] pb-20">
+      <div className="lg:hidden min-h-screen bg-[#F6F6F7] pb-36">
         <div className="sticky top-0 z-30 bg-white border-b border-gray-200">
           <div className="flex items-center justify-around px-4 h-10 text-xs font-bold">
             <a href="#goods" className="text-gray-900 border-b-2 border-gray-900 py-2.5">
@@ -226,17 +226,21 @@ export function ProductDetailView({ detail, related, reviews }: Props) {
 
               <h1 className="mt-2 text-base font-bold text-gray-900 leading-snug">{p.title}</h1>
 
-              <div className="mt-2.5 flex items-center gap-1.5 text-xs">
-                <div className="flex text-amber-500">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <Star key={i} className="h-3.5 w-3.5 fill-amber-400" />
-                  ))}
+              {(p.reviewCount ?? reviews.length) > 0 && p.rating != null ? (
+                <div className="mt-2.5 flex items-center gap-1.5 text-xs">
+                  <div className="flex text-amber-500">
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <Star key={i} className="h-3.5 w-3.5 fill-amber-400" />
+                    ))}
+                  </div>
+                  <span className="font-bold text-gray-900">{p.rating.toFixed(1)}</span>
+                  <span className="text-gray-400">
+                    ({p.reviewCount ?? reviews.length} {pick("Reviews", "রিভিউ")})
+                  </span>
                 </div>
-                <span className="font-bold text-gray-900">{(p.rating ?? 4.9).toFixed(1)}</span>
-                <span className="text-gray-400">
-                  ({p.reviewCount ?? reviews.length} {pick("Reviews", "রিভিউ")})
-                </span>
-              </div>
+              ) : (
+                <p className="mt-2.5 text-xs text-gray-400">{pick("No reviews yet", "এখনো কোনো রিভিউ নেই")}</p>
+              )}
 
               {p.comboItems.length > 0 && (
                 <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-3">
@@ -423,7 +427,7 @@ export function ProductDetailView({ detail, related, reviews }: Props) {
           </section>
         )}
 
-        <div className="fixed bottom-0 left-0 right-0 z-50 flex items-center gap-2 bg-white border-t border-gray-200 px-3 py-2 shadow-lg">
+        <div className="fixed bottom-[calc(58px+env(safe-area-inset-bottom))] left-0 right-0 z-40 flex items-center gap-2 bg-white border-t border-gray-200 px-3 py-2 shadow-lg">
           {p.vendorId && (
             <Link href={`/shop/${p.vendorId}`} className="flex flex-col items-center px-2 text-gray-700">
               <Store className="h-5 w-5" />

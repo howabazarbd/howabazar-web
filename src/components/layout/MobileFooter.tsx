@@ -1,0 +1,31 @@
+"use client";
+import Link from "next/link";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+export function MobileFooter() {
+  const { pick } = useTranslation();
+  const links = [
+    { href: "/about", en: "About", bn: "আমাদের সম্পর্কে" },
+    { href: "/help", en: "Help", bn: "সহায়তা" },
+    { href: "/faq", en: "FAQ", bn: "জিজ্ঞাসা" },
+    { href: "/returns", en: "Returns", bn: "রিটার্ন" },
+    { href: "/contact", en: "Contact", bn: "যোগাযোগ" },
+    { href: "/sell", en: "Sell", bn: "বিক্রি করুন" },
+    { href: "/terms", en: "Terms", bn: "শর্তাবলী" },
+    { href: "/privacy", en: "Privacy", bn: "গোপনীয়তা" },
+  ];
+  return (
+    <footer className="lg:hidden mt-6 bg-brand-navyLight text-gray-200">
+      <nav aria-label="Footer" className="grid grid-cols-4 gap-2 px-4 py-4 text-center text-[11px] font-semibold">
+        {links.map((l) => (
+          <Link key={l.href} href={l.href} className="py-1 hover:underline">
+            {pick(l.en, l.bn)}
+          </Link>
+        ))}
+      </nav>
+      <div className="bg-brand-navy py-3 text-center text-[11px] text-gray-400 border-t border-white/10">
+        © {new Date().getFullYear()} HowaBazar &amp; HowaMall.
+      </div>
+    </footer>
+  );
+}
