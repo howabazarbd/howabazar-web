@@ -26,9 +26,9 @@ export const TERMS_SECTIONS: LegalSection[] = [
     headingEn: "3. Orders, Pricing & Delivery Timeline",
     headingBn: "৩. অর্ডার, মূল্য ও ডেলিভারি সময়সীমা",
     bodyEn:
-      "All prices are displayed in Bangladeshi Taka (৳ / BDT) inclusive of applicable seller charges. Standard delivery within Kushtia District takes 1–3 working days (max 5 days) and 3–10 working days across other districts of Bangladesh, per Digital Commerce Guidelines 2021.",
+      "All prices are displayed in Bangladeshi Taka (৳ / BDT) inclusive of applicable seller charges. Delivery charges depend on the buyer district: inside Dhaka District standard ৳70 (1–2 days) and express ৳120 (6–12 hours); outside Dhaka standard ৳120 (2–4 days) and express ৳150 (1–2 days), per Digital Commerce Guidelines 2021.",
     bodyBn:
-      "সকল মূল্য বাংলাদেশি টাকায় (৳) প্রদর্শিত হয়। ডিজিটাল কমার্স নির্দেশিকা ২০২১ অনুযায়ী কুষ্টিয়া জেলায় ১–৩ কর্মদিবস (সর্বোচ্চ ৫ দিন) এবং বাংলাদেশের অন্যান্য জেলায় ৩–১০ কর্মদিবসের মধ্যে ডেলিভারি সম্পন্ন করা হয়।"
+      "সকল মূল্য বাংলাদেশি টাকায় (৳) প্রদর্শিত হয়। ডিজিটাল কমার্স নির্দেশিকা ২০২১ অনুযায়ী ডেলিভারি চার্জ ক্রেতার জেলা অনুযায়ী: ঢাকা জেলায় স্ট্যান্ডার্ড ৳৭০ (১–২ দিন) ও এক্সপ্রেস ৳১২০ (৬–১২ ঘণ্টা); ঢাকার বাইরে স্ট্যান্ডার্ড ৳১২০ (২–৪ দিন) ও এক্সপ্রেস ৳১৫০ (১–২ দিন)।"
   },
   {
     headingEn: "4. Prohibited Items, Classifieds & Community Rules",

@@ -387,7 +387,7 @@ export const AmazonDealsDesktop = memo(function AmazonDealsDesktop({
                       </div>
 
                       <div className="mt-1 text-xs text-gray-700">
-                        {pick("Delivery ৳60–80 in Kushtia • ৳120–150 nationwide • COD", "ডেলিভারি কুষ্টিয়ায় ৳৬০–৮০ • সারাদেশে ৳১২০–১৫০ • COD")}
+                        {pick("Delivery ৳70–120 in Dhaka • ৳120–150 outside Dhaka • COD", "ডেলিভারি ঢাকায় ৳৭০–১২০ • ঢাকার বাইরে ৳১২০–১৫০ • COD")}
                       </div>
                     </Link>
                   );

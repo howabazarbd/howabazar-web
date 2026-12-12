@@ -402,7 +402,7 @@ export function ProductDetailView({ detail, related, reviews }: Props) {
                   {p.description ||
                     pick(
                       "100% authentic product available with fast delivery across Kushtia & Cash on Delivery nationwide.",
-                      "১০০% আসল পণ্য — কুষ্টিয়ায় দ্রুত ডেলিভারি ও সারাদেশে ক্যাশ অন ডেলিভারি সুবিধা।"
+                      "১০০% আসল পণ্য — ঢাকায় দ্রুত ডেলিভারি ও সারাদেশে ক্যাশ অন ডেলিভারি সুবিধা।"
                     )}
                 </p>
               </div>

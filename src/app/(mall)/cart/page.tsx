@@ -161,8 +161,8 @@ export default function CartPage() {
 
               <p className="text-xs text-gray-600 leading-relaxed">
                 {pick(
-                  "Delivery charge is added at checkout by district: Kushtia ৳60–80, nationwide ৳120–150. Grand total = subtotal + delivery charge, shown before you place the order.",
-                  "ডেলিভারি চার্জ জেলা অনুযায়ী চেকআউটে যোগ হবে: কুষ্টিয়া ৳৬০–৮০, সারাদেশ ৳১২০–১৫০। সর্বমোট = মোট মূল্য + ডেলিভারি চার্জ — অর্ডারের আগেই দেখানো হবে।"
+                  "Delivery charge is added at checkout by district: Dhaka ৳70–120, outside Dhaka ৳120–150. Grand total = subtotal + delivery charge, shown before you place the order.",
+                  "ডেলিভারি চার্জ জেলা অনুযায়ী চেকআউটে যোগ হবে: ঢাকা ৳৭০–১২০, ঢাকার বাইরে ৳১২০–১৫০। সর্বমোট = মোট মূল্য + ডেলিভারি চার্জ — অর্ডারের আগেই দেখানো হবে।"
                 )}
               </p>
 
@@ -241,7 +241,7 @@ export default function CartPage() {
               <div className="mt-2 flex justify-between text-sm text-gray-600">
                 <span>{pick("Delivery charge", "ডেলিভারি চার্জ")}</span>
                 <span className="text-right text-xs font-semibold text-gray-500">
-                  {pick("At checkout: Kushtia ৳60–80, nationwide ৳120–150", "চেকআউটে: কুষ্টিয়া ৳৬০–৮০, সারাদেশ ৳১২০–১৫০")}
+                  {pick("At checkout: Dhaka ৳70–120, outside Dhaka ৳120–150", "চেকআউটে: ঢাকা ৳৭০–১২০, ঢাকার বাইরে ৳১২০–১৫০")}
                 </span>
               </div>
               <p className="mt-2 text-[11px] text-gray-500">

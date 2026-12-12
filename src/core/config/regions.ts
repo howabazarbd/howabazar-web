@@ -131,21 +131,29 @@ export function divisionForDistrict(district?: string | null) {
   return found ? BD_DIVISIONS.find((d) => d.slug === found.divisionSlug) : undefined;
 }
 
-export function isInsideKushtia(district?: string | null): boolean {
-  if (!district) return true;
-  const d = district.toLowerCase();
-  return d.includes("kushtia") || d.includes("কুষ্টিয়া");
+/**
+ * Daraz-style delivery zones by buyer district:
+ * - Dhaka district: Standard ৳70 (1-2 days), Express ৳120 (6-12 hours)
+ * - Outside Dhaka (all other 63 districts): Standard ৳120 (2-4 days), Express ৳150 (1-2 days)
+ * Empty/unknown district defaults to the outside-Dhaka zone (never the cheaper
+ * Dhaka rate), so a missing district can never undercharge delivery.
+ * Keep in sync with mall_shipping_options (migration 012).
+ */
+export function isInsideDhaka(district?: string | null): boolean {
+  if (!district) return false;
+  const d = district.trim().toLowerCase();
+  return d === "dhaka" || d.includes("dhaka district") || district.includes("ঢাকা");
 }
 
 export function getCourierOptionsForDistrict(district?: string | null) {
-  if (isInsideKushtia(district)) {
+  if (isInsideDhaka(district)) {
     return [
-      { id: "kushtia_std", nameEn: "Kushtia Inside Standard", nameBn: "কুষ্টিয়ার ভেতরে স্ট্যান্ডার্ড", eta: "1-2 Days", fee: 60 },
-      { id: "kushtia_exp", nameEn: "Kushtia Same-Day Express", nameBn: "কুষ্টিয়া সেম-ডে এক্সপ্রেস", eta: "6-12 Hours", fee: 80 },
+      { id: "dhaka_std", nameEn: "Dhaka Standard Delivery", nameBn: "ঢাকার ভেতরে স্ট্যান্ডার্ড ডেলিভারি", eta: "1-2 Days", fee: 70 },
+      { id: "dhaka_exp", nameEn: "Dhaka Express Delivery", nameBn: "ঢাকার ভেতরে এক্সপ্রেস ডেলিভারি", eta: "6-12 Hours", fee: 120 },
     ];
   }
   return [
-    { id: "outside_std", nameEn: "All BD Courier (Steadfast / Pathao / RedX)", nameBn: "সারা বাংলাদেশ কুরিয়ার (Steadfast/Pathao)", eta: "2-4 Days", fee: 120 },
-    { id: "outside_exp", nameEn: "All BD Priority Express", nameBn: "সারা বাংলাদেশ প্রায়োরিটি এক্সপ্রেস", eta: "1-2 Days", fee: 150 },
+    { id: "outside_std", nameEn: "Outside Dhaka Standard Delivery", nameBn: "ঢাকার বাইরে স্ট্যান্ডার্ড ডেলিভারি", eta: "2-4 Days", fee: 120 },
+    { id: "outside_exp", nameEn: "Outside Dhaka Express Delivery", nameBn: "ঢাকার বাইরে এক্সপ্রেস ডেলিভারি", eta: "1-2 Days", fee: 150 },
   ];
 }

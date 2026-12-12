@@ -50,8 +50,8 @@ export function DesktopFooter() {
           <h4 className="font-bold text-white mb-2">{pick("Delivery Focus", "ডেলিভারি নেটওয়ার্ক")}</h4>
           <p className="text-xs text-gray-300 leading-relaxed">
             {pick(
-              "Express Delivery across Kushtia District & Cash on Delivery across all 64 districts of Bangladesh.",
-              "কুষ্টিয়া জেলায় এক্সপ্রেস ডেলিভারি ও সারা বাংলাদেশের ৬৪ জেলায় ক্যাশ অন ডেলিভারি সুবিধা।"
+              "Express Delivery in Dhaka & Cash on Delivery across all 64 districts of Bangladesh.",
+              "ঢাকায় এক্সপ্রেস ডেলিভারি ও সারা বাংলাদেশের ৬৪ জেলায় ক্যাশ অন ডেলিভারি সুবিধা।"
             )}
           </p>
         </div>

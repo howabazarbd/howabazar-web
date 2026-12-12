@@ -15,14 +15,14 @@ export default function FaqPage() {
     {
       qEn: "How long does delivery take?",
       qBn: "ডেলিভারি পেতে কতদিন লাগবে?",
-      aEn: "Standard delivery within Kushtia District takes 1–3 working days (max 5 days) and 3–10 working days across other districts of Bangladesh.",
-      aBn: "কুষ্টিয়া জেলায় ১–৩ কর্মদিবস (সর্বোচ্চ ৫ দিন) এবং অন্যান্য জেলায় ৩–১০ কর্মদিবসের মধ্যে ডেলিভারি সম্পন্ন করা হয়।",
+      aEn: "Standard delivery takes 1–2 days inside Dhaka District and 2–4 days in all other districts. Express delivery is 6–12 hours inside Dhaka and 1–2 days outside Dhaka.",
+      aBn: "স্ট্যান্ডার্ড ডেলিভারি ঢাকা জেলায় ১–২ দিন এবং অন্যান্য সব জেলায় ২–৪ দিন। এক্সপ্রেস ডেলিভারি ঢাকায় ৬–১২ ঘণ্টা এবং ঢাকার বাইরে ১–২ দিন।",
     },
     {
       qEn: "What is the delivery charge?",
       qBn: "ডেলিভারি চার্জ কত?",
-      aEn: "Delivery charge is shown at checkout by district: Kushtia ৳60–80, nationwide ৳120–150, depending on the courier option you choose.",
-      aBn: "ডেলিভারি চার্জ জেলা অনুযায়ী চেকআউটে দেখানো হয়: কুষ্টিয়া ৳৬০–৮০, সারাদেশ ৳১২০–১৫০ — কুরিয়ার অপশন অনুযায়ী।",
+      aEn: "Delivery charge is shown at checkout by district: inside Dhaka ৳70 (standard) / ৳120 (express); outside Dhaka ৳120 (standard) / ৳150 (express).",
+      aBn: "ডেলিভারি চার্জ জেলা অনুযায়ী চেকআউটে দেখানো হয়: ঢাকার ভেতরে ৳৭০ (স্ট্যান্ডার্ড) / ৳১২০ (এক্সপ্রেস); ঢাকার বাইরে ৳১২০ (স্ট্যান্ডার্ড) / ৳১৫০ (এক্সপ্রেস)।",
     },
     {
       qEn: "Can I return a product?",
