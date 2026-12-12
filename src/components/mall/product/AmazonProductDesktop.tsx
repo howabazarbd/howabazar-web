@@ -458,7 +458,7 @@ export const AmazonProductDesktop = memo(function AmazonProductDesktop({
               {openSection === "highlights" && (
                 <ul className="pb-3 pl-4 list-disc space-y-1.5 text-xs text-gray-700">
                   <li>{pick("100% Authentic & Quality Checked by HowaMall", "১০০% আসল এবং হাওয়ামল কোয়ালিটি চেকড পণ্য")}</li>
-                  <li>{pick("Express Delivery in Kushtia & fast shipping all over Bangladesh", "কুষ্টিয়ায় এক্সপ্রেস ডেলিভারি ও সারা বাংলাদেশে দ্রুত হোম ডেলিভারি")}</li>
+                  <li>{pick("Express Delivery in Dhaka (6-12 hours) & fast shipping all over Bangladesh", "ঢাকায় এক্সপ্রেস ডেলিভারি (৬-১২ ঘণ্টা) ও সারা বাংলাদেশে দ্রুত হোম ডেলিভারি")}</li>
                   <li>{pick("Easy 7-Day Return & Replacement Guarantee", "৭ দিনের সহজ রিটার্ন ও রিপ্লেসমেন্ট গ্যারান্টি")}</li>
                   <li>{pick("Cash on Delivery (COD) available nationwide", "সারা দেশে ক্যাশ অন ডেলিভারি সুবিধা")}</li>
                 </ul>
@@ -537,7 +537,7 @@ export const AmazonProductDesktop = memo(function AmazonProductDesktop({
               <span className="font-semibold text-[#007185]">
                 {pick("Express Delivery", "এক্সপ্রেস ডেলিভারি")}
               </span>{" "}
-              {pick("available in Kushtia & nationwide across Bangladesh.", "কুষ্টিয়া ও সারা বাংলাদেশে।")}
+              {pick("available in Dhaka (6-12 hours) & nationwide across Bangladesh.", "ঢাকায় (৬-১২ ঘণ্টা) ও সারা বাংলাদেশে।")}
             </p>
             <div className="flex items-center gap-1 text-xs font-medium text-[#007185] pt-1">
               <MapPin className="h-3.5 w-3.5 shrink-0" />

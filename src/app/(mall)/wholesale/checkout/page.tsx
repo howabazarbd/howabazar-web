@@ -29,8 +29,8 @@ export default function WholesaleCheckoutPage() {
   const [form, setForm] = useState({ fullName: "", phone: "", division: "Khulna", district: "Kushtia", area: "", addressLine: "" });
 
   const courierOptions = useMemo(() => getCourierOptionsForDistrict(address?.district), [address?.district]);
-  const [shippingId, setShippingId] = useState<string>(courierOptions[0]?.id ?? "kushtia_std");
-  useEffect(() => { setShippingId(courierOptions[0]?.id ?? "kushtia_std"); }, [courierOptions]);
+  const [shippingId, setShippingId] = useState<string>(courierOptions[0]?.id ?? "outside_std");
+  useEffect(() => { setShippingId(courierOptions[0]?.id ?? "outside_std"); }, [courierOptions]);
 
   useEffect(() => {
     const sb = getSupabaseBrowserClient();
@@ -66,7 +66,7 @@ export default function WholesaleCheckoutPage() {
     (s, i) => s + resolveTierUnitPrice(i.baseWholesalePrice, i.tiers, i.quantity) * i.quantity,
     0
   );
-  const shippingFee = selectedCourier?.fee ?? 60;
+  const shippingFee = selectedCourier?.fee ?? 120;
   const total = subtotal + shippingFee;
 
   const saveAddress = (e: React.FormEvent) => {
@@ -93,7 +93,7 @@ export default function WholesaleCheckoutPage() {
         body: JSON.stringify({
           addressId: savedAddrId ?? "new-address",
           address,
-          shippingId: selectedCourier?.id ?? "kushtia_std",
+          shippingId: selectedCourier?.id ?? "outside_std",
           paymentMethod: "cod",
           couponCode: coupon || null,
           idempotencyKey: createIdempotencyKey(),

@@ -33,7 +33,7 @@ export const DICTIONARY: Record<string, { en: string; bn: string }> = {
   login: { en: "Sign in", bn: "লগইন" },
   checkout: { en: "Checkout", bn: "চেকআউট" },
   placeOrder: { en: "Place Order", bn: "অর্ডার কনফার্ম করুন" },
-  dontMissOut: { en: "Don't Miss Out! Kushtia Express & Nationwide COD", bn: "মিস করবেন না! কুষ্টিয়ায় দ্রুত ডেলিভারি ও সারাদেশে ক্যাশ অন ডেলিভারি" },
+  dontMissOut: { en: "Don't Miss Out! Dhaka Express & Nationwide COD", bn: "মিস করবেন না! ঢাকায় দ্রুত ডেলিভারি ও সারাদেশে ক্যাশ অন ডেলিভারি" },
   hugePriceDrop: { en: "HUGE PRICE DROP", bn: "বিশাল মূল্যছাড়" },
   all: { en: "All", bn: "সব" },
   man: { en: "Man", bn: "পুরুষ" },

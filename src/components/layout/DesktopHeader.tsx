@@ -280,7 +280,7 @@ export function DesktopHeader() {
             </div>
             <div className="mt-4">
               <p className="text-xs font-bold uppercase tracking-wider text-brand-red mb-2">
-                {pick("Kushtia Express Delivery Zone", "কুষ্টিয়া এক্সপ্রেস ডেলিভারি জোন")}
+                {pick("Kushtia (Local Areas)", "কুষ্টিয়া (স্থানীয় এলাকা)")}
               </p>
               <div className="grid grid-cols-2 gap-2">
                 {KUSHTIA_UPAZILAS.map((u) => {

@@ -27,7 +27,7 @@ export function HeroShowcase({ tabs }: { tabs: MallTab[] }) {
           <span className="mt-4 text-xs font-bold text-amber-300">{pick("Explore Combos ›", "সব কম্বো দেখুন ›")}</span>
         </Link>
         <Link href="/shop" className="flex flex-col justify-between rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-300 p-5 text-gray-900 hover:shadow-md transition">
-          <div><Truck className="h-8 w-8 text-gray-900" /><h2 className="mt-3 text-lg font-extrabold leading-snug">{pick("Express Delivery", "এক্সপ্রেস ডেলিভারি")}</h2><p className="mt-1 text-xs text-gray-800">{pick("Same-day in Kushtia • Fast COD nationwide", "কুষ্টিয়ায় সেম-ডে • সারাদেশে ক্যাশ অন ডেলিভারি")}</p></div>
+          <div><Truck className="h-8 w-8 text-gray-900" /><h2 className="mt-3 text-lg font-extrabold leading-snug">{pick("Express Delivery", "এক্সপ্রেস ডেলিভারি")}</h2><p className="mt-1 text-xs text-gray-800">{pick("6-12 hours in Dhaka • Fast COD nationwide", "ঢাকায় ৬-১২ ঘণ্টা • সারাদেশে ক্যাশ অন ডেলিভারি")}</p></div>
           <span className="mt-4 text-xs font-extrabold underline">{pick("Browse Local Shops ›", "দোকানগুলো দেখুন ›")}</span>
         </Link>
         

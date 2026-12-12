@@ -10,7 +10,7 @@ import { SafeBoundary } from "@/components/common/SafeBoundary";
 import { useTranslation } from "@/core/i18n/useTranslation";
 import { AddressSchema } from "@/core/security/validators";
 import { createIdempotencyKey } from "@/core/security/idempotency";
-import { BD_DIVISIONS, districtsForDivision, getCourierOptionsForDistrict, isInsideKushtia } from "@/core/config/regions";
+import { BD_DIVISIONS, districtsForDivision, getCourierOptionsForDistrict, isInsideDhaka } from "@/core/config/regions";
 import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
 import { LocationCascadeFields } from "@/components/common/LocationCascadeFields";
 
@@ -28,10 +28,10 @@ export default function CheckoutPage() {
   const [form, setForm] = useState({ fullName: "", phone: "", division: "Khulna", district: "Kushtia", area: "", addressLine: "" });
 
   const courierOptions = useMemo(() => getCourierOptionsForDistrict(address?.district), [address?.district]);
-  const [shippingId, setShippingId] = useState<string>(courierOptions[0]?.id ?? "kushtia_std");
+  const [shippingId, setShippingId] = useState<string>(courierOptions[0]?.id ?? "outside_std");
 
   useEffect(() => {
-    setShippingId(courierOptions[0]?.id ?? "kushtia_std");
+    setShippingId(courierOptions[0]?.id ?? "outside_std");
   }, [courierOptions]);
 
   useEffect(() => {
@@ -63,7 +63,7 @@ export default function CheckoutPage() {
   const [orderId, setOrderId] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
-  const fallbackCourier = { id: "kushtia_std", nameEn: "Kushtia Inside Standard", nameBn: "কুষ্টিয়ার ভেতরে স্ট্যান্ডার্ড", eta: "1-2 Days", fee: 60 };
+  const fallbackCourier = { id: "outside_std", nameEn: "Outside Dhaka Standard Delivery", nameBn: "ঢাকার বাইরে স্ট্যান্ডার্ড ডেলিভারি", eta: "2-4 Days", fee: 120 };
   const selectedCourier = courierOptions.find((c) => c.id === shippingId) ?? courierOptions[0] ?? fallbackCourier;
   const subtotal = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
   const shippingFee = selectedCourier.fee;
@@ -140,7 +140,7 @@ export default function CheckoutPage() {
     );
   }
 
-  const inKushtia = isInsideKushtia(address?.district);
+  const inDhaka = isInsideDhaka(address?.district);
 
   return (
     <SafeBoundary>
@@ -165,8 +165,8 @@ export default function CheckoutPage() {
                     <div className="flex items-center gap-2">
                       <h2 className="text-lg font-bold text-gray-900">{pick("Shipping address", "ডেলিভারি ঠিকানা")}</h2>
                       {address && (
-                        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${inKushtia ? "bg-emerald-50 text-emerald-700" : "bg-sky-50 text-[#007185]"}`}>
-                          {inKushtia ? pick("Inside Kushtia Zone", "কুষ্টিয়ার ভেতরে") : pick("Outside Kushtia (All BD)", "কুষ্টিয়ার বাইরে (সারা বাংলাদেশ)")}
+                        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${inDhaka ? "bg-emerald-50 text-emerald-700" : "bg-sky-50 text-[#007185]"}`}>
+                          {inDhaka ? pick("Inside Dhaka Zone", "ঢাকার ভেতরে") : pick("Outside Dhaka (All BD)", "ঢাকার বাইরে (সারা বাংলাদেশ)")}
                         </span>
                       )}
                     </div>
