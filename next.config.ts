@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
+import { CONTENT_SECURITY_POLICY } from "./src/core/security/headers";
 
 const securityHeaders = [
+  { key: "Content-Security-Policy", value: CONTENT_SECURITY_POLICY },
   { key: "X-DNS-Prefetch-Control", value: "on" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   { key: "X-Frame-Options", value: "DENY" },
