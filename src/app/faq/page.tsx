@@ -31,10 +31,10 @@ export default function FaqPage() {
       aBn: "হ্যাঁ — পণ্য ক্ষতিগ্রস্ত, ত্রুটিপূর্ণ, মেয়াদোত্তীর্ণ, অসম্পূর্ণ বা বিবরণের সাথে অমিল হলে ডেলিভারির ৭ দিনের মধ্যে রিটার্ন করা যাবে।",
     },
     {
-      qEn: "I forgot my password. What do I do?",
-      qBn: "পাসওয়ার্ড ভুলে গেছি, কী করব?",
-      aEn: "Use the forgot password page to get a reset link by email.",
-      aBn: "ইমেইলে রিসেট লিংক পেতে forgot password পেজ ব্যবহার করুন।",
+      qEn: "How do I sign in?",
+      qBn: "লগইন কীভাবে করব?",
+      aEn: "Tap Continue with Google on the sign-in page — no password needed. New accounts are created automatically.",
+      aBn: "সাইন ইন পেজে Continue with Google চাপুন — পাসওয়ার্ড লাগবে না। নতুন অ্যাকাউন্ট নিজে থেকেই তৈরি হবে।",
     },
   ];
   return (
@@ -46,8 +46,8 @@ export default function FaqPage() {
         </section>
       ))}
       <p className="text-xs text-gray-500">
-        <Link href="/forgot-password" className="font-bold text-brand-red hover:underline">
-          {pick("Forgot password", "পাসওয়ার্ড ভুলে গেছেন")}
+        <Link href="/login" className="font-bold text-brand-red hover:underline">
+          {pick("Sign in with Google", "Google দিয়ে লগইন")}
         </Link>{" "}
         ·{" "}
         <Link href="/returns" className="font-bold text-brand-red hover:underline">
