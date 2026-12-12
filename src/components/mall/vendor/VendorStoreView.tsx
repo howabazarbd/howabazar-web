@@ -180,7 +180,7 @@ export function VendorStoreView({ vendor, products }: { vendor: Vendor; products
                     <span className="text-gray-300">|</span>
                     <span className="inline-flex items-center gap-1 font-semibold text-gray-800">
                       <Star className="h-3.5 w-3.5 fill-[#DE7921] text-[#DE7921]" />
-                      {vendor.rating > 0 ? vendor.rating.toFixed(1) : "5.0"}
+                      {vendor.reviewCount > 0 && vendor.rating > 0 ? vendor.rating.toFixed(1) : pick("No reviews yet", "এখনো কোনো রিভিউ নেই")}
                     </span>
                     <span className="text-gray-300">|</span>
                     <span className="font-semibold text-gray-800">{followers} {pick("Followers", "ফলোয়ার")}</span>
@@ -417,15 +417,19 @@ export function VendorStoreView({ vendor, products }: { vendor: Vendor; products
                               {p.title}
                             </h2>
 
-                            <div className="mt-1.5 flex items-center gap-1 text-xs">
-                              <span className="font-semibold text-gray-900">{(p.rating ?? 4.8).toFixed(1)}</span>
-                              <div className="flex text-[#DE7921]">
-                                {[1, 2, 3, 4, 5].map((s) => (
-                                  <Star key={s} className="h-3.5 w-3.5 fill-[#DE7921]" />
-                                ))}
+                            {(p.reviewCount ?? 0) > 0 && p.rating != null && p.rating > 0 ? (
+                              <div className="mt-1.5 flex items-center gap-1 text-xs">
+                                <span className="font-semibold text-gray-900">{p.rating.toFixed(1)}</span>
+                                <div className="flex text-[#DE7921]">
+                                  {[1, 2, 3, 4, 5].map((s) => (
+                                    <Star key={s} className="h-3.5 w-3.5 fill-[#DE7921]" />
+                                  ))}
+                                </div>
+                                <span className="text-[#007185]">({formatCompactCount(p.reviewCount ?? 0)})</span>
                               </div>
-                              <span className="text-[#007185]">({formatCompactCount(p.soldCount ?? 120)})</span>
-                            </div>
+                            ) : (
+                              <div className="mt-1.5 text-xs text-gray-400">{pick("No reviews yet", "এখনো কোনো রিভিউ নেই")}</div>
+                            )}
 
                             <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
                               <span className="text-[20px] font-bold text-gray-900 leading-none">
@@ -439,7 +443,7 @@ export function VendorStoreView({ vendor, products }: { vendor: Vendor; products
                             </div>
 
                             <div className="mt-1.5 text-[11px] text-gray-600">
-                              {pick("Express Delivery in Kushtia & COD nationwide", "কুষ্টিয়ায় দ্রুত ডেলিভারি ও সারা দেশে COD")}
+                              {pick("Delivery ৳60–80 in Kushtia • ৳120–150 nationwide • COD", "ডেলিভারি কুষ্টিয়ায় ৳৬০–৮০ • সারাদেশে ৳১২০–১৫০ • COD")}
                             </div>
 
                             <div className="mt-auto pt-3">
@@ -476,16 +480,20 @@ export function VendorStoreView({ vendor, products }: { vendor: Vendor; products
             <div className="rounded-md bg-white border border-gray-200 p-6 grid grid-cols-12 gap-8">
               <div className="col-span-4 space-y-2">
                 <h2 className="text-lg font-bold text-gray-900">{pick("Store Customer Reviews", "দোকানের রিভিউ")}</h2>
-                <div className="flex items-center gap-2">
-                  <div className="flex text-[#DE7921]">
-                    {[1, 2, 3, 4, 5].map((i) => (
-                      <Star key={i} className="h-5 w-5 fill-[#DE7921]" />
-                    ))}
+                {reviews.length > 0 && vendor.rating > 0 ? (
+                  <div className="flex items-center gap-2">
+                    <div className="flex text-[#DE7921]">
+                      {[1, 2, 3, 4, 5].map((i) => (
+                        <Star key={i} className="h-5 w-5 fill-[#DE7921]" />
+                      ))}
+                    </div>
+                    <span className="text-base font-bold text-gray-900">
+                      {vendor.rating.toFixed(1)} out of 5
+                    </span>
                   </div>
-                  <span className="text-base font-bold text-gray-900">
-                    {(vendor.rating > 0 ? vendor.rating : 5.0).toFixed(1)} out of 5
-                  </span>
-                </div>
+                ) : (
+                  <p className="text-sm text-gray-400">{pick("No reviews yet", "এখনো কোনো রিভিউ নেই")}</p>
+                )}
                 <p className="text-xs text-gray-600">{reviews.length} {pick("verified reviews", "ভেরিফাইড রিভিউ")}</p>
               </div>
               <div className="col-span-8 space-y-4">
@@ -581,7 +589,7 @@ export function VendorStoreView({ vendor, products }: { vendor: Vendor; products
                 </a>
               ) : (
                 <div className="flex items-center justify-center rounded-lg bg-gray-50 py-2 text-xs font-semibold text-gray-500">
-                  ★ {vendor.rating > 0 ? vendor.rating.toFixed(1) : "New"}
+                  ★ {vendor.reviewCount > 0 && vendor.rating > 0 ? vendor.rating.toFixed(1) : "New"}
                 </div>
               )}
             </div>

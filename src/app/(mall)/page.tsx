@@ -1,6 +1,6 @@
 import { repositories } from "@/infrastructure/RepositoryProvider";
 import { MallHomeView } from "@/components/mall/home/MallHomeView";
-import { FALLBACK_PRODUCTS, FALLBACK_TABS, getFallbackSections } from "@/core/utils/fallbackShowcase";
+import { FALLBACK_TABS, getFallbackSections } from "@/core/utils/fallbackShowcase";
 
 export const revalidate = 60;
 
@@ -14,7 +14,7 @@ export default async function HowaMallHomePage() {
 
   const tabs = tabsRaw.length > 0 ? tabsRaw : FALLBACK_TABS;
   const sections = sectionsRaw.length > 0 ? sectionsRaw : getFallbackSections();
-  const products = liveProducts.length > 0 ? liveProducts : FALLBACK_PRODUCTS;
+  const products = liveProducts; // honest empty state, no demo products
 
   return <MallHomeView tabs={tabs} sections={sections} products={products} flashSale={flashSale} />;
 }

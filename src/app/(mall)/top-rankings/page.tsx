@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Star, Trophy } from "lucide-react";
 import { repositories } from "@/infrastructure/RepositoryProvider";
-import { FALLBACK_PRODUCTS } from "@/core/utils/fallbackShowcase";
 import { LazyWebPImage } from "@/components/common/LazyWebPImage";
 import { formatTaka, formatCompactCount } from "@/core/utils/priceFormatter";
 import { SafeBoundary } from "@/components/common/SafeBoundary";
@@ -12,7 +11,7 @@ export default async function TopRankingsPage() {
   const live = await repositories.product
     .listProducts({ sort: "popular", limit: 60 })
     .catch(() => []);
-  const items = [...(live.length > 0 ? live : FALLBACK_PRODUCTS)].sort(
+  const items = [...live].sort(
     (a, b) => (b.soldCount ?? 0) - (a.soldCount ?? 0)
   );
 
@@ -27,7 +26,7 @@ export default async function TopRankingsPage() {
               </div>
               <div>
                 <h1 className="text-xl lg:text-2xl font-black">Top Rankings &amp; Best Sellers</h1>
-                <p className="text-xs text-white/80">Most bought &amp; highest rated products across HowaMall</p>
+                <p className="text-xs text-white/80">Products ranked by sales across HowaMall</p>
               </div>
             </div>
             <Link href="/deals" className="rounded-full bg-white px-4 py-1.5 text-xs font-extrabold text-gray-900">
@@ -78,9 +77,18 @@ export default async function TopRankingsPage() {
                     </h2>
                     <div className="mt-2">
                       <div className="flex items-center gap-1 text-[11px] text-gray-600">
-                        <Star className="h-3.5 w-3.5 fill-[#DE7921] text-[#DE7921]" />
-                        <span className="font-bold text-gray-900">{(p.rating ?? 4.8).toFixed(1)}</span>
-                        <span>• {formatCompactCount(p.soldCount ?? 25)} sold</span>
+                        {(p.reviewCount ?? 0) > 0 && p.rating != null && p.rating > 0 ? (
+                          <>
+                            <Star className="h-3.5 w-3.5 fill-[#DE7921] text-[#DE7921]" />
+                            <span className="font-bold text-gray-900">{p.rating.toFixed(1)}</span>
+                            <span>({formatCompactCount(p.reviewCount ?? 0)})</span>
+                          </>
+                        ) : (
+                          <span className="text-gray-400">No reviews yet</span>
+                        )}
+                        {(p.soldCount ?? 0) > 0 && (
+                          <span>• {formatCompactCount(p.soldCount ?? 0)} sold</span>
+                        )}
                       </div>
                       <div className="mt-1 flex items-baseline gap-1.5">
                         <span className="text-sm lg:text-base font-extrabold text-brand-red">

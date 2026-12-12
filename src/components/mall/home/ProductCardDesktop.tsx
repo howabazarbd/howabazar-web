@@ -42,7 +42,7 @@ export function ProductCardDesktop({ product }: { product: MallProduct }) {
       </div>
       <div className="mt-2.5 flex flex-1 flex-col">
         <h3 className="line-clamp-2 text-[13px] font-medium leading-snug text-gray-900 min-h-[36px]">{product.title}</h3>
-        {(product.reviewCount ?? 0) > 0 && product.rating != null && (
+        {(product.reviewCount ?? 0) > 0 && product.rating != null && product.rating > 0 && (
           <div className="mt-1.5 flex items-center gap-1 text-[11px]">
             <span className="inline-flex items-center gap-0.5 rounded bg-emerald-50 px-1.5 py-0.5 font-bold text-emerald-700"><Star className="h-3 w-3 fill-emerald-600 text-emerald-600" />{product.rating.toFixed(1)}</span>
             <span className="text-gray-400">({formatCompactCount(product.reviewCount ?? 0)})</span>

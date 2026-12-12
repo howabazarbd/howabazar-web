@@ -63,7 +63,7 @@ export const AmazonDealsDesktop = memo(function AmazonDealsDesktop({
       if (filter === "all") return true;
       if (filter === "combo") return p.isCombo;
       if (filter === "high_discount") return (p.discountPercent ?? 0) >= 30;
-      if (filter === "top_rated") return (p.rating ?? 4.8) >= 4.5;
+      if (filter === "top_rated") return (p.reviewCount ?? 0) > 0 && p.rating != null && p.rating >= 4.5;
       const hay = `${p.title} ${p.categoryId ?? ""} ${p.comboTarget ?? ""}`.toLowerCase();
       if (filter === "woman") return hay.includes("woman") || hay.includes("kurti") || hay.includes("saree") || hay.includes("jamdani") || hay.includes("handbag") || hay.includes("ladies") || hay.includes("three-piece") || hay.includes("beauty");
       if (filter === "man") return hay.includes("man") || hay.includes("shirt") || hay.includes("panjabi") || hay.includes("thobe") || hay.includes("sneaker") || hay.includes("polo");
@@ -74,7 +74,7 @@ export const AmazonDealsDesktop = memo(function AmazonDealsDesktop({
       return true;
     });
 
-    const base = list.length > 0 ? [...list] : [...products];
+    const base = list.length > 0 || filter === "top_rated" ? [...list] : [...products];
     if (sortBy === "price_low") return base.sort((a, b) => a.price - b.price);
     if (sortBy === "price_high") return base.sort((a, b) => b.price - a.price);
     if (sortBy === "discount") return base.sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0));
@@ -341,22 +341,30 @@ export const AmazonDealsDesktop = memo(function AmazonDealsDesktop({
                         {p.title}
                       </h3>
 
-                      <div className="mt-1.5 flex items-center gap-1 text-xs">
-                        <span className="font-semibold text-gray-900">
-                          {(p.rating ?? 4.8).toFixed(1)}
-                        </span>
-                        <div className="flex text-[#DE7921]">
-                          {[1, 2, 3, 4, 5].map((s) => (
-                            <Star key={s} className="h-3.5 w-3.5 fill-[#DE7921]" />
-                          ))}
+                      {(p.reviewCount ?? 0) > 0 && p.rating != null && p.rating > 0 ? (
+                        <div className="mt-1.5 flex items-center gap-1 text-xs">
+                          <span className="font-semibold text-gray-900">
+                            {p.rating.toFixed(1)}
+                          </span>
+                          <div className="flex text-[#DE7921]">
+                            {[1, 2, 3, 4, 5].map((s) => (
+                              <Star key={s} className="h-3.5 w-3.5 fill-[#DE7921]" />
+                            ))}
+                          </div>
+                          <span className="text-[#007185]">
+                            ({formatCompactCount(p.reviewCount ?? 0)})
+                          </span>
                         </div>
-                        <span className="text-[#007185]">
-                          ({formatCompactCount(p.soldCount ?? 150)})
-                        </span>
-                      </div>
+                      ) : (
+                        <div className="mt-1.5 text-xs text-gray-400">
+                          {pick("No reviews yet", "এখনো কোনো রিভিউ নেই")}
+                        </div>
+                      )}
 
                       <div className="mt-0.5 text-[11px] text-gray-600">
-                        {formatCompactCount(p.soldCount ?? 200)}+ {pick("bought in past month", "টি বিক্রি হয়েছে")}
+                        {(p.soldCount ?? 0) > 0
+                          ? `${formatCompactCount(p.soldCount ?? 0)}+ ${pick("sold", "টি বিক্রি হয়েছে")}`
+                          : pick("New arrival", "নতুন পণ্য")}
                       </div>
 
                       {(p.discountPercent || p.isCombo) && (
@@ -379,7 +387,7 @@ export const AmazonDealsDesktop = memo(function AmazonDealsDesktop({
                       </div>
 
                       <div className="mt-1 text-xs text-gray-700">
-                        {pick("FREE Express Delivery in Kushtia & COD nationwide", "কুষ্টিয়ায় দ্রুত ডেলিভারি ও সারা দেশে ক্যাশ অন ডেলিভারি")}
+                        {pick("Delivery ৳60–80 in Kushtia • ৳120–150 nationwide • COD", "ডেলিভারি কুষ্টিয়ায় ৳৬০–৮০ • সারাদেশে ৳১২০–১৫০ • COD")}
                       </div>
                     </Link>
                   );

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { repositories } from "@/infrastructure/RepositoryProvider";
-import { FALLBACK_CATEGORIES, FALLBACK_PRODUCTS } from "@/core/utils/fallbackShowcase";
+import { FALLBACK_CATEGORIES } from "@/core/utils/fallbackShowcase";
 import { ProductCardMobile } from "@/components/mall/home/ProductCardMobile";
 import { ShajgojCategoryView } from "@/components/mall/category/ShajgojCategoryView";
 import { AmazonResultsView } from "@/components/mall/search/AmazonResultsView";
@@ -69,7 +69,7 @@ export default async function CategoryPage({
     .listProducts({ categoryIds: subtree, sort, limit: 48 })
     .catch(() => []);
 
-  const products = live.length > 0 ? live : FALLBACK_PRODUCTS;
+  const products = live; // honest empty state, no demo products
 
   const sortLinks = [
     { key: "popular", label: "Popular" },

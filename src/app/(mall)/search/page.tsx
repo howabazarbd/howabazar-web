@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { repositories } from "@/infrastructure/RepositoryProvider";
 import { sanitizeSearchQuery } from "@/core/security/sanitizer";
-import { FALLBACK_PRODUCTS } from "@/core/utils/fallbackShowcase";
 import { AmazonResultsView } from "@/components/mall/search/AmazonResultsView";
 import { SafeBoundary } from "@/components/common/SafeBoundary";
 
@@ -14,19 +13,13 @@ export default async function SearchPage({
   const q = sanitizeSearchQuery(sp.q ?? "", 60);
   const rawCat = sp.cat?.replace(/[^a-zA-Z0-9_-]/g, "");
   const cat = rawCat && rawCat !== "all" ? rawCat : undefined;
-  const isFiltered = Boolean(q || cat);
 
   const live = await repositories.product
     .listProducts({ query: q || undefined, categoryId: cat, limit: 48 })
     .catch(() => []);
 
-  const fallback = FALLBACK_PRODUCTS.filter(
-    (p) =>
-      (!q || p.title.toLowerCase().includes(q.toLowerCase())) &&
-      (!cat || p.categoryId === cat || p.comboTarget === cat || (cat === "combo" && p.isCombo))
-  );
-  // Honest empty state: a real query with no matches must not show unrelated products.
-  const products = live.length > 0 ? live : fallback.length > 0 ? fallback : isFiltered ? [] : FALLBACK_PRODUCTS;
+  // Honest empty state: no demo/unrelated products when nothing matches.
+  const products = live;
 
   const resultLabel = q || (cat ? cat.replace(/_/g, " ") : "All Products");
 

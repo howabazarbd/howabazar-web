@@ -190,7 +190,7 @@ export function WholesaleProductDetailView({
     }
   };
 
-  const ratingValue = Number(p.rating ?? 4.8);
+  const ratingValue = Number(p.rating ?? 0);
   const reviewCount = p.review_count || reviews.length;
 
   return (
@@ -359,19 +359,29 @@ export function WholesaleProductDetailView({
               </Link>
 
               <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
-                <span className="font-semibold text-gray-900">{ratingValue.toFixed(1)}</span>
-                <div className="flex text-[#DE7921]">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <Star key={i} className="h-4 w-4 fill-[#DE7921]" />
-                  ))}
-                </div>
-                <a href="#desktop-ws-reviews" className="text-[#007185] hover:underline">
-                  ({reviewCount} {pick("ratings", "রিভিউ")})
-                </a>
-                <span className="text-gray-300">|</span>
-                <span className="font-medium text-gray-700">
-                  {formatCompactCount(p.sold_count)} {pick("sold in bulk", "বিক্রি হয়েছে")}
-                </span>
+                {reviewCount > 0 && ratingValue > 0 ? (
+                  <>
+                    <span className="font-semibold text-gray-900">{ratingValue.toFixed(1)}</span>
+                    <div className="flex text-[#DE7921]">
+                      {[1, 2, 3, 4, 5].map((i) => (
+                        <Star key={i} className="h-4 w-4 fill-[#DE7921]" />
+                      ))}
+                    </div>
+                    <a href="#desktop-ws-reviews" className="text-[#007185] hover:underline">
+                      ({reviewCount} {pick("ratings", "রিভিউ")})
+                    </a>
+                  </>
+                ) : (
+                  <span className="text-gray-400">{pick("No reviews yet", "এখনো কোনো রিভিউ নেই")}</span>
+                )}
+                {p.sold_count > 0 && (
+                  <>
+                    <span className="text-gray-300">|</span>
+                    <span className="font-medium text-gray-700">
+                      {formatCompactCount(p.sold_count)} {pick("sold in bulk", "বিক্রি হয়েছে")}
+                    </span>
+                  </>
+                )}
               </div>
 
               <div className="mt-2 flex items-center gap-2">
@@ -781,14 +791,18 @@ export function WholesaleProductDetailView({
               <h2 className="text-lg font-bold text-gray-900">
                 {pick("Customer reviews", "ক্রেতাদের রিভিউ")}
               </h2>
-              <div className="flex items-center gap-2">
-                <div className="flex text-[#DE7921]">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <Star key={i} className="h-5 w-5 fill-[#DE7921]" />
-                  ))}
+              {reviewCount > 0 && ratingValue > 0 ? (
+                <div className="flex items-center gap-2">
+                  <div className="flex text-[#DE7921]">
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <Star key={i} className="h-5 w-5 fill-[#DE7921]" />
+                    ))}
+                  </div>
+                  <span className="text-base font-bold text-gray-900">{ratingValue.toFixed(1)} out of 5</span>
                 </div>
-                <span className="text-base font-bold text-gray-900">{ratingValue.toFixed(1)} out of 5</span>
-              </div>
+              ) : (
+                <p className="text-sm text-gray-400">{pick("No reviews yet", "এখনো কোনো রিভিউ নেই")}</p>
+              )}
               <p className="text-xs text-gray-600">{reviewCount} {pick("verified ratings", "ভেরিফাইড রেটিং")}</p>
             </div>
             <div className="col-span-8">
@@ -859,12 +873,22 @@ export function WholesaleProductDetailView({
             </div>
             <h1 className="text-base font-extrabold text-gray-900 leading-snug">{p.title}</h1>
             <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
-              <span className="inline-flex items-center gap-1 font-bold text-gray-900">
-                <Star className="h-4 w-4 fill-amber-400 text-amber-400" /> {ratingValue.toFixed(1)}
-              </span>
-              <span>({reviewCount})</span>
-              <span>•</span>
-              <span>{formatCompactCount(p.sold_count)} {pick("Sold", "বিক্রি")}</span>
+              {reviewCount > 0 && ratingValue > 0 ? (
+                <>
+                  <span className="inline-flex items-center gap-1 font-bold text-gray-900">
+                    <Star className="h-4 w-4 fill-amber-400 text-amber-400" /> {ratingValue.toFixed(1)}
+                  </span>
+                  <span>({reviewCount})</span>
+                </>
+              ) : (
+                <span className="text-gray-400">{pick("No reviews yet", "এখনো কোনো রিভিউ নেই")}</span>
+              )}
+              {p.sold_count > 0 && (
+                <>
+                  <span>•</span>
+                  <span>{formatCompactCount(p.sold_count)} {pick("Sold", "বিক্রি")}</span>
+                </>
+              )}
             </div>
           </div>
 

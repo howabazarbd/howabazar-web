@@ -122,7 +122,7 @@ export const AmazonProductDesktop = memo(function AmazonProductDesktop({
     relatedRef.current?.scrollBy({ left: dir * 720, behavior: "smooth" });
   };
 
-  const ratingValue = p.rating ?? 4.8;
+  const ratingValue = p.rating ?? 0;
   const reviewCount = p.reviewCount ?? reviews.length;
 
   return (
@@ -287,7 +287,7 @@ export const AmazonProductDesktop = memo(function AmazonProductDesktop({
             </Link>
 
             <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
-              {reviewCount > 0 && p.rating != null ? (
+              {reviewCount > 0 && p.rating != null && p.rating > 0 ? (
                 <>
                   <span className="font-semibold text-gray-900">{ratingValue.toFixed(1)}</span>
                   <div className="flex text-[#DE7921]">
@@ -305,7 +305,7 @@ export const AmazonProductDesktop = memo(function AmazonProductDesktop({
               <span className="text-gray-300">|</span>
               <span className="font-medium text-gray-700">
                 {p.soldCount
-                  ? `${formatCompactCount(p.soldCount)}+ ${pick("bought in past month", "টি বিক্রি হয়েছে")}`
+                  ? `${formatCompactCount(p.soldCount)}+ ${pick("sold", "টি বিক্রি হয়েছে")}`
                   : pick("Popular New Arrival", "নতুন জনপ্রিয় পণ্য")}
               </span>
             </div>
@@ -673,16 +673,21 @@ export const AmazonProductDesktop = memo(function AmazonProductDesktop({
                   <h3 className="mt-2 line-clamp-2 text-[13px] font-medium text-[#007185] group-hover:text-[#C7511F] group-hover:underline leading-snug min-h-[36px]">
                     {item.title}
                   </h3>
-                  <div className="mt-1 flex items-center gap-1 text-xs">
-                    <div className="flex text-[#DE7921]">
-                      {[1, 2, 3, 4, 5].map((s) => (
-                        <Star key={s} className="h-3.5 w-3.5 fill-[#DE7921]" />
-                      ))}
+                  {(item.reviewCount ?? 0) > 0 && item.rating != null && item.rating > 0 ? (
+                    <div className="mt-1 flex items-center gap-1 text-xs">
+                      <span className="font-semibold text-gray-900">{item.rating.toFixed(1)}</span>
+                      <div className="flex text-[#DE7921]">
+                        {[1, 2, 3, 4, 5].map((s) => (
+                          <Star key={s} className="h-3.5 w-3.5 fill-[#DE7921]" />
+                        ))}
+                      </div>
+                      <span className="text-[#007185]">
+                        ({formatCompactCount(item.reviewCount ?? 0)})
+                      </span>
                     </div>
-                    <span className="text-[#007185]">
-                      {formatCompactCount(item.soldCount ?? 120)}
-                    </span>
-                  </div>
+                  ) : (
+                    <div className="mt-1 text-xs text-gray-400">{pick("No reviews yet", "এখনো কোনো রিভিউ নেই")}</div>
+                  )}
                   {idx % 3 === 0 && (
                     <span className="mt-1 inline-block w-fit rounded bg-[#232F3E] px-1.5 py-0.5 text-[10px] font-bold text-white">
                       HowaMall&apos;s <span className="text-[#FF9900]">Choice</span>
@@ -732,7 +737,7 @@ export const AmazonProductDesktop = memo(function AmazonProductDesktop({
             <h2 className="text-lg font-bold text-gray-900">
               {pick("Customer reviews", "ক্রেতাদের রিভিউ")}
             </h2>
-            {reviewCount > 0 && p.rating != null ? (
+            {reviewCount > 0 && p.rating != null && p.rating > 0 ? (
               <div className="flex items-center gap-2">
                 <div className="flex text-[#DE7921]">
                   {[1, 2, 3, 4, 5].map((i) => (

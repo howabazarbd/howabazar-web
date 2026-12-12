@@ -2,6 +2,7 @@ import type { ProductPort, ProductQueryFilter } from "@/core/ports/ProductPort";
 import type { MallProduct, ProductDetail } from "@/core/domain/mall/Product";
 import type { ProductReview } from "@/core/domain/mall/Review";
 import { sanitizeSearchQuery } from "@/core/security/sanitizer";
+import { filterRetailVisible } from "@/core/utils/retailVisibility";
 import { getSupabasePublicClient } from "../server";
 import {
   mapProductDto,
@@ -11,9 +12,9 @@ import {
 } from "../mappers/mallMappers";
 
 const LIST_COLS =
-  "id, title, image_url, price, old_price, rating, sold_count, is_combo, combo_target, combo_items";
+  "id, title, image_url, price, old_price, rating, sold_count, review_count, wholesale_only, is_combo, combo_target, combo_items";
 const DETAIL_COLS =
-  "id, title, image_url, price, old_price, rating, sold_count, review_count, size_chart_url, category_id, description, vendor_id, stock, is_combo, combo_target, combo_items";
+  "id, title, image_url, price, old_price, rating, sold_count, review_count, wholesale_only, size_chart_url, category_id, description, vendor_id, stock, is_combo, combo_target, combo_items";
 
 export class SupabaseProductRepo implements ProductPort {
   async listProducts(filter: ProductQueryFilter): Promise<MallProduct[]> {
@@ -59,7 +60,7 @@ export class SupabaseProductRepo implements ProductPort {
 
     const { data, error } = await q.order("id", { ascending: true }).range(from, to);
     if (error || !data) return [];
-    return data.map(mapProductDto);
+    return filterRetailVisible(data.map(mapProductDto));
   }
 
   async getProductDetail(id: string): Promise<ProductDetail | null> {
@@ -89,12 +90,13 @@ export class SupabaseProductRepo implements ProductPort {
       .from("mall_products")
       .select(LIST_COLS)
       .eq("active", true)
+      .eq("wholesale_only", false)
       .eq("category_id", categoryId)
       .neq("id", excludeId)
       .order("sold_count", { ascending: false })
       .limit(12);
 
-    return (data ?? []).map(mapProductDto);
+    return filterRetailVisible((data ?? []).map(mapProductDto));
   }
 
   async getReviews(productId: string, page = 0): Promise<ProductReview[]> {
@@ -139,13 +141,14 @@ export class SupabaseProductRepo implements ProductPort {
       .from("mall_products")
       .select(LIST_COLS)
       .eq("active", true)
+      .eq("wholesale_only", false)
       .in("id", ids);
 
     return {
       id: String(sale.id),
       title: String(sale.title ?? "Flash Sale"),
       endsAt: String(sale.ends_at),
-      products: (prods ?? []).map(mapProductDto),
+      products: filterRetailVisible((prods ?? []).map(mapProductDto)),
     };
   }
 }

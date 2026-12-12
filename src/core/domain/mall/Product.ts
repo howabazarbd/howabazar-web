@@ -27,6 +27,7 @@ export interface MallProduct {
   isCombo: boolean;
   comboTarget: string | null;
   comboItems: string[];
+  wholesaleOnly?: boolean;
   categoryId?: string | null;
   vendorId?: string | null;
   description?: string | null;

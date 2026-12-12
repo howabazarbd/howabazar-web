@@ -495,7 +495,7 @@ export const AmazonResultsView = memo(function AmazonResultsView({
                           {p.title}
                         </h2>
 
-                        {(p.reviewCount ?? 0) > 0 && p.rating != null && (
+                        {(p.reviewCount ?? 0) > 0 && p.rating != null && p.rating > 0 && (
                           <div className="mt-1.5 flex items-center gap-1 text-xs">
                             <span className="font-semibold text-gray-900">
                               {p.rating.toFixed(1)}
@@ -514,7 +514,7 @@ export const AmazonResultsView = memo(function AmazonResultsView({
                         {(p.soldCount ?? 0) > 0 && (
                           <div className="mt-0.5 text-[11.5px] text-gray-600">
                             {formatCompactCount(p.soldCount ?? 0)}+{" "}
-                            {pick("bought in past month", "টি বিক্রি হয়েছে")}
+                            {pick("sold", "টি বিক্রি হয়েছে")}
                           </div>
                         )}
 

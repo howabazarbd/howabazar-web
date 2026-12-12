@@ -3,6 +3,7 @@ import type { MallTab } from "@/core/domain/mall/Category";
 import type { MallBanner, MallSection } from "@/core/domain/mall/HomeSection";
 import { getSupabasePublicClient } from "../server";
 import { mapProductDto, mapTabDto } from "../mappers/mallMappers";
+import { filterRetailVisible } from "@/core/utils/retailVisibility";
 import { SupabaseCategoryRepo } from "./SupabaseCategoryRepo";
 import { SupabaseProductRepo } from "./SupabaseProductRepo";
 
@@ -94,11 +95,11 @@ export class SupabaseHomeRepo implements HomePort {
     const linkedIds = Array.from(new Set((linkRes.data ?? []).map((l) => String(l.product_id))));
     const linkedProductsRes =
       linkedIds.length > 0
-        ? await sb.from("mall_products").select("id, title, image_url, price, old_price, rating, sold_count, is_combo, combo_target, combo_items").eq("active", true).in("id", linkedIds)
+        ? await sb.from("mall_products").select("id, title, image_url, price, old_price, rating, sold_count, review_count, wholesale_only, is_combo, combo_target, combo_items").eq("active", true).eq("wholesale_only", false).in("id", linkedIds)
         : { data: [] };
 
     const productMap = new Map<string, ReturnType<typeof mapProductDto>>();
-    for (const p of [...liveProducts, ...(linkedProductsRes.data ?? []).map(mapProductDto)]) {
+    for (const p of filterRetailVisible([...liveProducts, ...(linkedProductsRes.data ?? []).map(mapProductDto)])) {
       productMap.set(p.id, p);
     }
 
