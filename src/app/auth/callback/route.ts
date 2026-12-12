@@ -12,5 +12,6 @@ export async function GET(request: Request) {
       await sb.auth.exchangeCodeForSession(code);
     }
   }
-  return NextResponse.redirect(`${origin}${next.startsWith("/") ? next : "/account"}`);
+  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/account";
+  return NextResponse.redirect(`${origin}${safeNext}`);
 }

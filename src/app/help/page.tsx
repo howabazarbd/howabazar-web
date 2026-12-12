@@ -9,7 +9,7 @@ export default function HelpPage() {
     { href: "/account/orders", en: "Track your orders", bn: "অর্ডারের অবস্থা দেখুন" },
     { href: "/returns", en: "Returns & refunds", bn: "রিটার্ন ও রিফান্ড" },
     { href: "/faq", en: "Frequently asked questions", bn: "সাধারণ জিজ্ঞাসা" },
-    { href: "/forgot-password", en: "Forgot password", bn: "পাসওয়ার্ড ভুলে গেছেন" },
+    { href: "/login", en: "Sign in with Google", bn: "Google দিয়ে লগইন" },
     { href: "/contact", en: "Contact support", bn: "সাপোর্টে যোগাযোগ" },
     { href: "/sell", en: "Sell on HowaBazar", bn: "হাওয়াবাজারে বিক্রি করুন" },
   ];
