@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const detail = await repositories.product.getProductDetail(id).catch(() => null);
   if (!detail) return { title: "Product", robots: { index: false, follow: false } };
   const p = detail.product;
-  const desc = (p.description?.trim() || `Buy ${p.title} online in Bangladesh at ৳${p.price} with Cash on Delivery from Ekanno (একান্ন). সারা বাংলাদেশে ক্যাশ অন ডেলিভারি।`).slice(0, 300);
+  const desc = `${p.description?.trim() || `Buy ${p.title} online in Bangladesh at ৳${p.price}`}. ${p.title} — দাম ৳${p.price}, ক্যাশ অন ডেলিভারিতে সারা বাংলাদেশে ডেলিভারি Ekanno (একান্ন) থেকে। Online shopping BD with Cash on Delivery.`.slice(0, 300);
   const base = pageMetadata({ title: `${p.title} — ৳${p.price}`, description: desc, path: `/product/${id}`, image: p.imageUrl });
   return {
     ...base,

@@ -21,6 +21,9 @@ export function DesktopFooter() {
             <li><Link href="/about" className="hover:underline">About HowaBazar</Link></li>
             <li><Link href="/" className="hover:underline">HowaMall Bangladesh</Link></li>
             <li><Link href="/shop" className="hover:underline">Kushtia Local Stores</Link></li>
+            <li><Link href="/category/all" className="hover:underline">All Categories</Link></li>
+            <li><Link href="/wholesale" className="hover:underline">Wholesale</Link></li>
+            <li><Link href="/faq" className="hover:underline">FAQ</Link></li>
             <li><Link href="/terms" className="hover:underline">Terms &amp; Conditions</Link></li>
           </ul>
         </div>

@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (slug === "all") {
     return pageMetadata({
       title: "All Categories — Online Shopping in Bangladesh",
-      description: "Browse all categories on Ekanno (একান্ন): fashion, electronics, home essentials and more with Cash on Delivery across Bangladesh. সব ক্যাটাগরি এক জায়গায়।",
+      description: "Browse all categories on Ekanno (একান্ন): পাঞ্জাবি, থ্রি পিস, শাড়ি, টি-শার্ট, জুতা, ঘড়ি, মোবাইল এক্সেসরিজ ও সস্তা প্রোডাক্ট — ক্যাশ অন ডেলিভারিতে সারা বাংলাদেশে অনলাইনে কেনাকাটা।",
       path: "/category/all",
     });
   }
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const name = node ? `${node.nameEn}${node.nameBn && node.nameBn !== node.nameEn ? ` (${node.nameBn})` : ""}` : slug.replace(/-/g, " ");
   return pageMetadata({
     title: `${name} — Buy Online in Bangladesh`,
-    description: `Buy ${name} online in Bangladesh from Ekanno (একান্ন) at best prices with Cash on Delivery in all 64 districts.`,
+    description: `${name} কিনুন Ekanno (একান্ন) থেকে — ${name} দাম ও অফার দেখে ক্যাশ অন ডেলিভারিতে সারা বাংলাদেশের ৬৪ জেলায় অর্ডার করুন। Buy ${name} online in Bangladesh with Cash on Delivery.`,
     path: `/category/${slug}`, image: node?.imageUrl,
   });
 }
