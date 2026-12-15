@@ -33,8 +33,38 @@ export default function FaqPage() {
     {
       qEn: "How do I sign in?",
       qBn: "লগইন কীভাবে করব?",
-      aEn: "Tap Continue with Google on the sign-in page — no password needed. New accounts are created automatically.",
-      aBn: "সাইন ইন পেজে Continue with Google চাপুন — পাসওয়ার্ড লাগবে না। নতুন অ্যাকাউন্ট নিজে থেকেই তৈরি হবে।",
+      aEn: "Tap Continue with Google or Continue with Facebook on the sign-in page — no password needed. New accounts are created automatically.",
+      aBn: "সাইন ইন পেজে Continue with Google বা Continue with Facebook চাপুন — পাসওয়ার্ড লাগবে না। নতুন অ্যাকাউন্ট নিজে থেকেই তৈরি হবে।",
+    },
+    {
+      qEn: "Is Cash on Delivery available?",
+      qBn: "ক্যাশ অন ডেলিভারি আছে কি?",
+      aEn: "Yes, Cash on Delivery is available across all 64 districts of Bangladesh. Pay when you receive your product.",
+      aBn: "হ্যাঁ, সারা বাংলাদেশের ৬৪ জেলায় ক্যাশ অন ডেলিভারি আছে। পণ্য হাতে পেয়ে টাকা পরিশোধ করুন।",
+    },
+    {
+      qEn: "Do you deliver to Kushtia?",
+      qBn: "কুষ্টিয়ায় ডেলিভারি পাব কি?",
+      aEn: "Yes, Ekanno is based in Kushtia and delivers in Kushtia and all other districts. Outside Dhaka standard delivery is 2-4 days, charge 120 BDT.",
+      aBn: "হ্যাঁ, একান্ন কুষ্টিয়া থেকে পরিচালিত এবং কুষ্টিয়াসহ সব জেলায় ডেলিভারি দেয়। ঢাকার বাইরে স্ট্যান্ডার্ড ডেলিভারি ২-৪ দিন, চার্জ ৳১২০।",
+    },
+    {
+      qEn: "Can I buy wholesale?",
+      qBn: "পাইকারি কিনতে পারব কি?",
+      aEn: "Yes, visit the Wholesale section on Ekanno for wholesale products and prices for shops and resellers across Bangladesh.",
+      aBn: "হ্যাঁ, একান্নের Wholesale অংশে দোকান ও রিসেলারদের জন্য পাইকারি পণ্য ও দাম দেখতে পারবেন।",
+    },
+    {
+      qEn: "Can I open a vendor shop?",
+      qBn: "আমি কি vendor shop খুলতে পারব?",
+      aEn: "Yes, sellers in Bangladesh can open a vendor shop on Ekanno and sell with Cash on Delivery. Tap Sell to apply.",
+      aBn: "হ্যাঁ, বাংলাদেশের বিক্রেতারা একান্নে vendor shop খুলে ক্যাশ অন ডেলিভারিতে বিক্রি করতে পারবেন। Sell অপশন থেকে আবেদন করুন।",
+    },
+    {
+      qEn: "Where can I buy cheap products online in Bangladesh?",
+      qBn: "সস্তা প্রোডাক্ট অনলাইনে কোথায় কিনব?",
+      aEn: "On Ekanno (ekanno.com) you can shop fashion, electronics and daily essentials from local vendor shops with Cash on Delivery across Bangladesh.",
+      aBn: "একান্নে (ekanno.com) স্থানীয় vendor shop থেকে ফ্যাশন, ইলেকট্রনিক্স ও নিত্যপ্রয়োজনীয় সস্তা প্রোডাক্ট ক্যাশ অন ডেলিভারিতে কিনতে পারবেন।",
     },
   ];
   return (

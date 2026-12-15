@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { pageMetadata } from "@/core/seo";
+import { pageMetadata, breadcrumbJsonLd, jsonLdScript, SITE_URL } from "@/core/seo";
 import { repositories } from "@/infrastructure/RepositoryProvider";
 import { FALLBACK_CATEGORIES } from "@/core/utils/fallbackShowcase";
 import { ProductCardMobile } from "@/components/mall/home/ProductCardMobile";
@@ -19,16 +19,23 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (slug === "all") {
     return pageMetadata({
       title: "All Categories — Online Shopping in Bangladesh",
-      description: "Browse all categories on Ekanno (একান্ন): fashion, electronics, home essentials and more with Cash on Delivery across Bangladesh. সব ক্যাটাগরি এক জায়গায়।",
+      description: "Browse all categories on Ekanno (একান্ন): পাঞ্জাবি, থ্রি পিস, শাড়ি, টি-শার্ট, জুতা, ঘড়ি, মোবাইল এক্সেসরিজ ও সস্তা প্রোডাক্ট — ক্যাশ অন ডেলিভারিতে সারা বাংলাদেশে অনলাইনে কেনাকাটা।",
       path: "/category/all",
     });
   }
   const nodes = await repositories.category.getAll().catch(() => []);
   const node = nodes.find((n) => n.slug === slug);
   const name = node ? `${node.nameEn}${node.nameBn && node.nameBn !== node.nameEn ? ` (${node.nameBn})` : ""}` : slug.replace(/-/g, " ");
+  const banglish = slug.replace(/[-_]/g, " ");
   return pageMetadata({
+    keywords: [
+      name, node?.nameEn ?? banglish, node?.nameBn ?? banglish, banglish,
+      `${node?.nameBn ?? banglish} দাম`, `${banglish} price in Bangladesh`,
+      `${banglish} online Bangladesh`, `${node?.nameBn ?? banglish} কেনাকাটা`,
+      "ক্যাশ অন ডেলিভারি", "online shopping Bangladesh", "Ekanno", "একান্ন",
+    ],
     title: `${name} — Buy Online in Bangladesh`,
-    description: `Buy ${name} online in Bangladesh from Ekanno (একান্ন) at best prices with Cash on Delivery in all 64 districts.`,
+    description: `${name} কিনুন Ekanno (একান্ন) থেকে — ${name} দাম ও অফার দেখে ক্যাশ অন ডেলিভারিতে সারা বাংলাদেশের ৬৪ জেলায় অর্ডার করুন। Buy ${name} online in Bangladesh with Cash on Delivery.`,
     path: `/category/${slug}`, image: node?.imageUrl,
   });
 }
@@ -71,7 +78,21 @@ export default async function CategoryPage({
             children: [],
           }));
 
-    return <ShajgojCategoryView sections={sections} />;
+    const allLd = {
+      "@context": "https://schema.org", "@type": "ItemList",
+      name: "All Categories — Ekanno একান্ন",
+      itemListElement: allNodes.slice(0, 100).map((c, i) => ({
+        "@type": "ListItem", position: i + 1, name: c.nameBn || c.nameEn,
+        url: `${SITE_URL}/category/${c.slug}`,
+      })),
+    };
+    return (
+      <>
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(allLd)} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(breadcrumbJsonLd([{ name: "Ekanno একান্ন", path: "/" }, { name: "All Categories", path: "/category/all" }]))} />
+        <ShajgojCategoryView sections={sections} />
+      </>
+    );
   }
 
   const [children, subtree] = await Promise.all([
@@ -102,8 +123,27 @@ export default async function CategoryPage({
 
   const displayName = slug.replace(/_/g, " ");
 
+  const catName = currentNode ? `${currentNode.nameEn}${currentNode.nameBn && currentNode.nameBn !== currentNode.nameEn ? ` (${currentNode.nameBn})` : ""}` : displayName;
+  const itemListLd = {
+    "@context": "https://schema.org", "@type": "ItemList",
+    name: `${catName} — Ekanno একান্ন`,
+    itemListElement: products.slice(0, 48).map((pr, i) => ({
+      "@type": "ListItem", position: i + 1, name: pr.title,
+      url: `${SITE_URL}/product/${pr.id}`,
+    })),
+  };
+  const parentNode = currentNode?.parentSlug ? allNodes.find((n) => n.slug === currentNode.parentSlug) : null;
+  const crumbs = [
+    { name: "Ekanno একান্ন", path: "/" },
+    { name: "All Categories", path: "/category/all" },
+    ...(parentNode ? [{ name: parentNode.nameEn, path: `/category/${parentNode.slug}` }] : []),
+    { name: catName, path: `/category/${slug}` },
+  ];
+
   return (
     <SafeBoundary>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(itemListLd)} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(breadcrumbJsonLd(crumbs))} />
       {/* ───── DESKTOP VIEW (Amazon Results + Top Visual Subcategory Strip + Sidebar) ───── */}
       <div className="hidden lg:block">
         <AmazonResultsView
