@@ -37,7 +37,7 @@ export default function CouponsPage() {
       </div>
       <div className="rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-3 text-center text-[13px] font-extrabold text-white">✦ Collect Vouchers For More Discounts ✦</div>
       <div className="grid grid-cols-4 gap-2">
-        {[["max","Voucher Max"],["shipping","Free Shipping"],["payment","Payment Voucher"],["bkash","bKash Vouchers"]].map(([k,label]) => (
+        {([["max","Voucher Max"],["shipping","Free Shipping"],["payment","Payment Voucher"],["bkash","bKash Vouchers"]] as const).map(([k,label]) => (
           <button key={k} type="button" onClick={() => setTab(k)} className={`rounded-xl border bg-white px-1 py-2.5 text-[11px] font-extrabold leading-tight ${tab===k?"border-[#E91E63] text-[#E91E63]":"border-gray-200 text-gray-800"}`}>{label}</button>
         ))}
       </div>

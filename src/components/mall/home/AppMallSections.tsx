@@ -229,7 +229,7 @@ export function AppMallSections({
         </div>
         <div className="mt-2 flex items-center justify-between rounded-xl bg-pink-50 px-3 py-2 text-[12px] font-extrabold"><span className="flex items-center gap-1 text-[#E91E63]"><Zap className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />{pick("Limited-time offer", "সীমিত সময়ের অফার")}</span><span className="text-rose-800">{pick("Extra discount", "বাড়তি ছাড়")}</span></div>
         <div className="mt-1 flex gap-4 overflow-x-auto no-scrollbar bg-white px-3 pt-2 text-[13px] font-bold text-gray-600">
-          {[["All","/flash-deals"],["BestSale","/top-rankings"],["Man","/category/man"],["Woman","/category/woman"],["Kids","/category/kids"],["Shoes","/category/shoes"],["Beauty","/category/beauty"]].map(([label,href],i)=>(
+          {([["All","/flash-deals"],["BestSale","/top-rankings"],["Man","/category/man"],["Woman","/category/woman"],["Kids","/category/kids"],["Shoes","/category/shoes"],["Beauty","/category/beauty"]] as const).map(([label,href],i)=>(
             <Link key={label} href={href} className={`shrink-0 pb-2 ${i===0?"border-b-[3px] border-[#E91E63] text-[#E91E63]":""}`}>{label}</Link>
           ))}
         </div>
