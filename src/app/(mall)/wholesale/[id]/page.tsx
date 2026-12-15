@@ -10,6 +10,12 @@ import type { WholesaleProductItem } from "@/components/mall/wholesale/Wholesale
 // Public catalogue data: ISR cache so repeat visits/prefetch are instant.
 export const revalidate = 60;
 
+// Empty params + dynamicParams (default) enables on-demand ISR caching
+// for detail pages visited/prefetched at runtime.
+export function generateStaticParams() {
+  return [];
+}
+
 export default async function WholesaleProductDetailPage({
   params,
 }: {
