@@ -7,6 +7,9 @@ import {
 } from "@/components/mall/wholesale/WholesaleProductDetailView";
 import type { WholesaleProductItem } from "@/components/mall/wholesale/WholesaleHubView";
 
+// Public catalogue data: ISR cache so repeat visits/prefetch are instant.
+export const revalidate = 60;
+
 export default async function WholesaleProductDetailPage({
   params,
 }: {
