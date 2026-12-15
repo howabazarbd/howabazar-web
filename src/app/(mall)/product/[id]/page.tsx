@@ -50,7 +50,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     "@context": "https://schema.org", "@type": "Product",
     name: p.title,
     description: p.description?.trim() || `Buy ${p.title} online in Bangladesh with Cash on Delivery from Ekanno (একান্ন).`,
-    image: images.length ? images : p.imageUrl ? [p.imageUrl] : [`${SITE_URL}/ekanno-logo.svg`],
+    image: images.length ? images : p.imageUrl ? [p.imageUrl] : [`${SITE_URL}/og-image`],
     sku: id, url: `${SITE_URL}/product/${id}`,
     brand: { "@type": "Brand", name: "Ekanno" },
     offers: {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 export const SITE_URL = "https://ekanno.com";
 export const SITE_NAME = "Ekanno";
+export const OG_IMAGE = "/og-image";
 export const SITE_TITLE = "Ekanno (একান্ন) | Online Shopping Mall, Marketplace & Wholesale in Bangladesh";
 export const SITE_DESCRIPTION =
   "Ekanno (একান্ন) — Bangladesh's online shopping mall from Kushtia. Shop fashion, electronics & daily essentials, buy-sell on the Marketplace, connect on TansonBook social, order wholesale, and shop from local vendor stores with Cash on Delivery across all 64 districts. একান্নে ক্যাশ অন ডেলিভারিতে সারা বাংলাদেশে কেনাকাটা করুন।";
@@ -19,7 +20,7 @@ export function pageMetadata(opts: {
   image?: string | null; type?: "website" | "article";
 }): Metadata {
   const url = `${SITE_URL}${opts.path}`;
-  const images = opts.image ? [{ url: opts.image, alt: opts.title }] : [{ url: "/ekanno-logo.svg", width: 1690, height: 306, alt: "Ekanno একান্ন" }];
+  const images = opts.image ? [{ url: opts.image, alt: opts.title }] : [{ url: OG_IMAGE, width: 1200, height: 630, alt: "Ekanno — Mall, Marketplace, Social, Wholesale", type: "image/png" }];
   return {
     title: opts.title,
     description: opts.description,
