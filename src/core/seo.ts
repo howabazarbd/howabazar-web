@@ -23,14 +23,14 @@ export const SITE_KEYWORDS = [
 
 export function pageMetadata(opts: {
   title: string; description: string; path: string;
-  image?: string | null; type?: "website" | "article";
+  image?: string | null; type?: "website" | "article"; keywords?: string[];
 }): Metadata {
   const url = `${SITE_URL}${opts.path}`;
   const images = opts.image ? [{ url: opts.image, alt: opts.title }] : [{ url: OG_IMAGE, width: 1200, height: 630, alt: "Ekanno — Mall, Marketplace, Social, Wholesale", type: "image/png" }];
   return {
     title: opts.title,
     description: opts.description,
-    keywords: SITE_KEYWORDS,
+    keywords: opts.keywords ?? SITE_KEYWORDS,
     alternates: { canonical: url, languages: { "bn-BD": url, en: url, "x-default": url } },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
     openGraph: {
