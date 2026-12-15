@@ -45,11 +45,13 @@ export const AmazonDealsDesktop = memo(function AmazonDealsDesktop({
   pageTitle,
   pageSubtitle,
   defaultFilter = "all",
+  hideMobileHeader = false,
 }: {
   products: MallProduct[];
   pageTitle: string;
   pageSubtitle: string;
   defaultFilter?: string;
+  hideMobileHeader?: boolean;
 }) {
   const { lang, pick } = useTranslation();
   const [filter, setFilter] = useState(defaultFilter);
@@ -400,10 +402,10 @@ export const AmazonDealsDesktop = memo(function AmazonDealsDesktop({
 
       {/* ───── MOBILE VIEW (Clean 2-Column Mobile Grid) ───── */}
       <div className="lg:hidden px-3 py-4">
-        <div className="mb-3 rounded-2xl bg-gradient-to-r from-brand-red to-orange-500 p-4 text-white">
+        {!hideMobileHeader && (<div className="mb-3 rounded-2xl bg-gradient-to-r from-brand-red to-orange-500 p-4 text-white">
           <h1 className="text-lg font-black">{pageTitle}</h1>
           <p className="text-[11px] text-white/90 mt-0.5">{pageSubtitle}</p>
-        </div>
+        </div>)}
         <div className="grid grid-cols-2 gap-2">
           {products.map((p) => (
             <ProductCardMobile key={p.id} product={p} />

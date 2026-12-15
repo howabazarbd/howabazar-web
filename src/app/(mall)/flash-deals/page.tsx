@@ -22,6 +22,7 @@ export default async function FlashDealsPage() {
         pageTitle="⚡ Flash Sale & Limited Time Offers"
         pageSubtitle="Biggest Discounts Live Now • Express Delivery in Kushtia & Nationwide COD"
         defaultFilter="all"
+        hideMobileHeader
       />
     </SafeBoundary>
   );
