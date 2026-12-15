@@ -7,6 +7,11 @@ import { filterRetailVisible } from "@/core/utils/retailVisibility";
 import { SupabaseCategoryRepo } from "./SupabaseCategoryRepo";
 import { SupabaseProductRepo } from "./SupabaseProductRepo";
 
+function rebrandTitle(title: string | null): string | null {
+  if (!title) return title;
+  return title.replace(/HowaMall|HowaBazar|Howa Mall/g, "Ekanno").replace(/হাওয়ামল|হাওয়ামল|হাওয়াবাজার|হাওয়াবাজার/g, "একান্ন");
+}
+
 function defaultTabBanners(slug: string): MallBanner[] {
   return [1, 2, 3, 4, 5].map((i) => ({
     id: `auto_banner_${slug}_${i}`,
@@ -110,7 +115,7 @@ export class SupabaseHomeRepo implements HomePort {
         .map((b) => ({
           id: String(b.id),
           imageUrl: (b.image_url as string | null) ?? null,
-          title: (b.title as string | null) ?? null,
+          title: rebrandTitle((b.title as string | null) ?? null),
           actionType: (b.action_type as string | null) ?? null,
           actionValue: (b.action_value as string | null) ?? null,
         }));
@@ -135,7 +140,7 @@ export class SupabaseHomeRepo implements HomePort {
       return {
         id: sid,
         type: (s.type as MallSection["type"]) ?? "product_grid",
-        title: (s.title as string | null) ?? null,
+        title: rebrandTitle((s.title as string | null) ?? null),
         columns: Number(s.columns ?? 5),
         endsAt: (s.ends_at as string | null) ?? null,
         actionType: (s.action_type as string | null) ?? null,
