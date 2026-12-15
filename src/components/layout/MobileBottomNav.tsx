@@ -22,7 +22,7 @@ export function MobileBottomNav() {
           const Icon = item.icon;
           return (
             <Link key={item.href} href={item.href} className={`flex flex-col items-center justify-center gap-1 py-1 px-0.5 ${active ? "text-brand-red" : "text-gray-500"}`}>
-              <Icon className="h-5 w-5 shrink-0" />
+              <Icon className={`h-5 w-5 shrink-0 ${active ? "ek-nav-active" : ""}`} />
               <span className={`truncate max-w-full text-[10px] leading-tight ${active ? "font-bold" : "font-medium"}`}>{item.label}</span>
               <span className={`h-0.5 w-5 rounded ${active ? "bg-brand-red" : "bg-transparent"}`} />
             </Link>

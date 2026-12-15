@@ -17,7 +17,7 @@ export function ProductCardMobile({ product }: { product: MallProduct }) {
   const [added, setAdded] = useState(false);
   const save = product.oldPrice && product.oldPrice > product.price ? product.oldPrice - product.price : null;
   return (
-    <Link prefetch href={`/product/${product.id}`} className="flex flex-col overflow-hidden rounded-xl bg-white shadow-sm">
+    <Link prefetch href={`/product/${product.id}`} className="ek-card flex flex-col overflow-hidden rounded-xl bg-white shadow-sm">
       <div className="relative aspect-[0.84] w-full bg-gray-100">
         <LazyWebPImage src={product.imageUrl} alt={product.title} fill sizes="(max-width: 768px) 50vw, 200px" className="object-cover" />
         {(product.discountPercent || product.isCombo) && (
@@ -28,7 +28,7 @@ export function ProductCardMobile({ product }: { product: MallProduct }) {
         <button type="button" aria-label="Wishlist" onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleWish(product); }} className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 shadow">
           <Heart className={`h-4 w-4 ${wished ? "fill-brand-red text-brand-red" : "text-gray-500"}`} />
         </button>
-        <button type="button" aria-label="Add to cart" onClick={(e) => { e.preventDefault(); e.stopPropagation(); addItem({ productId: product.id, variantId: null, title: product.title, imageUrl: product.imageUrl, variantLabel: null, unitPrice: product.price, quantity: 1, maxQuantity: 10, vendorId: product.vendorId ?? null }); setAdded(true); setTimeout(() => setAdded(false), 1200); }} className={`absolute bottom-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-lg shadow ${added ? "bg-emerald-600 text-white" : "bg-white text-gray-800"}`}>
+        <button type="button" aria-label="Add to cart" onClick={(e) => { e.preventDefault(); e.stopPropagation(); addItem({ productId: product.id, variantId: null, title: product.title, imageUrl: product.imageUrl, variantLabel: null, unitPrice: product.price, quantity: 1, maxQuantity: 10, vendorId: product.vendorId ?? null }); setAdded(true); setTimeout(() => setAdded(false), 1200); }} className={`absolute bottom-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-lg shadow ${added ? "ek-pop bg-emerald-600 text-white" : "bg-white text-gray-800"}`}>
           {added ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
         </button>
       </div>

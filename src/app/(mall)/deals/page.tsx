@@ -1,6 +1,7 @@
 import { repositories } from "@/infrastructure/RepositoryProvider";
 import { AmazonDealsDesktop } from "@/components/mall/deals/AmazonDealsDesktop";
 import { SafeBoundary } from "@/components/common/SafeBoundary";
+import { AppMallSections } from "@/components/mall/home/AppMallSections";
 
 export const revalidate = 60;
 
@@ -13,6 +14,7 @@ export default async function DealsPage() {
 
   return (
     <SafeBoundary>
+      <AppMallSections only="mega" products={live} />
       <AmazonDealsDesktop
         products={products}
         pageTitle="🔥 Hot Deals & Mega Sale"
