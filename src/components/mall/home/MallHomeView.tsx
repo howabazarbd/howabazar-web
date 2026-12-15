@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import type { MallTab } from "@/core/domain/mall/Category";
 import type { MallSection } from "@/core/domain/mall/HomeSection";
 import type { MallProduct } from "@/core/domain/mall/Product";
 import { MobileMallHeader } from "@/components/layout/MobileMallHeader";
-import { AmazonDesktopHome } from "./AmazonDesktopHome";
+// Code-split the heavy desktop home so mobile visitors download less JS first.
+const AmazonDesktopHome = dynamic(() =>
+  import("./AmazonDesktopHome").then((m) => m.AmazonDesktopHome)
+);
 import { CategoryCircleStrip } from "./CategoryCircleStrip";
 import { ProductCardMobile } from "./ProductCardMobile";
 import { LazyWebPImage } from "@/components/common/LazyWebPImage";

@@ -25,9 +25,9 @@ export function ProductCardDesktop({ product }: { product: MallProduct }) {
   };
 
   return (
-    <Link href={`/product/${product.id}`} className="group relative flex flex-col rounded-xl bg-white border border-gray-200/80 p-2.5 transition hover:shadow-lg hover:border-gray-300">
+    <Link prefetch href={`/product/${product.id}`} className="group relative flex flex-col rounded-xl bg-white border border-gray-200/80 p-2.5 transition hover:shadow-lg hover:border-gray-300">
       <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-gray-50">
-        <LazyWebPImage src={product.imageUrl} alt={product.title} fill className="object-cover transition duration-300 group-hover:scale-105" />
+        <LazyWebPImage src={product.imageUrl} alt={product.title} fill sizes="(max-width: 768px) 50vw, 260px" className="object-cover transition duration-300 group-hover:scale-105" />
         {(product.isCombo || (product.soldCount ?? 0) >= 500) && (
           <span className={`absolute left-2 top-2 rounded px-2 py-0.5 text-[10px] font-extrabold text-white ${product.isCombo ? "bg-purple-700" : "bg-emerald-800"}`}>
             {product.isCombo ? "COMBO" : t("bestSeller")}

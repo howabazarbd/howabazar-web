@@ -71,6 +71,7 @@ export const LazyWebPImage = memo(function LazyWebPImage({
       width={fill ? undefined : width ?? 400}
       height={fill ? undefined : height ?? 400}
       sizes={sizes}
+      quality={70}
       priority={priority}
       loading={priority ? "eager" : "lazy"}
       decoding="async"

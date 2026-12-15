@@ -9,9 +9,9 @@ export function ProductCardMobile({ product }: { product: MallProduct }) {
   const { pick } = useTranslation();
   const save = product.oldPrice && product.oldPrice > product.price ? product.oldPrice - product.price : null;
   return (
-    <Link href={`/product/${product.id}`} className="flex flex-col overflow-hidden rounded bg-white shadow-sm">
+    <Link prefetch href={`/product/${product.id}`} className="flex flex-col overflow-hidden rounded bg-white shadow-sm">
       <div className="relative aspect-[0.84] w-full bg-gray-100">
-        <LazyWebPImage src={product.imageUrl} alt={product.title} fill className="object-cover" />
+        <LazyWebPImage src={product.imageUrl} alt={product.title} fill sizes="(max-width: 768px) 50vw, 200px" className="object-cover" />
         {(product.discountPercent || product.isCombo) && (
           <div className={`absolute bottom-0 left-0 right-0 px-1.5 py-0.5 text-[9.5px] font-extrabold text-white ${product.isCombo ? "bg-purple-700/90" : "bg-brand-orange/90"}`}>
             {product.isCombo && product.discountPercent ? `⚡ COMBO -${product.discountPercent}%` : product.isCombo ? "⚡ COMBO" : `-${product.discountPercent}%`}

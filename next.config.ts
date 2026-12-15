@@ -15,8 +15,16 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   poweredByHeader: false,
   compress: true,
+  experimental: {
+    optimizePackageImports: ["lucide-react"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
+    // Cap srcset widths at real display sizes (no 3840w card images);
+    // this also shrinks the HTML/RSC payload on listing pages.
+    deviceSizes: [360, 640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [64, 96, 128, 192, 256, 384],
+    qualities: [70, 75],
     minimumCacheTTL: 60 * 60 * 24 * 7,
     remotePatterns: [
       { protocol: "https", hostname: "**.supabase.co" },
@@ -30,6 +38,18 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
           { key: "Service-Worker-Allowed", value: "/" },
+        ],
+      },
+      {
+        source: "/images/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" },
+        ],
+      },
+      {
+        source: "/:file(ekanno-logo.svg|ekanno-icon.svg|manifest.json)",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
         ],
       },
       { source: "/(.*)", headers: securityHeaders },

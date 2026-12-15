@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import { repositories } from "@/infrastructure/RepositoryProvider";
 import { ProductDetailView } from "@/components/mall/product/ProductDetailView";
 
+// Public catalogue data: ISR cache so repeat visits/prefetch are instant.
+export const revalidate = 60;
+
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const detail = await repositories.product.getProductDetail(id).catch(() => null);
