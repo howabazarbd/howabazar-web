@@ -58,7 +58,9 @@ export function DesktopFooter() {
       </div>
 
       <div className="bg-brand-navy py-3.5 text-center text-xs text-gray-400 border-t border-white/10">
-        © {new Date().getFullYear()} HowaBazar &amp; HowaMall.
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/ekanno-logo.svg" alt="Ekanno" width={116} height={40} className="mx-auto mb-2 h-[34px] w-auto rounded-md bg-white px-2 py-1" />
+        © {new Date().getFullYear()} Ekanno.
       </div>
     </footer>
   );

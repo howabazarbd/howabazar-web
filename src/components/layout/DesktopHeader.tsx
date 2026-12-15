@@ -166,18 +166,14 @@ export function DesktopHeader() {
             href="/"
             className="flex items-center gap-2 shrink-0 rounded-sm px-2 py-1 hover:ring-1 hover:ring-white transition"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-red text-sm font-black text-white shadow">
-              HB
-            </span>
-            <div className="leading-none">
-              <div className="text-[20px] font-black tracking-tight">
-                <span className="text-white">howa</span>
-                <span className="text-amber-300">mall</span>
-              </div>
-              <div className="text-[10px] text-emerald-200 font-semibold mt-0.5">
-                by HowaBazar
-              </div>
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/ekanno-logo.svg"
+              alt="Ekanno"
+              width={145}
+              height={50}
+              className="h-[42px] w-auto rounded-md bg-white px-2 py-1"
+            />
           </Link>
 
           <button

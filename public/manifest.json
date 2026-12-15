@@ -1,6 +1,6 @@
 {
-  "name": "HowaMall & HowaBazar",
-  "short_name": "HowaMall",
+  "name": "Ekanno",
+  "short_name": "Ekanno",
   "description": "Kushtia & Bangladesh's Multi-Vendor Online Shopping Mall",
   "start_url": "/",
   "display": "standalone",
@@ -8,14 +8,10 @@
   "theme_color": "#C8102E",
   "icons": [
     {
-      "src": "/images/mall/howabazar_logo.webp",
-      "sizes": "192x192",
-      "type": "image/webp"
-    },
-    {
-      "src": "/images/mall/howabazar_logo.webp",
-      "sizes": "512x512",
-      "type": "image/webp"
+      "src": "/ekanno-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }

@@ -262,7 +262,7 @@ export const LOCAL_MALL_IMAGES: Record<string, string> = {
   "combo_package": "/images/mall/combo_package.webp",
   "cow_banner": "/images/mall/cow_banner.webp",
   "flash_deals": "/images/mall/flash_deals.webp",
-  "howabazar_logo": "/images/mall/howabazar_logo.webp",
+  "howabazar_logo": "/ekanno-icon.svg",
   "ic_agriculture": "/images/mall/ic_agriculture.webp",
   "ic_beauty": "/images/mall/ic_beauty.webp",
   "ic_education": "/images/mall/ic_education.webp",
