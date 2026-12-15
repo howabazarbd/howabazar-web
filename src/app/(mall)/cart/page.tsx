@@ -26,7 +26,7 @@ export default function CartPage() {
             <div className="text-7xl select-none">🛒</div>
             <div>
               <h1 className="text-2xl font-bold text-gray-900">
-                {pick("Your HowaMall Cart is empty.", "আপনার হাওয়ামল কার্ট খালি।")}
+                {pick("Your Ekanno Cart is empty.", "আপনার একান্ন কার্ট খালি।")}
               </h1>
               <p className="mt-1 text-sm text-gray-600">
                 {pick("Explore today's deals, combo packs, and thousands of local products.", "আজকের ডিল ও সেরা কম্বো প্যাক দেখতে শপিং শুরু করুন।")}

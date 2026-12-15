@@ -178,7 +178,7 @@ export function WholesaleHubView({
           <Link href="/" className="shrink-0 flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 hover:bg-white/20">
             <Package className="h-4 w-4 text-amber-300" />
             <span className="text-xs lg:text-sm font-black tracking-tight">
-              Howa<span className="text-amber-300">Wholesale</span>
+              Ekanno <span className="text-amber-300">Wholesale</span>
             </span>
           </Link>
 
@@ -694,7 +694,7 @@ export function WholesaleHubView({
         </Link>
         <Link href="/" className="flex flex-col items-center text-gray-600">
           <Home className="h-5 w-5" />
-          <span>{pick("Retail Mall", "হাওয়ামল")}</span>
+          <span>{pick("Retail Mall", "একান্ন")}</span>
         </Link>
       </nav>
     </div>

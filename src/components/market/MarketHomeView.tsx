@@ -32,13 +32,13 @@ export function MarketHomeView({ categories, ads }: { categories: MarketCategory
       {/* Exact Android HomeScreen.kt Banner + Floating Search Pill */}
       <div className="mx-auto max-w-[1280px]">
         <div className="relative aspect-[16/9] lg:aspect-[3/1] w-full overflow-hidden bg-sky-900 lg:rounded-b-2xl">
-          <LazyWebPImage src={MARKET_BANNERS[bannerIdx]} alt="HowaBazar Market" fill priority className="object-cover" />
+          <LazyWebPImage src={MARKET_BANNERS[bannerIdx]} alt="Ekanno Market" fill priority className="object-cover" />
           <div className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-white/50 backdrop-blur px-2 py-1">
             <Link href="/account" className="p-1 text-blue-700"><Bell className="h-4 w-4" /></Link>
             <Link href="/account/wishlist" className="p-1 text-blue-700"><Heart className="h-4 w-4" /></Link>
           </div>
           <Link href="/" className="lg:hidden absolute top-3 right-3 rounded-full bg-brand-red px-3 py-1 text-[11px] font-extrabold text-white shadow">
-            {pick("HowaMall ›", "হাওয়ামল ›")}
+            {pick("Ekanno ›", "একান্ন ›")}
           </Link>
         </div>
 

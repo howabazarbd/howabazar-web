@@ -1,8 +1,8 @@
 export type AppLang = "en" | "bn";
 
 export const DICTIONARY: Record<string, { en: string; bn: string }> = {
-  howamall: { en: "HowaMall", bn: "হাওয়ামল" },
-  howamarket: { en: "HowaMarket", bn: "হাওয়ামার্কেট" },
+  howamall: { en: "Ekanno", bn: "একান্ন" },
+  howamarket: { en: "Ekanno Market", bn: "একান্ন মার্কেট" },
   deliverTo: { en: "Deliver to", bn: "ডেলিভারি এলাকা" },
   searchPlaceholder: { en: "Search products, combos & shops in Kushtia & BD...", bn: "কুষ্টিয়া ও সারাদেশে পণ্য, কম্বো বা দোকান খুঁজুন..." },
   allCategories: { en: "All Categories", bn: "সব ক্যাটাগরি" },
@@ -12,7 +12,7 @@ export const DICTIONARY: Record<string, { en: string; bn: string }> = {
   comboZone: { en: "Combo Zone", bn: "কম্বো জোন" },
   officialStores: { en: "Official Stores", bn: "অফিশিয়াল স্টোর" },
   trendingReels: { en: "Trending Reels", bn: "ট্রেন্ডিং রিলস" },
-  sellOnHowa: { en: "Sell on HowaMall", bn: "দোকান খুলুন" },
+  sellOnHowa: { en: "Sell on Ekanno", bn: "দোকান খুলুন" },
   seeAll: { en: "See All", bn: "সব দেখুন" },
   shopDeals: { en: "Shop deals", bn: "ডিল দেখুন" },
   justForYou: { en: "Just For You", bn: "আপনার জন্য" },

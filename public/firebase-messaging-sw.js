@@ -50,7 +50,7 @@ if (cfg.apiKey && cfg.projectId && cfg.messagingSenderId && cfg.appId) {
   messaging.onBackgroundMessage((payload) => {
     const n = payload.notification || {};
     const d = payload.data || {};
-    const title = n.title || d.title || "HowaMall";
+    const title = n.title || d.title || "Ekanno";
     const body = n.body || d.message || "";
     const link = (payload.fcmOptions && payload.fcmOptions.link) || resolveTargetLink(d);
 

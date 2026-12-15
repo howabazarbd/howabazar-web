@@ -66,7 +66,7 @@ export const LazyWebPImage = memo(function LazyWebPImage({
   return (
     <Image
       src={displaySrc}
-      alt={alt || "HowaMall"}
+      alt={alt || "Ekanno"}
       fill={fill}
       width={fill ? undefined : width ?? 400}
       height={fill ? undefined : height ?? 400}

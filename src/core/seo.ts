@@ -51,7 +51,7 @@ export const organizationJsonLd = {
   "@graph": [
     {
       "@type": "Organization", "@id": `${SITE_URL}/#organization`,
-      name: "Ekanno", alternateName: ["একান্ন", "Ekanno Ltd", "HowaBazar"],
+      name: "Ekanno", alternateName: ["একান্ন", "Ekanno Ltd", "ekanno.com"],
       url: SITE_URL, logo: `${SITE_URL}/ekanno-icon.svg`,
       description: SITE_DESCRIPTION,
       email: "support@ekanno.com",

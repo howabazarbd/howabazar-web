@@ -202,7 +202,7 @@ export function WholesaleProductDetailView({
           <div className="flex w-full items-center justify-between px-6 py-2 text-xs">
             <div className="flex items-center gap-3">
               <span className="font-bold text-gray-900">
-                {pick("Verified HowaMall Factory Wholesale", "ভেরিফাইড হাওয়ামল ফ্যাক্টরি হোলসেল")}
+                {pick("Verified Ekanno Factory Wholesale", "ভেরিফাইড একান্ন ফ্যাক্টরি হোলসেল")}
               </span>
               <span className="rounded bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
                 {pick(`Direct Bulk Price • MOQ: ${p.wholesale_min_qty} ${p.wholesale_unit}`, `সরাসরি পাইকারি রেট • ন্যূনতম ${p.wholesale_min_qty} ${p.wholesale_unit}`)}
@@ -386,7 +386,7 @@ export function WholesaleProductDetailView({
 
               <div className="mt-2 flex items-center gap-2">
                 <span className="inline-flex items-center rounded bg-[#232F3E] px-2.5 py-0.5 text-[11px] font-bold text-white">
-                  HowaMall <span className="ml-1 text-[#FF9900]">Wholesale</span>
+                  Ekanno <span className="ml-1 text-[#FF9900]">Wholesale</span>
                 </span>
                 <span className="rounded bg-emerald-700 px-2 py-0.5 text-[11px] font-bold text-white">
                   MOQ: {p.wholesale_min_qty} {p.wholesale_unit}
@@ -693,7 +693,7 @@ export function WholesaleProductDetailView({
 
             <div className="grid grid-cols-2 gap-y-1.5 pt-2 text-[11px] text-gray-600 border-t border-gray-200">
               <span>{pick("Ships from", "পাঠাবে")}</span>
-              <span className="font-medium text-gray-900">HowaBazar Bulk</span>
+              <span className="font-medium text-gray-900">Ekanno Bulk</span>
 
               <span>{pick("Sold by", "বিক্রেতা")}</span>
               <Link

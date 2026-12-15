@@ -221,7 +221,7 @@ export function ProductDetailView({ detail, related, reviews }: Props) {
                 <span className="rounded bg-purple-100 px-2 py-0.5 text-[10px] font-extrabold italic text-purple-700">
                   {p.isCombo ? "Combo" : "Trends"}
                 </span>
-                <span className="text-xs font-semibold text-gray-500">HowaMall Choice</span>
+                <span className="text-xs font-semibold text-gray-500">Ekanno Choice</span>
               </div>
 
               <h1 className="mt-2 text-base font-bold text-gray-900 leading-snug">{p.title}</h1>

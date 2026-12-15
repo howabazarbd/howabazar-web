@@ -21,7 +21,7 @@ export function ProductCardMobile({ product }: { product: MallProduct }) {
       <div className="p-1.5">
         <div className="mb-1 flex items-center gap-1">
           <span className="rounded bg-purple-100 px-1 py-0.5 text-[9px] font-extrabold italic text-purple-700">{product.isCombo ? pick("Combo", "কম্বো") : pick("Trends", "ট্রেন্ডস")}</span>
-          <span className="rounded bg-gray-100 px-1 py-0.5 text-[9px] text-gray-600">{pick("HowaMall ›", "হাওয়ামল ›")}</span>
+          <span className="rounded bg-gray-100 px-1 py-0.5 text-[9px] text-gray-600">{pick("Ekanno ›", "একান্ন ›")}</span>
         </div>
         <h3 className="truncate text-[11.5px] text-gray-900">{product.title}</h3>
         <p className="mt-0.5 truncate text-[10px] font-medium text-amber-700">{save ? pick(`🔥 Save ${formatTaka(save)}`, `🔥 সাশ্রয় ${formatTaka(save)}`) : pick("✨ Trending New Arrival", "✨ নতুন ট্রেন্ডিং কালেকশন")}</p>

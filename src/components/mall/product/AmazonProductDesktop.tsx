@@ -133,8 +133,8 @@ export const AmazonProductDesktop = memo(function AmazonProductDesktop({
           <div className="flex items-center gap-3">
             <span className="font-bold text-gray-900">
               {p.isCombo
-                ? pick("HowaMall Super Value Combo Collection", "হাওয়ামল সুপার ভ্যালু কম্বো কালেকশন")
-                : pick("Verified HowaMall Official Selection", "ভেরিফাইড হাওয়ামল অফিসিয়াল সিলেকশন")}
+                ? pick("Ekanno Super Value Combo Collection", "একান্ন সুপার ভ্যালু কম্বো কালেকশন")
+                : pick("Verified Ekanno Official Selection", "ভেরিফাইড একান্ন অফিসিয়াল সিলেকশন")}
             </span>
             <span className="rounded bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
               {pick("100% Authentic • Fast COD", "১০০% আসল • দ্রুত ক্যাশ অন ডেলিভারি")}
@@ -283,7 +283,7 @@ export const AmazonProductDesktop = memo(function AmazonProductDesktop({
               href={p.vendorId ? `/shop/${p.vendorId}` : "/shop"}
               className="mt-1 inline-block text-xs font-medium text-[#007185] hover:underline"
             >
-              {pick("Visit the HowaMall Official Store", "হাওয়ামল অফিসিয়াল স্টোর ভিজিট করুন")}
+              {pick("Visit the Ekanno Official Store", "একান্ন অফিসিয়াল স্টোর ভিজিট করুন")}
             </Link>
 
             <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
@@ -312,7 +312,7 @@ export const AmazonProductDesktop = memo(function AmazonProductDesktop({
 
             <div className="mt-2 flex items-center gap-2">
               <span className="inline-flex items-center rounded bg-[#232F3E] px-2.5 py-0.5 text-[11px] font-bold text-white">
-                HowaMall&apos;s <span className="ml-1 text-[#FF9900]">Choice</span>
+                Ekanno&apos;s <span className="ml-1 text-[#FF9900]">Choice</span>
               </span>
               {p.isCombo && (
                 <span className="rounded bg-purple-700 px-2 py-0.5 text-[11px] font-bold text-white">
@@ -457,7 +457,7 @@ export const AmazonProductDesktop = memo(function AmazonProductDesktop({
               </button>
               {openSection === "highlights" && (
                 <ul className="pb-3 pl-4 list-disc space-y-1.5 text-xs text-gray-700">
-                  <li>{pick("100% Authentic & Quality Checked by HowaMall", "১০০% আসল এবং হাওয়ামল কোয়ালিটি চেকড পণ্য")}</li>
+                  <li>{pick("100% Authentic & Quality Checked by Ekanno", "১০০% আসল এবং একান্ন কোয়ালিটি চেকড পণ্য")}</li>
                   <li>{pick("Express Delivery in Dhaka (6-12 hours) & fast shipping all over Bangladesh", "ঢাকায় এক্সপ্রেস ডেলিভারি (৬-১২ ঘণ্টা) ও সারা বাংলাদেশে দ্রুত হোম ডেলিভারি")}</li>
                   <li>{pick("Easy 7-Day Return & Replacement Guarantee", "৭ দিনের সহজ রিটার্ন ও রিপ্লেসমেন্ট গ্যারান্টি")}</li>
                   <li>{pick("Cash on Delivery (COD) available nationwide", "সারা দেশে ক্যাশ অন ডেলিভারি সুবিধা")}</li>
@@ -588,14 +588,14 @@ export const AmazonProductDesktop = memo(function AmazonProductDesktop({
 
           <div className="grid grid-cols-2 gap-y-1.5 pt-2 text-[11px] text-gray-600 border-t border-gray-200">
             <span>{pick("Ships from", "পাঠাবে")}</span>
-            <span className="font-medium text-gray-900">HowaBazar Express</span>
+            <span className="font-medium text-gray-900">Ekanno Express</span>
 
             <span>{pick("Sold by", "বিক্রেতা")}</span>
             <Link
               href={p.vendorId ? `/shop/${p.vendorId}` : "/shop"}
               className="font-medium text-[#007185] hover:underline truncate"
             >
-              HowaMall Verified
+              Ekanno Verified
             </Link>
 
             <span>{pick("Returns", "রিটার্ন")}</span>
@@ -637,7 +637,7 @@ export const AmazonProductDesktop = memo(function AmazonProductDesktop({
               {pick("Products related to this item", "এই পণ্যের সাথে সম্পর্কিত আরও পণ্য")}
             </h2>
             <span className="text-xs text-gray-500">
-              {pick("HowaMall Recommendations", "হাওয়ামল রেকমেন্ডেশন")}
+              {pick("Ekanno Recommendations", "একান্ন রেকমেন্ডেশন")}
             </span>
           </div>
 
@@ -690,7 +690,7 @@ export const AmazonProductDesktop = memo(function AmazonProductDesktop({
                   )}
                   {idx % 3 === 0 && (
                     <span className="mt-1 inline-block w-fit rounded bg-[#232F3E] px-1.5 py-0.5 text-[10px] font-bold text-white">
-                      HowaMall&apos;s <span className="text-[#FF9900]">Choice</span>
+                      Ekanno&apos;s <span className="text-[#FF9900]">Choice</span>
                     </span>
                   )}
                   <div className="mt-1 flex items-baseline gap-1.5">

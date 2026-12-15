@@ -12,7 +12,7 @@ export default function AccountDeletionPage() {
         <div className="flex items-center justify-between border-b pb-4">
           <div className="flex items-center gap-2">
             <UserX className="h-6 w-6 text-brand-red" />
-            <h1 className="text-xl font-extrabold text-gray-900">{pick("Delete Your HowaBazar Account", "আপনার HowaBazar অ্যাকাউন্ট মুছুন")}</h1>
+            <h1 className="text-xl font-extrabold text-gray-900">{pick("Delete Your Ekanno Account", "আপনার Ekanno অ্যাকাউন্ট মুছুন")}</h1>
           </div>
           <Link href="/" className="text-xs font-bold text-brand-red hover:underline">{pick("Back to Mall", "হোমে ফিরুন")}</Link>
         </div>

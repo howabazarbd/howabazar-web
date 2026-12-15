@@ -111,7 +111,7 @@ export function MallHomeView({
         <LazyWebPImage
           src={currentBanner?.imageUrl ?? `drawable:banner_${selectedTab}_1`}
           fallbackKey={`banner_${selectedTab}_1`}
-          alt="HowaMall Banner"
+          alt="Ekanno Banner"
           fill
           priority
           className="object-cover"

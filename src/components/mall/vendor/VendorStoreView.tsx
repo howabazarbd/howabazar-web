@@ -54,7 +54,7 @@ export function VendorStoreView({ vendor, products }: { vendor: Vendor; products
     const storeUrl =
       typeof window !== "undefined"
         ? `${window.location.origin}/shop/${vendor.id}`
-        : `https://howabazar-web.vercel.app/shop/${vendor.id}`;
+        : `https://ekanno.com/shop/${vendor.id}`;
     QRCode.toDataURL(storeUrl, {
       width: 280,
       margin: 2,
@@ -142,7 +142,7 @@ export function VendorStoreView({ vendor, products }: { vendor: Vendor; products
             </div>
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center gap-1 rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
-                <ShieldCheck className="h-3.5 w-3.5" /> {pick("Verified HowaMall Merchant", "ভেরিফাইড হাওয়ামল স্টোর")}
+                <ShieldCheck className="h-3.5 w-3.5" /> {pick("Verified Ekanno Merchant", "ভেরিফাইড একান্ন স্টোর")}
               </span>
               <span className="text-[11px] text-gray-500">ID: {sellerCode}</span>
             </div>
@@ -519,7 +519,7 @@ export function VendorStoreView({ vendor, products }: { vendor: Vendor; products
           {tab === "about" && (
             <div className="rounded-md bg-white border border-gray-200 p-6 max-w-4xl space-y-4 text-sm text-gray-700">
               <h2 className="text-lg font-bold text-gray-900">About {vendor.storeName}</h2>
-              <p className="leading-relaxed">{vendor.description || pick("Verified merchant operating on HowaMall & HowaBazar Bangladesh.", "হাওয়ামল ও হাওয়াবাজারের যাচাইকৃত বিক্রেতা।")}</p>
+              <p className="leading-relaxed">{vendor.description || pick("Verified merchant operating on Ekanno Bangladesh.", "একান্নের যাচাইকৃত বিক্রেতা।")}</p>
               <div className="grid grid-cols-3 gap-4 pt-2 border-t text-xs">
                 <div><span className="text-gray-500 block">Location</span><strong>{locationText}</strong></div>
                 <div><span className="text-gray-500 block">Seller ID</span><strong>{sellerCode}</strong></div>
@@ -635,7 +635,7 @@ export function VendorStoreView({ vendor, products }: { vendor: Vendor; products
         {tab === "about" && (
           <div className="rounded-xl bg-white p-4 border space-y-2 text-xs text-gray-700">
             <h2 className="text-sm font-extrabold text-gray-900">About {vendor.storeName}</h2>
-            <p>{vendor.description || "Verified seller on HowaMall."}</p>
+            <p>{vendor.description || "Verified seller on Ekanno."}</p>
             {phone && <p className="font-semibold text-emerald-700">📞 {phone}</p>}
           </div>
         )}
@@ -689,7 +689,7 @@ export function VendorStoreView({ vendor, products }: { vendor: Vendor; products
                   const url =
                     typeof window !== "undefined"
                       ? `${window.location.origin}/shop/${vendor.id}`
-                      : `https://howabazar-web.vercel.app/shop/${vendor.id}`;
+                      : `https://ekanno.com/shop/${vendor.id}`;
                   navigator.clipboard?.writeText(url).then(() => {
                     setCopiedQrLink(true);
                     setTimeout(() => setCopiedQrLink(false), 1800);

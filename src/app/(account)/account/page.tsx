@@ -41,7 +41,7 @@ export default function AccountPage() {
       const u = data.user;
       if (!u) return;
       const meta = (u.user_metadata ?? {}) as Record<string, unknown>;
-      const fullName = String(meta.full_name ?? meta.name ?? "HowaMall User");
+      const fullName = String(meta.full_name ?? meta.name ?? "Ekanno User");
       const avatar = (meta.avatar_url ?? meta.picture ?? null) as string | null;
       setUser({
         id: u.id,
@@ -78,7 +78,7 @@ export default function AccountPage() {
     { href: "/account/messages", label: pick("Messages", "মেসেজ"), icon: MessageSquare, bg: "bg-purple-50 text-purple-700", badge: unreadMsgs },
     { href: "/account/returns", label: pick("Returns", "রিটার্ন"), icon: RotateCcw, bg: "bg-blue-50 text-blue-600", badge: 0 },
     { href: "/account/notifications", label: pick("Alerts", "নোটিফিকেশন"), icon: Bell, bg: "bg-yellow-50 text-amber-600", badge: 0 },
-    { href: "/shop", label: pick("HowaMarket", "হাওয়ামার্কেট"), icon: Home, bg: "bg-sky-50 text-sky-600", badge: 0 },
+    { href: "/shop", label: pick("Ekanno Market", "একান্ন মার্কেট"), icon: Home, bg: "bg-sky-50 text-sky-600", badge: 0 },
     user
       ? { href: "#logout", label: pick("Logout", "লগআউট"), icon: LogOut, bg: "bg-red-50 text-brand-red", badge: 0, onClick: signOut }
       : { href: "/login", label: pick("Sign In", "লগইন"), icon: LogIn, bg: "bg-emerald-50 text-emerald-600", badge: 0 },
@@ -145,7 +145,7 @@ export default function AccountPage() {
       iconBg: "bg-zinc-100 text-zinc-900",
       title: isApprovedVendor
         ? pick("Vendor Dashboard", "সেলার ড্যাশবোর্ড")
-        : pick("Sell on HowaMall", "হাওয়ামলে বিক্রি করুন"),
+        : pick("Sell on Ekanno", "একান্নতে বিক্রি করুন"),
       desc: vendor?.store_name
         ? pick(`Manage store: ${vendor.store_name}`, `স্টোর পরিচালনা করুন: ${vendor.store_name}`)
         : pick("Open your online store & sell across Kushtia & Bangladesh", "কুষ্টিয়া ও সারা বাংলাদেশে আপনার অনলাইন দোকান খুলুন"),
@@ -290,7 +290,7 @@ export default function AccountPage() {
                 {pick("Stores & Support", "স্টোর ও সাপোর্ট")}
               </h3>
               <ul className="space-y-1.5 text-xs text-[#007185]">
-                <li><Link href="/shop" className="hover:underline">{pick("Browse Official HowaMall Stores", "অফিসিয়াল স্টোরসমূহ")}</Link></li>
+                <li><Link href="/shop" className="hover:underline">{pick("Browse Official Ekanno Stores", "অফিসিয়াল স্টোরসমূহ")}</Link></li>
                 <li><Link href="/account/messages" className="hover:underline">{pick("Contact seller support", "সেলারের সাথে কথা বলুন")}</Link></li>
                 <li><Link href="/seller" className="hover:underline">{pick("Become a verified seller", "ভেরিফাইড বিক্রেতা হোন")}</Link></li>
               </ul>

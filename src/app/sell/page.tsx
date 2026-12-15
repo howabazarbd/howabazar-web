@@ -6,17 +6,17 @@ import { useTranslation } from "@/core/i18n/useTranslation";
 export default function SellPage() {
   const { pick } = useTranslation();
   return (
-    <InfoPageShell titleEn="Sell on HowaBazar" titleBn="হাওয়াবাজারে বিক্রি করুন">
+    <InfoPageShell titleEn="Sell on Ekanno" titleBn="একান্নতে বিক্রি করুন">
       <p>
         {pick(
-          "HowaBazar & HowaMall is a multi-vendor marketplace built to empower local businesses and verified vendors, starting from Kushtia District and expanding across all 64 districts of Bangladesh.",
-          "হাওয়াবাজার ও হাওয়ামল কুষ্টিয়া জেলা থেকে শুরু করে সারা বাংলাদেশের ৬৪ জেলার স্থানীয় ব্যবসায়ী ও যাচাইকৃত বিক্রেতাদের জন্য একটি মাল্টি-ভেন্ডর মার্কেটপ্লেস।"
+          "Ekanno is a multi-vendor marketplace built to empower local businesses and verified vendors, starting from Kushtia District and expanding across all 64 districts of Bangladesh.",
+          "একান্ন কুষ্টিয়া জেলা থেকে শুরু করে সারা বাংলাদেশের ৬৪ জেলার স্থানীয় ব্যবসায়ী ও যাচাইকৃত বিক্রেতাদের জন্য একটি মাল্টি-ভেন্ডর মার্কেটপ্লেস।"
         )}
       </p>
       <p>
         {pick(
-          "Vendors are responsible for product authenticity, accurate pricing, stock availability, and warranty. HowaBazar facilitates order processing, customer support, and dispute resolution.",
-          "পণ্যের গুণগত মান, সঠিক মূল্য, স্টক ও ওয়ারেন্টির দায়িত্ব বিক্রেতার। হাওয়াবাজার অর্ডার পরিচালনা, কাস্টমার সাপোর্ট ও বিরোধ নিষ্পত্তিতে সহায়তা করে।"
+          "Vendors are responsible for product authenticity, accurate pricing, stock availability, and warranty. Ekanno facilitates order processing, customer support, and dispute resolution.",
+          "পণ্যের গুণগত মান, সঠিক মূল্য, স্টক ও ওয়ারেন্টির দায়িত্ব বিক্রেতার। একান্ন অর্ডার পরিচালনা, কাস্টমার সাপোর্ট ও বিরোধ নিষ্পত্তিতে সহায়তা করে।"
         )}
       </p>
       <p>
