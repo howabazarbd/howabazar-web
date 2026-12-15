@@ -861,7 +861,7 @@ export function WholesaleProductDetailView({
 
           <div className="bg-white rounded-2xl border border-emerald-100 p-4 space-y-3">
             <div className="rounded-xl bg-gradient-to-r from-[#064E3B] to-[#DB2777] px-3.5 py-2 text-white flex items-center justify-between text-xs font-extrabold">
-              <span>{pick("FACTORY WHOLESALE", "কারখানা পাইকারি")}</span>
+              <span>{pick("FACTORY WHOLESALE DEAL", "কারখানা পাইকারি ডিল")}</span>
               <span className="text-amber-300">MOQ: {p.wholesale_min_qty} {p.wholesale_unit}</span>
             </div>
             <div className="flex flex-wrap items-baseline gap-2">
@@ -872,6 +872,7 @@ export function WholesaleProductDetailView({
               )}
             </div>
             <h1 className="text-base font-extrabold text-gray-900 leading-snug">{p.title}</h1>
+            <div className="flex flex-wrap items-center gap-2"><span className="rounded bg-amber-600 px-2 py-0.5 text-[10px] font-extrabold text-white">Best Sellers</span><span className="text-[11px] font-bold text-emerald-700">Admin-Approved Wholesale</span></div>
             <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
               {reviewCount > 0 && ratingValue > 0 ? (
                 <>
@@ -981,10 +982,10 @@ export function WholesaleProductDetailView({
               </Link>
             </>
           )}
-          <button type="button" onClick={() => handleAdd(false)} className="flex-1 rounded-full bg-[#DB2777] py-2.5 text-xs font-extrabold text-white">
+          <button type="button" onClick={() => handleAdd(false)} className="flex-1 rounded-xl bg-orange-600 py-3 text-xs font-extrabold text-white">
             {addedToast ? "✓ Added" : pick("Add to Cart", "কার্টে নিন")}
           </button>
-          <button type="button" onClick={() => handleAdd(true)} className="flex-1 rounded-full bg-emerald-700 py-2.5 text-xs font-extrabold text-white">
+          <button type="button" onClick={() => handleAdd(true)} className="flex-1 rounded-xl bg-amber-500 py-3 text-xs font-extrabold text-white">
             {pick("Buy Now", "অর্ডার করুন")}
           </button>
         </div>

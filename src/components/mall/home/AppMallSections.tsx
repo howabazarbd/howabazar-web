@@ -1,0 +1,295 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Heart, Plus, Check, Store, Zap, Ticket, LayoutGrid, Flame } from "lucide-react";
+import type { MallProduct } from "@/core/domain/mall/Product";
+import type { Vendor } from "@/core/domain/mall/Vendor";
+import { LazyWebPImage } from "@/components/common/LazyWebPImage";
+import { formatTaka } from "@/core/utils/priceFormatter";
+import { useCartStore } from "@/state/useCartStore";
+import { useWishlistStore } from "@/state/useWishlistStore";
+import { useTranslation } from "@/core/i18n/useTranslation";
+
+export interface HomeWholesaleItem {
+  id: string;
+  title: string;
+  image_url: string | null;
+  wholesale_price: number;
+  retail_price: number;
+  wholesale_min_qty: number;
+  wholesale_unit: string;
+  sold_count: number;
+}
+
+export interface HomeCoupon {
+  code: string;
+  type: string;
+  value: number;
+  min_order: number;
+}
+
+function useCountdown(endsAt: string | null) {
+  const [left, setLeft] = useState("--:--:--");
+  useEffect(() => {
+    const target = () => {
+      if (endsAt) return new Date(endsAt).getTime();
+      const now = new Date();
+      const bd = new Date(now.getTime() + 6 * 3600 * 1000);
+      bd.setUTCHours(24, 0, 0, 0);
+      return bd.getTime() - 6 * 3600 * 1000;
+    };
+    const tick = () => {
+      const ms = Math.max(0, target() - Date.now());
+      const s = Math.floor(ms / 1000);
+      const p = (n: number) => String(n).padStart(2, "0");
+      setLeft(`${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`);
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [endsAt]);
+  return left;
+}
+
+function RailCard({ product, green }: { product: MallProduct; green?: boolean }) {
+  const addItem = useCartStore((s) => s.addItem);
+  const toggleWish = useWishlistStore((s) => s.toggle);
+  const wished = useWishlistStore((s) => s.items.some((p) => p.id === product.id));
+  const [added, setAdded] = useState(false);
+  return (
+    <Link prefetch href={`/product/${product.id}`} className="w-[118px] shrink-0 overflow-hidden rounded-xl bg-white shadow-sm">
+      <div className="relative aspect-square bg-gray-100">
+        <LazyWebPImage src={product.imageUrl} alt={product.title} fill sizes="140px" className="object-cover" />
+        {product.discountPercent ? (
+          <span className="absolute left-0 top-0 rounded-br-lg bg-[#E91E63] px-1.5 py-0.5 text-[10px] font-extrabold text-white">-{product.discountPercent}%</span>
+        ) : null}
+        <button type="button" aria-label="Wishlist" onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleWish(product); }} className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 shadow">
+          <Heart className={`h-3.5 w-3.5 ${wished ? "fill-brand-red text-brand-red" : "text-gray-500"}`} />
+        </button>
+      </div>
+      <div className="p-1.5">
+        <div className="truncate text-[11px] font-medium text-gray-800">{product.title}</div>
+        <div className="mt-1 flex items-center justify-between gap-1">
+          <span className={`rounded px-1.5 py-0.5 text-[12px] font-extrabold text-white ${green ? "bg-[#047857]" : "bg-[#E91E63]"}`}>{formatTaka(product.price)}</span>
+          <button type="button" aria-label="Add to cart" onClick={(e) => { e.preventDefault(); e.stopPropagation(); addItem({ productId: product.id, variantId: null, title: product.title, imageUrl: product.imageUrl, variantLabel: null, unitPrice: product.price, quantity: 1, maxQuantity: 10, vendorId: product.vendorId ?? null }); setAdded(true); setTimeout(() => setAdded(false), 1200); }} className="flex h-6 w-6 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-700">
+            {added ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Plus className="h-3.5 w-3.5" />}
+          </button>
+        </div>
+        {product.oldPrice ? <div className="mt-0.5 text-[10px] text-gray-400 line-through">{formatTaka(product.oldPrice)}</div> : null}
+        <span className="mt-1 inline-block rounded bg-emerald-50 px-1 py-0.5 text-[8.5px] font-extrabold text-emerald-700">FAST COD</span>
+      </div>
+    </Link>
+  );
+}
+
+export function AppMallSections({
+  products,
+  flashSale,
+  wholesale,
+  shops,
+  coupons,
+}: {
+  products: MallProduct[];
+  flashSale: { id: string; title: string; endsAt: string; products: MallProduct[] } | null;
+  wholesale: HomeWholesaleItem[];
+  shops: Vendor[];
+  coupons: HomeCoupon[];
+}) {
+  const { pick } = useTranslation();
+  const countdown = useCountdown(flashSale?.endsAt ?? null);
+  const byDiscount = [...products].sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0));
+  const bySold = [...products].sort((a, b) => (b.soldCount ?? 0) - (a.soldCount ?? 0));
+  const flashProducts = flashSale?.products?.length ? flashSale.products : byDiscount.slice(0, 8);
+  const [h, m, s] = countdown.split(":");
+
+  if (products.length === 0 && wholesale.length === 0) return null;
+
+  return (
+    <div className="lg:hidden space-y-2 px-2 pt-2">
+      {/* Mega icon row (app) */}
+      <div className="flex gap-2 overflow-x-auto no-scrollbar rounded-2xl bg-white p-2.5">
+        {[
+          { href: "/deals", label: pick("Mega Deals", "মেগা ডিল"), badge: "HOT", bg: "bg-pink-100 text-pink-600" },
+          { href: "/combos", label: pick("Combo Offers", "কম্বো অফার"), badge: "SAVE", bg: "bg-violet-100 text-violet-600" },
+          { href: "/account/coupons", label: pick("Collect Voucher", "ভাউচার নিন"), badge: "FREE", bg: "bg-orange-100 text-orange-600" },
+          { href: "/shop", label: pick("Official Stores", "অফিসিয়াল শপ"), badge: "MALL", bg: "bg-sky-100 text-sky-600" },
+          { href: "/flash-deals", label: pick("Flash Sale", "ফ্ল্যাশ সেল"), badge: "FLASH", bg: "bg-amber-100 text-amber-600" },
+        ].map((i) => (
+          <Link key={i.href + i.badge} href={i.href} className="flex w-[68px] shrink-0 flex-col items-center gap-1 text-center">
+            <span className={`flex h-12 w-12 items-center justify-center rounded-2xl text-[9px] font-black ${i.bg}`}>{i.badge}</span>
+            <span className="text-[10.5px] font-semibold leading-tight text-gray-800">{i.label}</span>
+          </Link>
+        ))}
+      </div>
+
+      {/* Welcome vouchers — public coupons only */}
+      <section className="rounded-2xl border border-pink-200 bg-white p-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[13px] font-extrabold text-gray-900">{pick("Welcome: Special Vouchers + Deals", "স্বাগতম: স্পেশাল ভাউচার + ডিল")}</h2>
+          <Link href="/account/coupons" className="text-[11px] font-bold text-gray-500">{pick("More Voucher", "আরো ভাউচার")} ›</Link>
+        </div>
+        {coupons.length > 0 ? (
+          <div className="mt-2 flex gap-2 overflow-x-auto no-scrollbar">
+            {coupons.slice(0, 6).map((c) => (
+              <Link key={c.code} href="/account/coupons" className="min-w-[150px] shrink-0 rounded-xl border border-pink-100 bg-pink-50 p-2.5">
+                <div className="text-sm font-black text-[#E91E63]">{c.type === "percent" ? `${c.value}% OFF` : c.type === "free_shipping" ? pick("Free Shipping", "ফ্রি ডেলিভারি") : `${formatTaka(c.value)} OFF`}</div>
+                <div className="text-[11px] font-bold text-gray-800">{c.code}</div>
+                <div className="text-[10px] text-gray-500">Min. {formatTaka(c.min_order)}</div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <div>
+              <div className="text-sm font-black text-[#E91E63]">{pick("Fast Delivery", "দ্রুত ডেলিভারি")}</div>
+              <div className="text-[11px] text-gray-500">{pick("Cash on delivery, all 64 districts", "ক্যাশ অন ডেলিভারি, সারা ৬৪ জেলা")}</div>
+            </div>
+            <Link href="/account/coupons" className="rounded-full bg-gradient-to-r from-orange-500 to-[#E91E63] px-4 py-2 text-xs font-extrabold text-white">{pick("Collect", "সংগ্রহ করুন")}</Link>
+          </div>
+        )}
+      </section>
+
+      {/* Daily Flash Deals (app magenta panel + countdown) */}
+      {flashProducts.length > 0 && (
+        <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#880E4F] to-[#C2185B] p-3">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-1 text-[15px] font-extrabold text-white"><Zap className="h-4 w-4 fill-amber-300 text-amber-300" /> {pick("Daily Flash Deals!", "ডেইলি ফ্ল্যাশ ডিল!")}</h2>
+            <div className="flex items-center gap-1 text-[13px] font-black text-gray-900">
+              {[h, m, s].map((v, i) => (
+                <span key={i} className="flex items-center gap-1"><span className="rounded-md bg-white px-1.5 py-0.5">{v}</span>{i < 2 && <span className="text-white">:</span>}</span>
+              ))}
+            </div>
+          </div>
+          <div className="mt-2.5 flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            {flashProducts.slice(0, 8).map((p) => <RailCard key={p.id} product={p} />)}
+          </div>
+          <Link href="/flash-deals" className="mt-1 inline-block text-[11px] font-bold text-white/90">{pick("See all flash deals", "সব ফ্ল্যাশ ডিল দেখুন")} ›</Link>
+        </section>
+      )}
+
+      {/* MEGA SALE panel (app purple/pink) */}
+      {byDiscount.length > 0 && (
+        <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#311B92] to-[#6A1B9A] p-3">
+          <div className="flex items-center gap-2">
+            <span className="rounded-lg bg-[#4527A0] px-2 py-1 text-sm font-black text-amber-300">MEGA</span>
+            <span className="flex-1 rounded-lg bg-gradient-to-r from-[#E91E63] to-[#EC407A] px-2.5 py-1.5 text-[12px] font-extrabold text-white">{pick("MEGA SALE • LIMITED TIME", "মেগা সেল • সীমিত সময়")} 🔥</span>
+          </div>
+          <div className="mt-2.5 flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            {byDiscount.slice(0, 8).map((p) => <RailCard key={p.id} product={p} />)}
+          </div>
+        </section>
+      )}
+
+      {/* Daily Top Deals EKANNOPICK */}
+      {bySold.length > 0 && (
+        <section className="rounded-2xl bg-white p-3 shadow-sm">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-[15px] font-extrabold text-gray-900">{pick("Daily Top Deals", "ডেইলি টপ ডিল")} <span className="rounded bg-amber-300 px-1.5 py-0.5 text-[9px] font-black text-gray-900">EKANNOPICK</span></h2>
+            <Link href="/deals" className="text-[11px] font-bold text-[#E91E63]">{pick("Shop Now", "কিনুন")} ›</Link>
+          </div>
+          <div className="mt-2.5 flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            {bySold.slice(0, 8).map((p) => <RailCard key={p.id} product={p} />)}
+          </div>
+        </section>
+      )}
+
+      {/* Factory Wholesale (app green design) */}
+      {wholesale.length > 0 && (
+        <section className="overflow-hidden rounded-2xl bg-gradient-to-b from-[#065F46] to-[#047857] p-3">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-1.5"><span className="text-[11px] font-black text-amber-300">FACTORY SALE</span><span className="rounded bg-white px-1.5 py-0.5 text-[8.5px] font-black text-gray-900">ALL BANGLADESH</span></div>
+              <h2 className="mt-1 text-xl font-black text-white">UP TO 70% OFF</h2>
+              <p className="text-[11px] text-emerald-100">{pick("Direct Manufacturer Pricing", "সরাসরি কারখানা রেট")}</p>
+            </div>
+            <div className="flex gap-1.5">
+              <span className="rounded-xl bg-white px-2.5 py-2 text-center text-[10px] font-black text-emerald-800">MOQ<br /><span className="text-[12px] text-gray-900">DIRECT</span></span>
+              <span className="rounded-xl bg-amber-400 px-2.5 py-2 text-center text-[10px] font-black text-gray-900">SAVE<br /><span className="text-[14px]">70%</span></span>
+            </div>
+          </div>
+          <div className="mt-3 flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            {wholesale.slice(0, 8).map((p) => {
+              const disc = p.retail_price > p.wholesale_price ? Math.round(((p.retail_price - p.wholesale_price) * 100) / p.retail_price) : 0;
+              return (
+                <Link key={p.id} href={`/wholesale/${p.id}`} className="w-[118px] shrink-0 overflow-hidden rounded-xl bg-white shadow-sm">
+                  <div className="relative aspect-square bg-gray-100">
+                    <LazyWebPImage src={p.image_url} alt={p.title} fill sizes="140px" className="object-cover" />
+                    {disc > 0 && <span className="absolute left-0 top-0 rounded-br-lg bg-orange-600 px-1.5 py-0.5 text-[10px] font-extrabold text-white">-{disc}%</span>}
+                  </div>
+                  <div className="p-1.5">
+                    <div className="truncate text-[11px] font-medium text-gray-800">{p.title}</div>
+                    <div className="mt-1 rounded bg-[#047857] px-1.5 py-0.5 text-[12px] font-extrabold text-white">{formatTaka(p.wholesale_price)}<span className="text-[9px] font-semibold">/{p.wholesale_unit}</span></div>
+                    <div className="mt-1 text-[9.5px] font-bold text-emerald-700">MOQ: {p.wholesale_min_qty} {p.wholesale_unit}</div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+          <div className="mt-2 grid grid-cols-4 gap-1.5">
+            {[
+              { href: "/wholesale", label: "UP TO 70% OFF", btn: "HOT", bg: "bg-emerald-50", btnBg: "bg-[#064E3B]" },
+              { href: "/flash-deals", label: "UP TO 90% OFF", btn: "FLASH", bg: "bg-amber-50", btnBg: "bg-amber-800" },
+              { href: "/account/coupons", label: pick("Factory Vouchers", "ফ্যাক্টরি ভাউচার"), btn: "COLLECT", bg: "bg-sky-50", btnBg: "bg-sky-800" },
+              { href: "/category/all", label: pick("All-BD Courier", "সারা দেশে কুরিয়ার"), btn: "BROWSE", bg: "bg-violet-50", btnBg: "bg-violet-700" },
+            ].map((t) => (
+              <Link key={t.btn} href={t.href} className={`rounded-xl ${t.bg} p-2 text-center`}>
+                <div className="min-h-[28px] text-[10px] font-extrabold leading-tight text-gray-800">{t.label}</div>
+                <span className={`mt-1 block rounded-full ${t.btnBg} py-1 text-[9px] font-black text-white`}>{t.btn}</span>
+              </Link>
+            ))}
+          </div>
+          <div className="mt-2 flex items-center justify-between rounded-xl bg-[#064E3B] px-3 py-2">
+            <span className="text-[12px] font-black text-white">BULK TIER SAVINGS</span>
+            <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[9.5px] font-black text-gray-900">Buy More Save More</span>
+            <Link href="/wholesale" className="text-[11px] font-bold text-white">More ›</Link>
+          </div>
+        </section>
+      )}
+
+      {/* Official Stores rail */}
+      {shops.length > 0 && (
+        <section className="rounded-2xl bg-white p-3 shadow-sm">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-1.5 text-[15px] font-extrabold text-gray-900"><Store className="h-4 w-4 text-emerald-700" /> {pick("Official Stores", "অফিসিয়াল শপ")}</h2>
+            <Link href="/shop" className="text-[11px] font-bold text-[#E91E63]">{pick("See all", "সব দেখুন")} ›</Link>
+          </div>
+          <div className="mt-2.5 flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            {shops.slice(0, 10).map((shop) => (
+              <Link key={shop.id} href={`/shop/${shop.id}`} className="w-[104px] shrink-0 rounded-xl border border-gray-100 bg-gray-50 p-2 text-center">
+                <div className="relative mx-auto h-12 w-12 overflow-hidden rounded-full bg-white">
+                  {shop.logoUrl ? <LazyWebPImage src={shop.logoUrl} alt={shop.storeName} fill sizes="64px" className="object-cover" /> : <span className="flex h-full items-center justify-center text-lg font-black text-emerald-700">{shop.storeName.slice(0, 1)}</span>}
+                </div>
+                <div className="mt-1 truncate text-[11px] font-bold text-gray-900">{shop.storeName}</div>
+                <div className="truncate text-[9.5px] text-gray-500">{shop.district ?? shop.upazila ?? "Bangladesh"}</div>
+                {shop.productCount > 0 && <div className="text-[9.5px] font-semibold text-emerald-700">{shop.productCount} {pick("products", "পণ্য")}</div>}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Top Ranking / Best Sellers */}
+      {bySold.length > 0 && (
+        <section className="rounded-2xl bg-white p-3 shadow-sm">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-1.5 text-[15px] font-extrabold text-gray-900"><Flame className="h-4 w-4 text-orange-500" /> {pick("Top Ranking", "টপ র‍্যাংকিং")}</h2>
+            <Link href="/top-rankings" className="text-[11px] font-bold text-[#E91E63]">{pick("Discover", "দেখুন")} ›</Link>
+          </div>
+          <div className="mt-2.5 flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            {bySold.slice(0, 8).map((p, i) => (
+              <div key={p.id} className="relative shrink-0">
+                <span className="absolute -left-0.5 -top-0.5 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[10px] font-black text-gray-900 shadow">{i + 1}</span>
+                <RailCard product={p} />
+              </div>
+            ))}
+          </div>
+          <div className="mt-2 flex items-center gap-1.5 text-[10.5px] font-semibold text-gray-500">
+            <Ticket className="h-3.5 w-3.5" /> {pick("Cash on delivery across Bangladesh", "সারা বাংলাদেশে ক্যাশ অন ডেলিভারি")}
+            <LayoutGrid className="ml-2 h-3.5 w-3.5" /> <Link href="/category/all" className="text-emerald-700">{pick("All categories", "সব ক্যাটাগরি")}</Link>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

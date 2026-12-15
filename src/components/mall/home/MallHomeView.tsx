@@ -13,6 +13,8 @@ const AmazonDesktopHome = dynamic(() =>
 );
 import { CategoryCircleStrip } from "./CategoryCircleStrip";
 import { ProductCardMobile } from "./ProductCardMobile";
+import { AppMallSections, type HomeWholesaleItem, type HomeCoupon } from "./AppMallSections";
+import type { Vendor } from "@/core/domain/mall/Vendor";
 import { LazyWebPImage } from "@/components/common/LazyWebPImage";
 import { SafeBoundary } from "@/components/common/SafeBoundary";
 import { formatTaka } from "@/core/utils/priceFormatter";
@@ -23,11 +25,17 @@ export function MallHomeView({
   sections: initialSections,
   products,
   flashSale,
+  wholesale = [],
+  shops = [],
+  coupons = [],
 }: {
   tabs: MallTab[];
   sections: MallSection[];
   products: MallProduct[];
   flashSale: { id: string; title: string; endsAt: string; products: MallProduct[] } | null;
+  wholesale?: HomeWholesaleItem[];
+  shops?: Vendor[];
+  coupons?: HomeCoupon[];
 }) {
   const { lang, t, pick } = useTranslation();
   const [selectedTab, setSelectedTab] = useState("all");
@@ -251,6 +259,10 @@ export function MallHomeView({
             ))}
           </div>
         </div>
+      )}
+
+      {selectedTab === "all" && (
+        <AppMallSections products={products} flashSale={flashSale} wholesale={wholesale} shops={shops} coupons={coupons} />
       )}
 
       {/* ───── DESKTOP VIEW (Amazon.com Style + Our Real Banners & Products) ───── */}
