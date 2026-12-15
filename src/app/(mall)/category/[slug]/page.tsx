@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMetadata } from "@/core/seo";
 import { repositories } from "@/infrastructure/RepositoryProvider";
 import { FALLBACK_CATEGORIES } from "@/core/utils/fallbackShowcase";
 import { ProductCardMobile } from "@/components/mall/home/ProductCardMobile";
@@ -10,6 +12,26 @@ import { SafeBoundary } from "@/components/common/SafeBoundary";
 import type { MallCategoryNode } from "@/core/domain/mall/Category";
 
 export const revalidate = 60;
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug: rawSlug } = await params;
+  const slug = rawSlug.replace(/[^a-zA-Z0-9_-]/g, "") || "all";
+  if (slug === "all") {
+    return pageMetadata({
+      title: "All Categories — Online Shopping in Bangladesh",
+      description: "Browse all categories on Ekanno (একান্ন): fashion, electronics, home essentials and more with Cash on Delivery across Bangladesh. সব ক্যাটাগরি এক জায়গায়।",
+      path: "/category/all",
+    });
+  }
+  const nodes = await repositories.category.getAll().catch(() => []);
+  const node = nodes.find((n) => n.slug === slug);
+  const name = node ? `${node.nameEn}${node.nameBn && node.nameBn !== node.nameEn ? ` (${node.nameBn})` : ""}` : slug.replace(/-/g, " ");
+  return pageMetadata({
+    title: `${name} — Buy Online in Bangladesh`,
+    description: `Buy ${name} online in Bangladesh from Ekanno (একান্ন) at best prices with Cash on Delivery in all 64 districts.`,
+    path: `/category/${slug}`, image: node?.imageUrl,
+  });
+}
 
 export default async function CategoryPage({
   params,
