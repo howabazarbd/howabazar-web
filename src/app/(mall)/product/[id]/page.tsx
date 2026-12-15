@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { repositories } from "@/infrastructure/RepositoryProvider";
 import { ProductDetailView } from "@/components/mall/product/ProductDetailView";
+import { SITE_URL, pageMetadata, breadcrumbJsonLd, jsonLdScript } from "@/core/seo";
 
 // Public catalogue data: ISR cache so repeat visits/prefetch are instant.
 export const revalidate = 60;
@@ -9,6 +11,24 @@ export const revalidate = 60;
 // for detail pages visited/prefetched at runtime.
 export function generateStaticParams() {
   return [];
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const detail = await repositories.product.getProductDetail(id).catch(() => null);
+  if (!detail) return { title: "Product", robots: { index: false, follow: false } };
+  const p = detail.product;
+  const desc = (p.description?.trim() || `Buy ${p.title} online in Bangladesh at ৳${p.price} with Cash on Delivery from Ekanno (একান্ন). সারা বাংলাদেশে ক্যাশ অন ডেলিভারি।`).slice(0, 300);
+  const base = pageMetadata({ title: `${p.title} — ৳${p.price}`, description: desc, path: `/product/${id}`, image: p.imageUrl });
+  return {
+    ...base,
+    openGraph: { ...base.openGraph, type: "website" },
+    other: {
+      "product:price:amount": String(p.price),
+      "product:price:currency": "BDT",
+      "product:availability": (p.stock ?? 1) > 0 ? "in stock" : "out of stock",
+    },
+  };
 }
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -24,6 +44,45 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   ]);
 
   const related = relatedRaw; // honest empty state, no demo products
+  const p = detail.product;
+  const images = detail.images.map((i) => i.url).filter(Boolean);
+  const productJsonLd: Record<string, unknown> = {
+    "@context": "https://schema.org", "@type": "Product",
+    name: p.title,
+    description: p.description?.trim() || `Buy ${p.title} online in Bangladesh with Cash on Delivery from Ekanno (একান্ন).`,
+    image: images.length ? images : p.imageUrl ? [p.imageUrl] : [`${SITE_URL}/ekanno-logo.svg`],
+    sku: id, url: `${SITE_URL}/product/${id}`,
+    brand: { "@type": "Brand", name: "Ekanno" },
+    offers: {
+      "@type": "Offer", url: `${SITE_URL}/product/${id}`,
+      priceCurrency: "BDT", price: p.price,
+      availability: (p.stock ?? 1) > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition",
+      seller: { "@type": "Organization", name: "Ekanno" },
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: { "@type": "MonetaryAmount", currency: "BDT", value: 120 },
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "BD" },
+        deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" }, transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 4, unitCode: "DAY" } },
+      },
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy", applicableCountry: "BD",
+        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 7, returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/FreeReturn",
+      },
+    },
+  };
+  if (p.reviewCount && p.reviewCount > 0 && p.rating && p.rating > 0) {
+    productJsonLd.aggregateRating = { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: p.reviewCount };
+  }
 
-  return <ProductDetailView detail={detail} related={related} reviews={reviews} />;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(productJsonLd)} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(breadcrumbJsonLd([
+        { name: "Ekanno একান্ন", path: "/" }, { name: "Mall", path: "/category/all" }, { name: p.title, path: `/product/${id}` },
+      ]))} />
+      <ProductDetailView detail={detail} related={related} reviews={reviews} />
+    </>
+  );
 }
