@@ -170,9 +170,9 @@ export function DesktopHeader() {
             <img
               src="/ekanno-logo.svg"
               alt="Ekanno"
-              width={145}
-              height={50}
-              className="h-[42px] w-auto rounded-md bg-white px-2 py-1"
+              width={166}
+              height={30}
+              className="h-[30px] w-auto rounded-md bg-white px-2 py-1"
             />
           </Link>
 

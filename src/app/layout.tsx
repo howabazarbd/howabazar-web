@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     siteName: "Ekanno",
-    images: [{ url: "/ekanno-logo.svg", width: 1800, height: 620, alt: "Ekanno" }],
+    images: [{ url: "/ekanno-logo.svg", width: 1690, height: 306, alt: "Ekanno" }],
   },
   twitter: {
     card: "summary_large_image",

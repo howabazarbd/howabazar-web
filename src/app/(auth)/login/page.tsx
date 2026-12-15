@@ -41,7 +41,7 @@ export default function LoginPage() {
     <div className="min-h-screen bg-white flex flex-col items-center px-3 py-8">
       <Link href="/" className="mb-5 flex items-center gap-2" aria-label="Ekanno home">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/ekanno-logo.svg" alt="Ekanno" width={174} height={60} className="h-[52px] w-auto" />
+        <img src="/ekanno-logo.svg" alt="Ekanno" width={221} height={40} className="h-[40px] w-auto" />
       </Link>
 
       <div className="w-full max-w-[380px] rounded-lg border border-gray-300 bg-white p-6">
