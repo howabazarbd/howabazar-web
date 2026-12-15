@@ -92,15 +92,15 @@ export class SupabaseHomeRepo implements HomePort {
       ids.length === 0
         ? [{ data: [] }, { data: [] }, { data: [] }]
         : await Promise.all([
-            sb.from("mall_home_banners").select("*").in("section_id", ids).eq("active", true).order("sort_order", { ascending: true }),
-            sb.from("mall_home_categories").select("*").in("section_id", ids).eq("active", true).order("sort_order", { ascending: true }),
-            sb.from("mall_home_section_products").select("section_id, product_id").in("section_id", ids).order("sort_order", { ascending: true }),
+            sb.from("mall_home_banners").select("*").in("section_id", ids).eq("active", true).order("sort_order", { ascending: true }).limit(100),
+            sb.from("mall_home_categories").select("*").in("section_id", ids).eq("active", true).order("sort_order", { ascending: true }).limit(200),
+            sb.from("mall_home_section_products").select("section_id, product_id").in("section_id", ids).order("sort_order", { ascending: true }).limit(500),
           ]);
 
     const linkedIds = Array.from(new Set((linkRes.data ?? []).map((l) => String(l.product_id))));
     const linkedProductsRes =
       linkedIds.length > 0
-        ? await sb.from("mall_products").select("id, title, image_url, price, old_price, rating, sold_count, review_count, wholesale_only, is_combo, combo_target, combo_items").eq("active", true).eq("wholesale_only", false).in("id", linkedIds)
+        ? await sb.from("mall_products").select("id, title, image_url, price, old_price, rating, sold_count, review_count, wholesale_only, is_combo, combo_target, combo_items").eq("active", true).eq("wholesale_only", false).in("id", linkedIds.slice(0, 200)).limit(200)
         : { data: [] };
 
     const productMap = new Map<string, ReturnType<typeof mapProductDto>>();

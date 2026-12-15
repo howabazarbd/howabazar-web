@@ -3,6 +3,7 @@ import { repositories } from "@/infrastructure/RepositoryProvider";
 import { sanitizeSearchQuery } from "@/core/security/sanitizer";
 import { AmazonResultsView } from "@/components/mall/search/AmazonResultsView";
 import { SafeBoundary } from "@/components/common/SafeBoundary";
+import { SearchBoxWithSuggestions } from "@/components/mall/search/SearchSuggestions";
 
 export default async function SearchPage({
   searchParams,
@@ -27,21 +28,7 @@ export default async function SearchPage({
     <SafeBoundary>
       {/* Search input (mobile + desktop) */}
       <div className="px-3 pt-3 lg:mx-auto lg:max-w-[1100px] lg:px-0">
-        <form action="/search" method="get" className="flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 border">
-          {cat && <input type="hidden" name="cat" value={cat} />}
-          <input
-            type="search"
-            name="q"
-            defaultValue={q}
-            maxLength={60}
-            placeholder="Search products… / পণ্য খুঁজুন…"
-            aria-label="Search products"
-            className="min-w-0 flex-1 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400"
-          />
-          <button type="submit" className="shrink-0 rounded-lg bg-brand-red px-4 py-2 text-xs font-extrabold text-white">
-            Search
-          </button>
-        </form>
+        <SearchBoxWithSuggestions defaultValue={q} cat={cat} />
       </div>
 
       {/* Mobile Header Summary */}
