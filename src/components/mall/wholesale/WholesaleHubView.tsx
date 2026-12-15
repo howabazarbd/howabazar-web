@@ -20,6 +20,8 @@ import {
   Home,
   LayoutGrid,
   Ticket,
+  Zap,
+  ArrowLeft,
 } from "lucide-react";
 import { LazyWebPImage } from "@/components/common/LazyWebPImage";
 import { formatTaka, formatCompactCount } from "@/core/utils/priceFormatter";
@@ -174,44 +176,45 @@ export function WholesaleHubView({
     <div className="min-h-screen bg-[#F0FDF4]/60 pb-20 lg:pb-10">
       {/* ───── DISTINCT WHOLESALE TOP HEADER (Emerald & Magenta Daraz+Lazada Hybrid) ───── */}
       <div className="sticky top-0 lg:top-[60px] z-40 bg-gradient-to-r from-[#064E3B] via-[#065F46] to-[#047857] text-white shadow-md">
-        <div className="mx-auto max-w-[1360px] px-3 lg:px-6 py-2.5 flex items-center gap-2.5">
-          <Link href="/" className="shrink-0 flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 hover:bg-white/20">
+        <div className="mx-auto max-w-[1360px] px-3 lg:px-6 py-2.5 flex items-center gap-2">
+          <Link href="/" aria-label="Back" className="shrink-0 text-white sm:hidden"><ArrowLeft className="h-5 w-5" /></Link>
+          <Link href="/" className="shrink-0 hidden sm:flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 hover:bg-white/20">
             <Package className="h-4 w-4 text-amber-300" />
             <span className="text-xs lg:text-sm font-black tracking-tight">
               Ekanno <span className="text-amber-300">Wholesale</span>
             </span>
           </Link>
 
-          <div className="flex-1 flex items-center rounded-lg bg-white px-3 h-9 text-gray-900">
-            <Search className="h-4 w-4 text-emerald-700 shrink-0" />
+          <div className="flex-1 min-w-0 flex items-center rounded-lg bg-white pl-3 pr-1 h-10 text-gray-900">
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={pick("Search factory & bulk wholesale items...", "পাইকারি পণ্য বা দোকান খুঁজুন...")}
-              className="flex-1 bg-transparent px-2 text-xs lg:text-sm outline-none"
+              placeholder={pick("Search factory wholesale...", "পাইকারি পণ্য খুঁজুন...")}
+              className="flex-1 min-w-0 bg-transparent text-xs lg:text-sm outline-none"
             />
             {query && (
-              <button type="button" onClick={() => setQuery("")} className="text-gray-400">
+              <button type="button" onClick={() => setQuery("")} className="shrink-0 text-gray-400 px-1">
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
+            <span className="shrink-0 rounded-md bg-[#047857] px-3 py-2 text-xs font-extrabold text-white">{pick("Search", "খুঁজুন")}</span>
           </div>
 
           {/* SEPARATE WHOLESALE CART BUTTON */}
           <Link
             href="/wholesale/cart"
-            className="relative flex items-center gap-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-gray-950 px-3 py-1.5 text-xs font-black shrink-0 shadow"
+            className="relative flex items-center gap-1.5 rounded-lg text-white sm:bg-amber-400 sm:hover:bg-amber-300 sm:text-gray-950 px-1.5 sm:px-3 py-1.5 text-xs font-black shrink-0 sm:shadow"
           >
             <ShoppingCart className="h-4 w-4" />
             <span className="hidden sm:inline">{pick("Bulk Cart", "পাইকারি কার্ট")}</span>
-            <span className="rounded-full bg-[#064E3B] text-white px-1.5 py-0.5 text-[10px]">
+            <span className="absolute -right-1 -top-1 sm:static rounded-full bg-amber-400 sm:bg-[#064E3B] text-gray-950 sm:text-white px-1.5 py-0.5 text-[10px]">
               {wsCount}
             </span>
           </Link>
         </div>
 
         {/* Trust Strip (Lazada LazMart Style) */}
-        <div className="bg-[#022C22]/80 px-3 py-1.5 text-[11px] font-semibold text-emerald-100 flex items-center justify-center gap-4 lg:gap-8 overflow-x-auto no-scrollbar">
+        <div className="bg-[#022C22]/80 px-3 py-1.5 text-[11px] font-semibold text-emerald-100 flex items-center justify-start lg:justify-center gap-4 lg:gap-8 overflow-x-auto no-scrollbar whitespace-nowrap">
           <span className="inline-flex items-center gap-1 shrink-0">
             <Layers className="h-3.5 w-3.5 text-amber-300" />
             {pick("Buy More, Save More Tiers", "বেশি পরিমাণে আরও কম দাম")}
@@ -231,36 +234,58 @@ export function WholesaleHubView({
         {/* ───── FACTORY SALE HERO (app design) ───── */}
         <section className="ek-tile overflow-hidden rounded-2xl bg-gradient-to-b from-[#065F46] to-[#047857] p-3.5 lg:p-5">
           <div className="flex items-start justify-between gap-2">
-            <div>
-              <div className="flex items-center gap-1.5"><span className="text-[11px] font-black text-amber-300">FACTORY SALE</span><span className="rounded bg-white px-1.5 py-0.5 text-[8.5px] font-black text-gray-900">ALL BANGLADESH</span></div>
-              <h1 className="mt-1 text-2xl font-black text-white">UP TO 70% OFF</h1>
-              <p className="text-xs text-emerald-100">{pick("Direct Manufacturer Pricing", "সরাসরি কারখানা রেট")}</p>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 whitespace-nowrap"><span className="text-[11px] sm:text-[13px] font-black text-amber-300">FACTORY SALE</span><span className="rounded bg-white px-1.5 py-0.5 text-[8px] sm:text-[9px] font-black text-gray-900">ALL BANGLADESH</span></div>
+              <h1 className="mt-1 whitespace-nowrap text-[19px] leading-tight sm:text-2xl font-black text-white">UP TO 70% OFF</h1>
+              <p className="whitespace-nowrap text-[11px] sm:text-xs text-emerald-100">{pick("Direct Manufacturer Pricing", "সরাসরি কারখানা রেট")}</p>
             </div>
-            <div className="flex gap-1.5">
-              <span className="rounded-xl bg-white px-3 py-2 text-center text-[10px] font-black text-emerald-800">MOQ<br /><span className="text-[13px] text-gray-900">DIRECT</span></span>
-              <span className="rounded-xl bg-amber-400 px-3 py-2 text-center text-[10px] font-black text-gray-900">SAVE<br /><span className="text-[15px]">70%</span></span>
+            <div className="flex shrink-0 gap-1.5">
+              <span className="rounded-xl bg-white px-2.5 sm:px-3 py-2 text-center text-[10px] font-black text-emerald-800">MOQ<br /><span className="text-[12px] sm:text-[13px] text-gray-900">DIRECT</span></span>
+              <span className="rounded-xl bg-amber-400 px-2.5 sm:px-3 py-2 text-center text-[10px] font-black text-gray-900">SAVE<br /><span className="text-[14px] sm:text-[15px]">70%</span></span>
             </div>
           </div>
+          {filtered.length > 0 && (
+            <div className="mt-3 flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              {filtered.slice(0, 8).map((prod) => {
+                const disc = prod.retail_price > prod.wholesale_price ? Math.round(((prod.retail_price - prod.wholesale_price) * 100) / prod.retail_price) : 0;
+                return (
+                <Link key={`hero_${prod.id}`} href={`/wholesale/${prod.id}`} className="ek-card w-[118px] shrink-0 overflow-hidden rounded-xl bg-white shadow-sm">
+                  <div className="relative aspect-square bg-gray-100">
+                    <LazyWebPImage src={prod.image_url} alt={prod.title} fill sizes="140px" className="object-cover" />
+                    {disc > 0 && <span className="absolute left-0 top-0 rounded-br-lg bg-orange-600 px-1.5 py-0.5 text-[10px] font-extrabold text-white">-{disc}%</span>}
+                  </div>
+                  <div className="p-1.5">
+                    <div className="flex items-stretch overflow-hidden rounded-md border border-emerald-700">
+                      <span className="flex-1 bg-[#047857] px-1.5 py-1 text-[12px] font-extrabold text-white">{formatTaka(prod.wholesale_price)}</span>
+                      <span className="flex items-center bg-white px-1.5 text-emerald-800"><ShoppingCart className="h-3.5 w-3.5" /></span>
+                    </div>
+                    <div className="mt-1 text-[9.5px] font-semibold text-gray-500">★ {prod.rating ? prod.rating.toFixed(1) : "0.0"} | {formatCompactCount(prod.sold_count)} Sold</div>
+                  </div>
+                </Link>);})}
+            </div>
+          )}
           <div className="mt-3 grid grid-cols-4 gap-1.5">
             {[
-              { href: "/wholesale", label: "UP TO 70% OFF", btn: "HOT", bg: "bg-emerald-50", btnBg: "bg-[#064E3B]" },
-              { href: "/flash-deals", label: "UP TO 90% OFF", btn: "FLASH", bg: "bg-amber-50", btnBg: "bg-amber-800" },
-              { href: "/account/coupons", label: pick("Factory Vouchers", "ফ্যাক্টরি ভাউচার"), btn: "COLLECT", bg: "bg-sky-50", btnBg: "bg-sky-800" },
-              { href: "/category/all", label: pick("All-BD Courier", "সারা দেশে কুরিয়ার"), btn: "BROWSE", bg: "bg-violet-50", btnBg: "bg-violet-700" },
+              { href: "/wholesale", label: "UP TO 70% OFF", btn: "HOT", bg: "bg-emerald-50", btnBg: "bg-[#064E3B]", labelCls: "text-emerald-900", Icon: Store },
+              { href: "/flash-deals", label: "UP TO 90% OFF", btn: "FLASH", bg: "bg-amber-50", btnBg: "bg-amber-800", labelCls: "text-amber-800", Icon: Zap },
+              { href: "/account/coupons", label: pick("Factory Vouchers", "ফ্যাক্টরি ভাউচার"), btn: "COLLECT", bg: "bg-sky-50", btnBg: "bg-sky-800", labelCls: "text-sky-900", Icon: Ticket },
+              { href: "/category/all", label: pick("All-BD Courier", "সারা দেশে কুরিয়ার"), btn: "BROWSE", bg: "bg-violet-50", btnBg: "bg-violet-700", labelCls: "text-violet-800", Icon: LayoutGrid },
             ].map((tile) => (
               <Link key={tile.btn} href={tile.href} className={`ek-card rounded-xl ${tile.bg} p-2 text-center`}>
-                <div className="min-h-[28px] text-[10px] font-extrabold leading-tight text-gray-800">{tile.label}</div>
-                <span className={`mt-1 block rounded-full ${tile.btnBg} py-1 text-[9px] font-black text-white`}>{tile.btn}</span>
+                <div className={`min-h-[28px] text-[10px] font-extrabold leading-tight ${tile.labelCls}`}>{tile.label}</div>
+                <span className="mx-auto my-1.5 flex h-9 w-9 items-center justify-center rounded-full bg-black/5"><tile.Icon className={`h-4.5 w-4.5 h-[18px] w-[18px] ${tile.labelCls}`} /></span>
+                <span className={`block rounded-full ${tile.btnBg} py-1.5 text-[9px] font-black text-white`}>{tile.btn}</span>
               </Link>
             ))}
           </div>
-          <div className="mt-2 flex items-center justify-between rounded-xl bg-[#064E3B] px-3 py-2">
-            <span className="text-[12px] font-black text-white">BULK TIER SAVINGS</span>
-            <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[9.5px] font-black text-gray-900">Buy More Save More</span>
+          <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-[#064E3B] px-3 py-2.5">
+            <span className="whitespace-nowrap text-[12px] font-black text-white">BULK TIER SAVINGS</span>
+            <span className="whitespace-nowrap rounded-full bg-amber-400 px-2 py-1 text-[9.5px] font-black text-gray-900">Buy More Save More</span>
+            <span className="whitespace-nowrap text-[11px] font-bold text-white">More ›</span>
           </div>
           {filtered.length > 0 && (
             <>
-              <h2 className="mt-3 text-sm font-black text-white">BEST SELLERS</h2>
+              <div className="mt-3 flex items-center justify-between"><h2 className="text-sm font-black text-white">BEST SELLERS</h2><span className="text-[11px] font-bold text-emerald-100">More ›</span></div>
               <div className="mt-2 flex gap-2 overflow-x-auto no-scrollbar pb-1">
                 {[...filtered].sort((a, b) => b.sold_count - a.sold_count).slice(0, 8).map((prod) => (
                   <Link key={`best_${prod.id}`} href={`/wholesale/${prod.id}`} className="ek-card w-[118px] shrink-0 overflow-hidden rounded-xl bg-white shadow-sm">

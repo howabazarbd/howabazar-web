@@ -20,6 +20,7 @@ export default async function DealsPage() {
         pageTitle="🔥 Hot Deals & Mega Sale"
         pageSubtitle="Up to 70% OFF • Kushtia Express & Nationwide Cash on Delivery"
         defaultFilter="all"
+        hideMobileHeader
       />
     </SafeBoundary>
   );
