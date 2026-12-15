@@ -5,6 +5,12 @@ import { ProductDetailView } from "@/components/mall/product/ProductDetailView";
 // Public catalogue data: ISR cache so repeat visits/prefetch are instant.
 export const revalidate = 60;
 
+// Empty params + dynamicParams (default) enables on-demand ISR caching
+// for detail pages visited/prefetched at runtime.
+export function generateStaticParams() {
+  return [];
+}
+
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const detail = await repositories.product.getProductDetail(id).catch(() => null);
