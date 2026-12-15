@@ -228,6 +228,57 @@ export function WholesaleHubView({
       </div>
 
       <div className="mx-auto max-w-[1360px] px-2.5 lg:px-6 pt-3 space-y-4">
+        {/* ───── FACTORY SALE HERO (app design) ───── */}
+        <section className="overflow-hidden rounded-2xl bg-gradient-to-b from-[#065F46] to-[#047857] p-3.5 lg:p-5">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-1.5"><span className="text-[11px] font-black text-amber-300">FACTORY SALE</span><span className="rounded bg-white px-1.5 py-0.5 text-[8.5px] font-black text-gray-900">ALL BANGLADESH</span></div>
+              <h1 className="mt-1 text-2xl font-black text-white">UP TO 70% OFF</h1>
+              <p className="text-xs text-emerald-100">{pick("Direct Manufacturer Pricing", "সরাসরি কারখানা রেট")}</p>
+            </div>
+            <div className="flex gap-1.5">
+              <span className="rounded-xl bg-white px-3 py-2 text-center text-[10px] font-black text-emerald-800">MOQ<br /><span className="text-[13px] text-gray-900">DIRECT</span></span>
+              <span className="rounded-xl bg-amber-400 px-3 py-2 text-center text-[10px] font-black text-gray-900">SAVE<br /><span className="text-[15px]">70%</span></span>
+            </div>
+          </div>
+          <div className="mt-3 grid grid-cols-4 gap-1.5">
+            {[
+              { href: "/wholesale", label: "UP TO 70% OFF", btn: "HOT", bg: "bg-emerald-50", btnBg: "bg-[#064E3B]" },
+              { href: "/flash-deals", label: "UP TO 90% OFF", btn: "FLASH", bg: "bg-amber-50", btnBg: "bg-amber-800" },
+              { href: "/account/coupons", label: pick("Factory Vouchers", "ফ্যাক্টরি ভাউচার"), btn: "COLLECT", bg: "bg-sky-50", btnBg: "bg-sky-800" },
+              { href: "/category/all", label: pick("All-BD Courier", "সারা দেশে কুরিয়ার"), btn: "BROWSE", bg: "bg-violet-50", btnBg: "bg-violet-700" },
+            ].map((tile) => (
+              <Link key={tile.btn} href={tile.href} className={`rounded-xl ${tile.bg} p-2 text-center`}>
+                <div className="min-h-[28px] text-[10px] font-extrabold leading-tight text-gray-800">{tile.label}</div>
+                <span className={`mt-1 block rounded-full ${tile.btnBg} py-1 text-[9px] font-black text-white`}>{tile.btn}</span>
+              </Link>
+            ))}
+          </div>
+          <div className="mt-2 flex items-center justify-between rounded-xl bg-[#064E3B] px-3 py-2">
+            <span className="text-[12px] font-black text-white">BULK TIER SAVINGS</span>
+            <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[9.5px] font-black text-gray-900">Buy More Save More</span>
+          </div>
+          {filtered.length > 0 && (
+            <>
+              <h2 className="mt-3 text-sm font-black text-white">BEST SELLERS</h2>
+              <div className="mt-2 flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                {[...filtered].sort((a, b) => b.sold_count - a.sold_count).slice(0, 8).map((prod) => (
+                  <Link key={`best_${prod.id}`} href={`/wholesale/${prod.id}`} className="w-[118px] shrink-0 overflow-hidden rounded-xl bg-white shadow-sm">
+                    <div className="relative aspect-square bg-gray-100">
+                      <LazyWebPImage src={prod.image_url} alt={prod.title} fill sizes="140px" className="object-cover" />
+                      <span className="absolute left-1 top-1 rounded bg-[#064E3B] px-1.5 py-0.5 text-[9px] font-bold text-white">{prod.wholesale_min_qty}+ {prod.wholesale_unit}</span>
+                    </div>
+                    <div className="p-1.5">
+                      <div className="truncate text-[11px] font-medium text-gray-800">{prod.title}</div>
+                      <div className="mt-1 rounded bg-[#047857] px-1.5 py-0.5 text-[12px] font-extrabold text-white">{formatTaka(prod.wholesale_price)}<span className="text-[9px]">/{prod.wholesale_unit}</span></div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </>
+          )}
+        </section>
+
         {/* ───── 1. DARAZ/LAZADA COLLECT VOUCHERS STRIP ───── */}
         {initialCoupons.length > 0 && (
           <section className="rounded-2xl bg-gradient-to-r from-[#064E3B] to-[#0F766E] p-3 lg:p-4 text-white shadow-sm space-y-2.5">
