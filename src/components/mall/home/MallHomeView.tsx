@@ -13,8 +13,6 @@ const AmazonDesktopHome = dynamic(() =>
 );
 import { CategoryCircleStrip } from "./CategoryCircleStrip";
 import { ProductCardMobile } from "./ProductCardMobile";
-import { AppMallSections, type HomeWholesaleItem, type HomeCoupon } from "./AppMallSections";
-import type { Vendor } from "@/core/domain/mall/Vendor";
 import { LazyWebPImage } from "@/components/common/LazyWebPImage";
 import { SafeBoundary } from "@/components/common/SafeBoundary";
 import { formatTaka } from "@/core/utils/priceFormatter";
@@ -25,17 +23,11 @@ export function MallHomeView({
   sections: initialSections,
   products,
   flashSale,
-  wholesale = [],
-  shops = [],
-  coupons = [],
 }: {
   tabs: MallTab[];
   sections: MallSection[];
   products: MallProduct[];
   flashSale: { id: string; title: string; endsAt: string; products: MallProduct[] } | null;
-  wholesale?: HomeWholesaleItem[];
-  shops?: Vendor[];
-  coupons?: HomeCoupon[];
 }) {
   const { lang, t, pick } = useTranslation();
   const [selectedTab, setSelectedTab] = useState("all");
@@ -116,14 +108,14 @@ export function MallHomeView({
 
       {/* Mobile 5-Slide Banner Carousel */}
       <div className="lg:hidden relative aspect-[1.45] w-full bg-[#7B1E2B] overflow-hidden">
-        <LazyWebPImage
+        <div key={currentBanner?.id ?? selectedTab} className="ek-banner absolute inset-0"><LazyWebPImage
           src={currentBanner?.imageUrl ?? `drawable:banner_${selectedTab}_1`}
           fallbackKey={`banner_${selectedTab}_1`}
           alt="Ekanno Banner"
           fill
           priority
           className="object-cover"
-        />
+        /></div>
         {banners.length > 1 && (
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
             {banners.map((b, i) => (
@@ -175,7 +167,7 @@ export function MallHomeView({
         <div className="lg:hidden grid grid-cols-4 gap-1.5 px-2.5 py-2 bg-white">
           <Link
             href="/deals"
-            className="rounded-xl bg-gradient-to-b from-[#881337] to-[#1F0913] p-2 text-white flex flex-col justify-between min-h-[92px]"
+            className="ek-tile ek-card rounded-xl bg-gradient-to-b from-[#881337] to-[#1F0913] p-2 text-white flex flex-col justify-between min-h-[92px]"
           >
             <span className="text-[8px] font-extrabold text-rose-300">MEGA</span>
             <div>
@@ -187,7 +179,7 @@ export function MallHomeView({
           </Link>
           <Link
             href="/wholesale"
-            className="rounded-xl bg-gradient-to-b from-[#065F46] to-[#041F18] p-2 text-white flex flex-col justify-between min-h-[92px]"
+            className="ek-tile ek-card rounded-xl bg-gradient-to-b from-[#065F46] to-[#041F18] p-2 text-white flex flex-col justify-between min-h-[92px]"
           >
             <span className="text-[8px] font-extrabold text-emerald-300">DIRECT</span>
             <div>
@@ -199,7 +191,7 @@ export function MallHomeView({
           </Link>
           <Link
             href="/flash-deals"
-            className="rounded-xl bg-gradient-to-b from-[#991B1B] to-[#18181B] p-2 text-white flex flex-col justify-between min-h-[92px]"
+            className="ek-tile ek-card rounded-xl bg-gradient-to-b from-[#991B1B] to-[#18181B] p-2 text-white flex flex-col justify-between min-h-[92px]"
           >
             <span className="text-[8px] font-extrabold text-amber-300">FLASH</span>
             <div>
@@ -211,7 +203,7 @@ export function MallHomeView({
           </Link>
           <Link
             href="/top-rankings"
-            className="rounded-xl bg-gradient-to-b from-[#312E81] to-[#0F172A] p-2 text-white flex flex-col justify-between min-h-[92px]"
+            className="ek-tile ek-card rounded-xl bg-gradient-to-b from-[#312E81] to-[#0F172A] p-2 text-white flex flex-col justify-between min-h-[92px]"
           >
             <span className="text-[8px] font-extrabold text-violet-300">TOP</span>
             <div>
@@ -261,9 +253,6 @@ export function MallHomeView({
         </div>
       )}
 
-      {selectedTab === "all" && (
-        <AppMallSections products={products} flashSale={flashSale} wholesale={wholesale} shops={shops} coupons={coupons} />
-      )}
 
       {/* ───── DESKTOP VIEW (Amazon.com Style + Our Real Banners & Products) ───── */}
       <SafeBoundary>

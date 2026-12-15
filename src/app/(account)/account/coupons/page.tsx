@@ -21,9 +21,9 @@ export default function CouponsPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1320px] lg:px-6 px-3 py-4 space-y-3">
-      <div className="flex items-center gap-2 rounded-xl bg-white px-4 py-3 border">
+      <div className="ek-tile flex items-center gap-2 rounded-xl bg-gradient-to-r from-pink-50 to-orange-50 px-4 py-3 border border-pink-200">
         <Link href="/account" className="p-1 rounded hover:bg-gray-100"><ArrowLeft className="h-5 w-5" /></Link>
-        <h1 className="text-lg font-extrabold text-gray-900">My Coupons</h1>
+        <div><h1 className="text-lg font-extrabold text-gray-900">Welcome: Special Vouchers + Deals</h1><p className="text-xs text-gray-500">Collect vouchers for more discounts on Ekanno</p></div>
       </div>
       {coupons.length === 0 ? (
         <div className="rounded-xl bg-white p-10 text-center text-sm text-gray-500 border">No active coupons right now.</div>

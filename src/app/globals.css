@@ -25,3 +25,21 @@ body {
   overflow-x: clip;
   max-width: 100%;
 }
+
+/* Ekanno app-feel animations: transform/opacity only, no layout shift */
+.ek-reveal{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease}
+.ek-reveal.is-in{opacity:1;transform:none}
+.ek-card{transition:transform .18s ease,box-shadow .18s ease}
+.ek-card:active{transform:scale(.97)}
+@media(hover:hover){.ek-card:hover{transform:translateY(-2px)}}
+.ek-tile{background-size:180% 180%;animation:ek-gradient 6s ease infinite}
+@keyframes ek-gradient{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.ek-countdown{animation:ek-pulse 1s ease-in-out infinite}
+@keyframes ek-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.ek-pop{animation:ek-pop .35s ease}
+@keyframes ek-pop{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.ek-banner{animation:ek-banner .55s ease}
+@keyframes ek-banner{from{opacity:.35;transform:scale(1.03)}to{opacity:1;transform:scale(1)}}
+.ek-nav-active{animation:ek-nav .45s ease}
+@keyframes ek-nav{0%{transform:translateY(0)}40%{transform:translateY(-3px) scale(1.12)}100%{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.ek-reveal{opacity:1;transform:none;transition:none}.ek-card,.ek-tile,.ek-countdown,.ek-pop,.ek-banner,.ek-nav-active{animation:none;transition:none}}
