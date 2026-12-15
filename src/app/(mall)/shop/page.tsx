@@ -68,11 +68,11 @@ export default async function ShopsPage({
 
           <div className="flex items-center justify-between rounded-md bg-white p-4 border border-gray-200">
             <div>
-              <h1 className="text-lg lg:text-2xl font-bold text-gray-900">Official HowaMall Stores</h1>
+              <h1 className="text-lg lg:text-2xl font-bold text-gray-900">Official Ekanno Stores</h1>
               <p className="text-xs text-gray-600">Verified local &amp; nationwide merchants in Kushtia &amp; Bangladesh</p>
             </div>
             <Link href="/seller" className="rounded-full bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] px-5 py-2 text-xs font-bold text-gray-900 shadow-sm">
-              Sell on HowaMall
+              Sell on Ekanno
             </Link>
           </div>
 

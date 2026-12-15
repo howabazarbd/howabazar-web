@@ -219,14 +219,14 @@ export default function SellerOnboardingPage() {
         <div className="flex items-center gap-3 border-b pb-4">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 text-[#F85606]"><Store className="h-6 w-6" /></div>
           <div>
-            <h1 className="text-2xl font-black text-gray-900">HowaMall Seller Center</h1>
+            <h1 className="text-2xl font-black text-gray-900">Ekanno Seller Center</h1>
             <p className="text-xs text-gray-500">Daraz-Standard Verified Onboarding • Crop &amp; Encrypted KYC</p>
           </div>
         </div>
 
         {authChecked && !userId ? (
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-center space-y-3">
-            <p className="text-sm font-bold text-gray-900">Sign in required to open your HowaMall Store</p>
+            <p className="text-sm font-bold text-gray-900">Sign in required to open your Ekanno Store</p>
             <p className="text-xs text-gray-600">Please sign in with your Google or email account first to upload NID verification documents.</p>
             <Link
               href="/login?next=/seller"

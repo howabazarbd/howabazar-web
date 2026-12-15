@@ -92,7 +92,7 @@ export default function LoginPage() {
 
         <p className="mt-4 flex items-center justify-center gap-1 text-[11px] text-gray-500">
           <ShieldCheck className="h-3.5 w-3.5 text-[#007600]" />
-          {pick("Protected by HowaBazar Security", "হাওয়াবাজার সিকিউরিটি দ্বারা সুরক্ষিত")}
+          {pick("Protected by Ekanno Security", "একান্ন সিকিউরিটি দ্বারা সুরক্ষিত")}
         </p>
       </div>
     </div>

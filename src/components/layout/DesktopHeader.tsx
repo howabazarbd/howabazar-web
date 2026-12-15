@@ -98,7 +98,7 @@ const AnimatedSearchBar = memo(function AnimatedSearchBar() {
     focused || query.length > 0
       ? lang === "bn"
         ? "পণ্য, কম্বো বা দোকান খুঁজুন..."
-        : "Search HowaMall..."
+        : "Search Ekanno..."
       : `${activeHint.slice(0, charIdx)}|`;
 
   const onSearch = (e: React.FormEvent) => {

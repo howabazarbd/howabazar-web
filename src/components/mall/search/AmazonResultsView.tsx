@@ -301,7 +301,7 @@ export const AmazonResultsView = memo(function AmazonResultsView({
 
             <div>
               <h3 className="font-bold text-gray-900 mb-1.5">
-                {pick("Delivery by HowaBazar", "হোম ডেলিভারি সুবিধা")}
+                {pick("Delivery by Ekanno", "হোম ডেলিভারি সুবিধা")}
               </h3>
               <label className="flex items-center gap-2 cursor-pointer text-gray-800 hover:text-[#C7511F]">
                 <input

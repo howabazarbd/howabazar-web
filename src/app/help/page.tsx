@@ -11,7 +11,7 @@ export default function HelpPage() {
     { href: "/faq", en: "Frequently asked questions", bn: "সাধারণ জিজ্ঞাসা" },
     { href: "/login", en: "Sign in with Google", bn: "Google দিয়ে লগইন" },
     { href: "/contact", en: "Contact support", bn: "সাপোর্টে যোগাযোগ" },
-    { href: "/sell", en: "Sell on HowaBazar", bn: "হাওয়াবাজারে বিক্রি করুন" },
+    { href: "/sell", en: "Sell on Ekanno", bn: "একান্নতে বিক্রি করুন" },
   ];
   return (
     <InfoPageShell titleEn="Help Centre" titleBn="সহায়তা কেন্দ্র">

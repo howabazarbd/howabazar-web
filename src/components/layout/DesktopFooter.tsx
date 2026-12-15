@@ -18,8 +18,8 @@ export function DesktopFooter() {
         <div>
           <h4 className="font-bold text-white mb-2">{pick("Get to Know Us", "আমাদের সম্পর্কে")}</h4>
           <ul className="space-y-1.5 text-xs text-gray-300">
-            <li><Link href="/about" className="hover:underline">About HowaBazar</Link></li>
-            <li><Link href="/" className="hover:underline">HowaMall Bangladesh</Link></li>
+            <li><Link href="/about" className="hover:underline">About Ekanno</Link></li>
+            <li><Link href="/" className="hover:underline">Ekanno Bangladesh</Link></li>
             <li><Link href="/shop" className="hover:underline">Kushtia Local Stores</Link></li>
             <li><Link href="/category/all" className="hover:underline">All Categories</Link></li>
             <li><Link href="/wholesale" className="hover:underline">Wholesale</Link></li>
@@ -31,7 +31,7 @@ export function DesktopFooter() {
         <div>
           <h4 className="font-bold text-white mb-2">{pick("Make Money with Us", "ব্যবসা করুন")}</h4>
           <ul className="space-y-1.5 text-xs text-gray-300">
-            <li><Link href="/seller" className="hover:underline">Sell on HowaMall</Link></li>
+            <li><Link href="/seller" className="hover:underline">Sell on Ekanno</Link></li>
             <li><Link href="/combos" className="hover:underline">Combo Deals Program</Link></li>
             <li><Link href="/deals" className="hover:underline">Today&apos;s Deals</Link></li>
             <li><Link href="/privacy" className="hover:underline">Privacy Policy</Link></li>

@@ -36,7 +36,7 @@ export default function WholesaleCartPage() {
                 {pick(`Wholesale Bulk Cart (${totalUnits} units)`, `পাইকারি কার্ট (${totalUnits}টি)`)}
               </h1>
               <p className="text-[11px] text-emerald-200">
-                {pick("Separate from retail HowaMall cart", "রিটেইল হাওয়ামল কার্ট থেকে সম্পূর্ণ আলাদা")}
+                {pick("Separate from retail Ekanno cart", "রিটেইল একান্ন কার্ট থেকে সম্পূর্ণ আলাদা")}
               </p>
             </div>
           </div>
@@ -58,7 +58,7 @@ export default function WholesaleCartPage() {
               href="/wholesale"
               className="inline-block rounded-full bg-emerald-600 hover:bg-emerald-700 px-6 py-2.5 text-xs font-extrabold text-white"
             >
-              {pick("Explore HowaWholesale", "পাইকারি বাজারে যান")}
+              {pick("Explore Ekanno Wholesale", "পাইকারি বাজারে যান")}
             </Link>
           </div>
         ) : (

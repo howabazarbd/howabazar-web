@@ -10,17 +10,17 @@ export const TERMS_SECTIONS: LegalSection[] = [
     headingEn: "1. Platform Overview & Legal Status (Bangladesh)",
     headingBn: "১. প্ল্যাটফর্ম পরিচিতি ও আইনি অবস্থান (বাংলাদেশ)",
     bodyEn:
-      "HowaBazar & HowaMall operate as a multi-vendor e-commerce marketplace, local classifieds platform, and community network registered and operating in Bangladesh in compliance with the Digital Commerce Operational Guidelines 2021 (Ministry of Commerce) and Consumer Rights Protection Act 2009.",
+      "Ekanno operate as a multi-vendor e-commerce marketplace, local classifieds platform, and community network registered and operating in Bangladesh in compliance with the Digital Commerce Operational Guidelines 2021 (Ministry of Commerce) and Consumer Rights Protection Act 2009.",
     bodyBn:
-      "হাওয়াবাজার ও হাওয়ামল বাংলাদেশের ডিজিটাল কমার্স পরিচালনা নির্দেশিকা ২০২১ (বাণিজ্য মন্ত্রণালয়) এবং ভোক্তা অধিকার সংরক্ষণ আইন ২০০৯ অনুযায়ী পরিচালিত একটি মাল্টি-ভেন্ডর ই-কমার্স, লোকাল ক্লাসিফায়েড এবং সোশ্যাল কমিউনিটি প্ল্যাটফর্ম।"
+      "একান্ন বাংলাদেশের ডিজিটাল কমার্স পরিচালনা নির্দেশিকা ২০২১ (বাণিজ্য মন্ত্রণালয়) এবং ভোক্তা অধিকার সংরক্ষণ আইন ২০০৯ অনুযায়ী পরিচালিত একটি মাল্টি-ভেন্ডর ই-কমার্স, লোকাল ক্লাসিফায়েড এবং সোশ্যাল কমিউনিটি প্ল্যাটফর্ম।"
   },
   {
     headingEn: "2. Multi-Vendor Marketplace & Intermediary Role",
     headingBn: "২. মাল্টি-ভেন্ডর মার্কেটপ্লেস ও মধ্যস্থতাকারীর ভূমিকা",
     bodyEn:
-      "Products listed in HowaMall are sold either by verified third-party Vendors or official partner stores. Each vendor is legally responsible for product authenticity, accurate pricing, stock availability, and warranty. HowaBazar facilitates order processing, customer support, and dispute resolution.",
+      "Products listed in Ekanno are sold either by verified third-party Vendors or official partner stores. Each vendor is legally responsible for product authenticity, accurate pricing, stock availability, and warranty. Ekanno facilitates order processing, customer support, and dispute resolution.",
     bodyBn:
-      "হাওয়ামলে প্রদর্শিত পণ্যসমূহ যাচাইকৃত থার্ড-পার্টি বিক্রেতা (Vendor) বা অফিশিয়াল স্টোর কর্তৃক বিক্রিত হয়। পণ্যের গুণগত মান, সঠিক মূল্য, স্টক ও ওয়ারেন্টির দায়িত্ব সংশ্লিষ্ট বিক্রেতার। হাওয়াবাজার অর্ডার পরিচালনা, কাস্টমার সাপোর্ট ও বিরোধ নিষ্পত্তিতে সহায়তা করে।"
+      "একান্নতে প্রদর্শিত পণ্যসমূহ যাচাইকৃত থার্ড-পার্টি বিক্রেতা (Vendor) বা অফিশিয়াল স্টোর কর্তৃক বিক্রিত হয়। পণ্যের গুণগত মান, সঠিক মূল্য, স্টক ও ওয়ারেন্টির দায়িত্ব সংশ্লিষ্ট বিক্রেতার। একান্ন অর্ডার পরিচালনা, কাস্টমার সাপোর্ট ও বিরোধ নিষ্পত্তিতে সহায়তা করে।"
   },
   {
     headingEn: "3. Orders, Pricing & Delivery Timeline",
@@ -34,9 +34,9 @@ export const TERMS_SECTIONS: LegalSection[] = [
     headingEn: "4. Prohibited Items, Classifieds & Community Rules",
     headingBn: "৪. নিষিদ্ধ পণ্য, ক্লাসিফায়েড ও কমিউনিটি নীতিমালা",
     bodyEn:
-      "Users and vendors must strictly avoid listing or posting counterfeit products, illegal drugs, weapons, adult/obscene material, pirated content, fraud, hate speech, or misinformation in HowaMall, HowaMarket Ads, Local News, Trending Reels, or Community Feeds. Violations result in immediate account suspension and reporting under Bangladesh law.",
+      "Users and vendors must strictly avoid listing or posting counterfeit products, illegal drugs, weapons, adult/obscene material, pirated content, fraud, hate speech, or misinformation in Ekanno, Ekanno Market Ads, Local News, Trending Reels, or Community Feeds. Violations result in immediate account suspension and reporting under Bangladesh law.",
     bodyBn:
-      "হাওয়ামল, হাওয়ামার্কেট বিজ্ঞাপন, লোকাল নিউজ, ট্রেন্ডিং রিলস বা কমিউনিটিতে নকল পণ্য, মাদক, অস্ত্র, অশ্লীল বিষয়বস্তু, প্রতারণা, বিদ্বেষমূলক বক্তব্য বা গুজব প্রকাশ সম্পূর্ণ নিষিদ্ধ। আইন ভঙ্গ করলে অ্যাকাউন্ট স্থায়ীভাবে বন্ধ এবং বাংলাদেশের প্রচলিত আইন অনুযায়ী ব্যবস্থা নেওয়া হবে।"
+      "একান্ন, একান্ন মার্কেট বিজ্ঞাপন, লোকাল নিউজ, ট্রেন্ডিং রিলস বা কমিউনিটিতে নকল পণ্য, মাদক, অস্ত্র, অশ্লীল বিষয়বস্তু, প্রতারণা, বিদ্বেষমূলক বক্তব্য বা গুজব প্রকাশ সম্পূর্ণ নিষিদ্ধ। আইন ভঙ্গ করলে অ্যাকাউন্ট স্থায়ীভাবে বন্ধ এবং বাংলাদেশের প্রচলিত আইন অনুযায়ী ব্যবস্থা নেওয়া হবে।"
   },
   {
     headingEn: "5. Governing Law & Dispute Resolution",
@@ -77,12 +77,12 @@ export const REFUND_SECTIONS: LegalSection[] = [
 
 export const PRIVACY_SECTIONS: LegalSection[] = [
   {
-    headingEn: "Effective date: 12 December 2026 — Operator: HowaBazar, Kushtia, Bangladesh",
-    headingBn: "কার্যকর তারিখ: ১২ ডিসেম্বর ২০২৬ — পরিচালনাকারী: HowaBazar, কুষ্টিয়া, বাংলাদেশ",
+    headingEn: "Effective date: 12 December 2026 — Operator: Ekanno (ekanno.com), Kushtia, Bangladesh",
+    headingBn: "কার্যকর তারিখ: ১২ ডিসেম্বর ২০২৬ — পরিচালনাকারী: একান্ন (ekanno.com), কুষ্টিয়া, বাংলাদেশ",
     bodyEn:
-      "HowaBazar is a multi-vendor shopping app and website. This policy explains what information we collect, why we use it, when we share it, and the choices you have. Contact: howabazarbd@gmail.com.",
+      "Ekanno is a multi-vendor shopping app and website. This policy explains what information we collect, why we use it, when we share it, and the choices you have. Contact: support@ekanno.com.",
     bodyBn:
-      "HowaBazar একটি মাল্টি-ভেন্ডর শপিং অ্যাপ ও ওয়েবসাইট। এই নীতিতে আমরা কী তথ্য সংগ্রহ করি, কেন ব্যবহার করি, কখন শেয়ার করি এবং আপনার পছন্দগুলো ব্যাখ্যা করা হয়েছে। যোগাযোগ: howabazarbd@gmail.com।"
+      "Ekanno একটি মাল্টি-ভেন্ডর শপিং অ্যাপ ও ওয়েবসাইট। এই নীতিতে আমরা কী তথ্য সংগ্রহ করি, কেন ব্যবহার করি, কখন শেয়ার করি এবং আপনার পছন্দগুলো ব্যাখ্যা করা হয়েছে। যোগাযোগ: support@ekanno.com।"
   },
   {
     headingEn: "1. Information we collect",
@@ -104,9 +104,9 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     headingEn: "3. When we share information",
     headingBn: "৩. কখন তথ্য শেয়ার করি",
     bodyEn:
-      "Only as needed: sellers receive order and delivery details needed to fulfil their orders; delivery and payment partners receive details needed for delivery, payment confirmation, refunds or payouts; service providers that host our database, authentication, storage, notifications and crash reporting process information on our behalf (currently Supabase for backend/database/authentication/storage and Firebase for push notifications and crash reporting); other users can see what you make public (profile/shop details, listings, reviews, posts, reels, comments, auction activity); authorities or advisers may receive information where required by law or to protect users, HowaBazar or the public. We do not sell personal information.",
+      "Only as needed: sellers receive order and delivery details needed to fulfil their orders; delivery and payment partners receive details needed for delivery, payment confirmation, refunds or payouts; service providers that host our database, authentication, storage, notifications and crash reporting process information on our behalf (currently Supabase for backend/database/authentication/storage and Firebase for push notifications and crash reporting); other users can see what you make public (profile/shop details, listings, reviews, posts, reels, comments, auction activity); authorities or advisers may receive information where required by law or to protect users, Ekanno or the public. We do not sell personal information.",
     bodyBn:
-      "শুধু প্রয়োজনে: বিক্রেতারা তাদের অর্ডার পূরণের জন্য প্রয়োজনীয় অর্ডার ও ডেলিভারি বিবরণ পান; ডেলিভারি ও পেমেন্ট পার্টনাররা ডেলিভারি, পেমেন্ট নিশ্চিতকরণ, রিফান্ড বা পেআউটের জন্য প্রয়োজনীয় বিবরণ পান; আমাদের ডাটাবেস, অথেনটিকেশন, স্টোরেজ, নোটিফিকেশন ও ক্র্যাশ রিপোর্টিং হোস্ট করা সার্ভিস প্রদানকারীরা আমাদের পক্ষে তথ্য প্রক্রিয়া করেন (বর্তমানে ব্যাকএন্ড/ডাটাবেস/অথেনটিকেশন/স্টোরেজের জন্য Supabase এবং পুশ নোটিফিকেশন ও ক্র্যাশ রিপোর্টিংয়ের জন্য Firebase); আপনি যা পাবলিক করেন (প্রোফাইল/দোকানের বিবরণ, পণ্য, রিভিউ, পোস্ট, রিলস, কমেন্ট, নিলামের কার্যকলাপ) অন্য ব্যবহারকারীরা দেখতে পারেন; আইনে প্রয়োজন হলে বা ব্যবহারকারী, HowaBazar বা জনসাধারণকে রক্ষায় কর্তৃপক্ষ বা উপদেষ্টারা তথ্য পেতে পারেন। আমরা ব্যক্তিগত তথ্য বিক্রি করি না।"
+      "শুধু প্রয়োজনে: বিক্রেতারা তাদের অর্ডার পূরণের জন্য প্রয়োজনীয় অর্ডার ও ডেলিভারি বিবরণ পান; ডেলিভারি ও পেমেন্ট পার্টনাররা ডেলিভারি, পেমেন্ট নিশ্চিতকরণ, রিফান্ড বা পেআউটের জন্য প্রয়োজনীয় বিবরণ পান; আমাদের ডাটাবেস, অথেনটিকেশন, স্টোরেজ, নোটিফিকেশন ও ক্র্যাশ রিপোর্টিং হোস্ট করা সার্ভিস প্রদানকারীরা আমাদের পক্ষে তথ্য প্রক্রিয়া করেন (বর্তমানে ব্যাকএন্ড/ডাটাবেস/অথেনটিকেশন/স্টোরেজের জন্য Supabase এবং পুশ নোটিফিকেশন ও ক্র্যাশ রিপোর্টিংয়ের জন্য Firebase); আপনি যা পাবলিক করেন (প্রোফাইল/দোকানের বিবরণ, পণ্য, রিভিউ, পোস্ট, রিলস, কমেন্ট, নিলামের কার্যকলাপ) অন্য ব্যবহারকারীরা দেখতে পারেন; আইনে প্রয়োজন হলে বা ব্যবহারকারী, Ekanno বা জনসাধারণকে রক্ষায় কর্তৃপক্ষ বা উপদেষ্টারা তথ্য পেতে পারেন। আমরা ব্যক্তিগত তথ্য বিক্রি করি না।"
   },
   {
     headingEn: "4. Retention",
@@ -120,17 +120,17 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     headingEn: "5. Your choices and rights",
     headingBn: "৫. আপনার পছন্দ ও অধিকার",
     bodyEn:
-      "You may update profile and shop information in the app; control camera, microphone, location and notification permissions in device settings; request access to, correction of, or deletion of your personal information by emailing howabazarbd@gmail.com; and delete your account using the process on our Account Deletion page (/account-deletion). We may need to verify your identity first. Some records may be retained where law, an open order/dispute, fraud prevention or accounting requires it.",
+      "You may update profile and shop information in the app; control camera, microphone, location and notification permissions in device settings; request access to, correction of, or deletion of your personal information by emailing support@ekanno.com; and delete your account using the process on our Account Deletion page (/account-deletion). We may need to verify your identity first. Some records may be retained where law, an open order/dispute, fraud prevention or accounting requires it.",
     bodyBn:
-      "আপনি অ্যাপে প্রোফাইল ও দোকানের তথ্য আপডেট করতে পারেন; ডিভাইস সেটিংসে ক্যামেরা, মাইক্রোফোন, লোকেশন ও নোটিফিকেশন অনুমতি নিয়ন্ত্রণ করতে পারেন; howabazarbd@gmail.com-এ ইমেইল করে আপনার ব্যক্তিগত তথ্যে অ্যাক্সেস, সংশোধন বা মোছার অনুরোধ করতে পারেন; এবং আমাদের অ্যাকাউন্ট মোছার পেজের (/account-deletion) প্রক্রিয়ায় অ্যাকাউন্ট মুছতে পারেন। আগে পরিচয় যাচাই করতে হতে পারে। আইন, চলমান অর্ডার/বিরোধ, প্রতারণা রোধ বা হিসাবের প্রয়োজনে কিছু রেকর্ড রাখা হতে পারে।"
+      "আপনি অ্যাপে প্রোফাইল ও দোকানের তথ্য আপডেট করতে পারেন; ডিভাইস সেটিংসে ক্যামেরা, মাইক্রোফোন, লোকেশন ও নোটিফিকেশন অনুমতি নিয়ন্ত্রণ করতে পারেন; support@ekanno.com-এ ইমেইল করে আপনার ব্যক্তিগত তথ্যে অ্যাক্সেস, সংশোধন বা মোছার অনুরোধ করতে পারেন; এবং আমাদের অ্যাকাউন্ট মোছার পেজের (/account-deletion) প্রক্রিয়ায় অ্যাকাউন্ট মুছতে পারেন। আগে পরিচয় যাচাই করতে হতে পারে। আইন, চলমান অর্ডার/বিরোধ, প্রতারণা রোধ বা হিসাবের প্রয়োজনে কিছু রেকর্ড রাখা হতে পারে।"
   },
   {
     headingEn: "6. Children",
     headingBn: "৬. শিশু",
     bodyEn:
-      "HowaBazar is not directed to children under 13. If you believe a child has provided personal information without appropriate consent, contact howabazarbd@gmail.com.",
+      "Ekanno is not directed to children under 13. If you believe a child has provided personal information without appropriate consent, contact support@ekanno.com.",
     bodyBn:
-      "HowaBazar ১৩ বছরের কম বয়সী শিশুদের জন্য নয়। কোনো শিশু যথাযথ সম্মতি ছাড়া ব্যক্তিগত তথ্য দিয়ে থাকলে howabazarbd@gmail.com-এ যোগাযোগ করুন।"
+      "Ekanno ১৩ বছরের কম বয়সী শিশুদের জন্য নয়। কোনো শিশু যথাযথ সম্মতি ছাড়া ব্যক্তিগত তথ্য দিয়ে থাকলে support@ekanno.com-এ যোগাযোগ করুন।"
   },
   {
     headingEn: "7. Security",
@@ -152,9 +152,9 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     headingEn: "9. Contact",
     headingBn: "৯. যোগাযোগ",
     bodyEn:
-      "Questions about privacy: howabazarbd@gmail.com — HowaBazar, Kushtia, Bangladesh.",
+      "Questions about privacy: support@ekanno.com — Ekanno (ekanno.com), Kushtia, Bangladesh.",
     bodyBn:
-      "গোপনীয়তা বিষয়ে প্রশ্ন: howabazarbd@gmail.com — HowaBazar, কুষ্টিয়া, বাংলাদেশ।"
+      "গোপনীয়তা বিষয়ে প্রশ্ন: support@ekanno.com — একান্ন (ekanno.com), কুষ্টিয়া, বাংলাদেশ।"
   }
 ];
 
@@ -163,9 +163,9 @@ export const ACCOUNT_DELETION_SECTIONS: LegalSection[] = [
     headingEn: "How to request deletion",
     headingBn: "মোছার অনুরোধ কীভাবে করবেন",
     bodyEn:
-      "You can request deletion of your HowaBazar account and associated personal data at any time. In the app: sign in and use the account deletion option in your profile/account settings if available. On the web or by email: email howabazarbd@gmail.com from the email address linked to your account with the subject \u201cDelete my HowaBazar account\u201d. We may ask you to verify that the account belongs to you. Never send your password, sign-in code or payment PIN.",
+      "You can request deletion of your Ekanno account and associated personal data at any time. In the app: sign in and use the account deletion option in your profile/account settings if available. On the web or by email: email support@ekanno.com from the email address linked to your account with the subject \u201cDelete my Ekanno account\u201d. We may ask you to verify that the account belongs to you. Never send your password, sign-in code or payment PIN.",
     bodyBn:
-      "আপনি যেকোনো সময় আপনার HowaBazar অ্যাকাউন্ট ও সংশ্লিষ্ট ব্যক্তিগত তথ্য মোছার অনুরোধ করতে পারেন। অ্যাপে: সাইন ইন করে প্রোফাইল/অ্যাকাউন্ট সেটিংসে থাকা অ্যাকাউন্ট মোছার অপশন ব্যবহার করুন (যদি থাকে)। ওয়েব/ইমেইলে: অ্যাকাউন্টের সঙ্গে যুক্ত ইমেইল থেকে howabazarbd@gmail.com-এ \u201cDelete my HowaBazar account\u201d বিষয়ে ইমেইল করুন। অ্যাকাউন্টটি আপনার কিনা যাচাই করতে হতে পারে। পাসওয়ার্ড, সাইন-ইন কোড বা পেমেন্ট PIN কখনো পাঠাবেন না।"
+      "আপনি যেকোনো সময় আপনার Ekanno অ্যাকাউন্ট ও সংশ্লিষ্ট ব্যক্তিগত তথ্য মোছার অনুরোধ করতে পারেন। অ্যাপে: সাইন ইন করে প্রোফাইল/অ্যাকাউন্ট সেটিংসে থাকা অ্যাকাউন্ট মোছার অপশন ব্যবহার করুন (যদি থাকে)। ওয়েব/ইমেইলে: অ্যাকাউন্টের সঙ্গে যুক্ত ইমেইল থেকে support@ekanno.com-এ \u201cDelete my Ekanno account\u201d বিষয়ে ইমেইল করুন। অ্যাকাউন্টটি আপনার কিনা যাচাই করতে হতে পারে। পাসওয়ার্ড, সাইন-ইন কোড বা পেমেন্ট PIN কখনো পাঠাবেন না।"
   },
   {
     headingEn: "What is deleted, and when",
@@ -195,19 +195,19 @@ export const ACCOUNT_DELETION_SECTIONS: LegalSection[] = [
     headingEn: "Contact",
     headingBn: "যোগাযোগ",
     bodyEn:
-      "howabazarbd@gmail.com — HowaBazar, Kushtia, Bangladesh.",
+      "support@ekanno.com — Ekanno (ekanno.com), Kushtia, Bangladesh.",
     bodyBn:
-      "howabazarbd@gmail.com — HowaBazar, কুষ্টিয়া, বাংলাদেশ।"
+      "support@ekanno.com — একান্ন (ekanno.com), কুষ্টিয়া, বাংলাদেশ।"
   }
 ];
 
 export const ABOUT_INFO = {
-  titleEn: "About HowaBazar & HowaMall",
-  titleBn: "হাওয়াবাজার ও হাওয়ামল সম্পর্কে",
+  titleEn: "About Ekanno",
+  titleBn: "একান্ন সম্পর্কে",
   bodyEn:
-    "HowaBazar (and its flagship shopping mall HowaMall) is built to empower local businesses, verified vendors, and everyday shoppers starting from Kushtia District and expanding across all 64 districts of Bangladesh. We combine trusted multi-vendor e-commerce, local classifieds, and community news into one fast, secure platform.",
+    "Ekanno (ekanno.com) is built to empower local businesses, verified vendors, and everyday shoppers starting from Kushtia District and expanding across all 64 districts of Bangladesh. We combine trusted multi-vendor e-commerce, local classifieds, and community news into one fast, secure platform.",
   bodyBn:
-    "হাওয়াবাজার ও হাওয়ামল কুষ্টিয়া জেলা থেকে শুরু করে সারা বাংলাদেশের ৬৪ জেলার স্থানীয় ব্যবসায়ী, ভেরিফাইড বিক্রেতা এবং ক্রেতাদের জন্য নির্মিত একটি নিরাপদ ও আধুনিক ই-কমার্স ও কমিউনিটি প্ল্যাটফর্ম।",
-  supportEmail: "howabazarbd@gmail.com",
+    "একান্ন কুষ্টিয়া জেলা থেকে শুরু করে সারা বাংলাদেশের ৬৪ জেলার স্থানীয় ব্যবসায়ী, ভেরিফাইড বিক্রেতা এবং ক্রেতাদের জন্য নির্মিত একটি নিরাপদ ও আধুনিক ই-কমার্স ও কমিউনিটি প্ল্যাটফর্ম।",
+  supportEmail: "support@ekanno.com",
   hqAddress: "Kushtia, Bangladesh",
 };

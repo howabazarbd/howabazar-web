@@ -53,7 +53,7 @@ export default function SellerOrdersPage() {
       ${o.tracking_number ? `<div><strong>Tracking:</strong> ${o.tracking_number}</div>` : ""}
       <hr/>
       <div class="cod">${o.payment_method.toLowerCase() === "cod" ? "COLLECT COD:" : "PAID:"} ৳ ${Number(o.total).toLocaleString()}</div>
-      <p style="font-size:11px;color:#555;margin-top:14px">Thank you for selling on HowaMall Bangladesh!</p>
+      <p style="font-size:11px;color:#555;margin-top:14px">Thank you for selling on Ekanno Bangladesh!</p>
       <script>window.print();</script></body></html>
     `);
     win.document.close();
@@ -122,7 +122,7 @@ export default function SellerOrdersPage() {
               <option value="Steadfast">Steadfast Courier</option>
               <option value="Pathao">Pathao Parcel</option>
               <option value="RedX">RedX Delivery</option>
-              <option value="HowaExpress">HowaBazar Kushtia Express</option>
+              <option value="HowaExpress">Ekanno Kushtia Express</option>
             </select>
             <input value={tracking} onChange={(e) => setTracking(e.target.value)} placeholder="Consignment / Tracking ID *" className="w-full rounded border px-3 py-2 text-sm" />
             <div className="flex gap-2">

@@ -26,7 +26,7 @@ export default async function TopRankingsPage() {
               </div>
               <div>
                 <h1 className="text-xl lg:text-2xl font-black">Top Rankings &amp; Best Sellers</h1>
-                <p className="text-xs text-white/80">Products ranked by sales across HowaMall</p>
+                <p className="text-xs text-white/80">Products ranked by sales across Ekanno</p>
               </div>
             </div>
             <Link href="/deals" className="rounded-full bg-white px-4 py-1.5 text-xs font-extrabold text-gray-900">
