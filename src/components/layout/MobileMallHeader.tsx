@@ -64,6 +64,10 @@ export function MobileMallHeader({
       }}
     >
       <div className="flex w-full items-center gap-0.5 px-1.5 pt-2 pb-1">
+        <Link href="/" className="flex h-8 w-8 shrink-0 items-center justify-center" aria-label="Ekanno home">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/ekanno-icon.svg" alt="Ekanno" width={32} height={32} className="h-8 w-8 rounded-lg bg-white" />
+        </Link>
         <Link href="/account/messages" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full" aria-label="Messages">
           <Mail className="h-[19px] w-[19px]" />
         </Link>
