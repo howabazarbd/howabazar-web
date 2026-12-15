@@ -132,7 +132,7 @@ export class SupabaseProductRepo implements ProductPort {
     const { data: items } = await sb
       .from("mall_flash_sale_items")
       .select("product_id")
-      .eq("flash_sale_id", sale.id);
+      .eq("flash_sale_id", sale.id).limit(48);
 
     const ids = (items ?? []).map((x) => String(x.product_id));
     if (ids.length === 0) return null;
@@ -142,7 +142,7 @@ export class SupabaseProductRepo implements ProductPort {
       .select(LIST_COLS)
       .eq("active", true)
       .eq("wholesale_only", false)
-      .in("id", ids);
+      .in("id", ids.slice(0, 48)).limit(48);
 
     return {
       id: String(sale.id),

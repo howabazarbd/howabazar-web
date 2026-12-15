@@ -19,6 +19,7 @@ import { useCartStore } from "@/state/useCartStore";
 import { useWishlistStore } from "@/state/useWishlistStore";
 import { sanitizeSearchQuery } from "@/core/security/sanitizer";
 import { NotificationBell } from "@/components/layout/NotificationBell";
+import { useSearchSuggestions, SuggestionDropdown } from "@/components/mall/search/SearchSuggestions";
 
 const SEARCH_CATS = [
   { slug: "all", en: "All", bn: "সব" },
@@ -62,6 +63,7 @@ const AnimatedSearchBar = memo(function AnimatedSearchBar() {
   const [query, setQuery] = useState("");
   const [catFilter, setCatFilter] = useState("all");
   const [focused, setFocused] = useState(false);
+  const suggestions = useSearchSuggestions(query, focused);
 
   const hints = lang === "bn" ? ANIMATED_HINTS_BN : ANIMATED_HINTS_EN;
   const [phraseIdx, setPhraseIdx] = useState(0);
@@ -113,7 +115,7 @@ const AnimatedSearchBar = memo(function AnimatedSearchBar() {
   return (
     <form
       onSubmit={onSearch}
-      className="flex flex-1 h-[40px] rounded-[4px] overflow-hidden bg-white focus-within:ring-[3px] focus-within:ring-[#FF9900]"
+      className="relative flex flex-1 h-[40px] rounded-[4px] bg-white focus-within:ring-[3px] focus-within:ring-[#FF9900]"
     >
       <select
         value={catFilter}
@@ -144,6 +146,7 @@ const AnimatedSearchBar = memo(function AnimatedSearchBar() {
       >
         <Search className="h-5 w-5" />
       </button>
+      {focused && <SuggestionDropdown items={suggestions} onPick={(s) => router.push(s.href)} />}
     </form>
   );
 });

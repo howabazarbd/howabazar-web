@@ -70,7 +70,7 @@ export class SupabaseVendorRepo implements VendorPort {
       .select("*")
       .eq("placement", placement)
       .eq("active", true)
-      .order("sort_order", { ascending: true });
+      .order("sort_order", { ascending: true }).limit(20);
 
     return (data ?? []).map(mapShopBannerDto);
   }
