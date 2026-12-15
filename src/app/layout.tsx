@@ -33,11 +33,11 @@ export const metadata: Metadata = {
   openGraph: {
     title: SITE_TITLE, description: SITE_DESCRIPTION, url: SITE_URL,
     type: "website", locale: "bn_BD", alternateLocale: ["en_US"], siteName: SITE_NAME,
-    images: [{ url: "/ekanno-logo.svg", width: 1690, height: 306, alt: "Ekanno একান্ন — Online Shopping Mall Bangladesh" }],
+    images: [{ url: "/og-image", width: 1200, height: 630, alt: "Ekanno — Mall, Marketplace, Social, Wholesale", type: "image/png" }],
   },
   twitter: {
     card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION,
-    images: ["/ekanno-logo.svg"],
+    images: ["/og-image"],
   },
   other: {
     "geo.region": "BD", "geo.placename": "Kushtia, Bangladesh",
