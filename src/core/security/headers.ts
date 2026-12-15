@@ -18,7 +18,7 @@ export const CONTENT_SECURITY_POLICY = [
   "frame-src 'none'",
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self' https://*.supabase.co https://accounts.google.com",
+  "form-action 'self' https://*.supabase.co https://accounts.google.com https://www.facebook.com https://facebook.com",
   "frame-ancestors 'none'",
   "upgrade-insecure-requests",
 ].join("; ");

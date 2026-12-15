@@ -9,15 +9,15 @@ import { ShieldCheck } from "lucide-react";
 export default function LoginPage() {
   const { pick } = useTranslation();
   const [msg, setMsg] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"google" | "facebook" | null>(null);
 
-  const handleGoogle = async () => {
-    setBusy(true);
+  const handleOAuth = async (provider: "google" | "facebook") => {
+    setBusy(provider);
     setMsg(null);
     const sb = getSupabaseBrowserClient();
     if (!sb) {
       setMsg("Supabase URL/Key missing in .env.local");
-      setBusy(false);
+      setBusy(null);
       return;
     }
     const nextParam = new URLSearchParams(window.location.search).get("next");
@@ -26,14 +26,14 @@ export default function LoginPage() {
         ? nextParam
         : "/account";
     const { error } = await sb.auth.signInWithOAuth({
-      provider: "google",
+      provider,
       options: {
         redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
       },
     });
     if (error) {
       setMsg(error.message);
-      setBusy(false);
+      setBusy(null);
     }
   };
 
@@ -51,8 +51,8 @@ export default function LoginPage() {
 
         <p className="mb-4 text-sm text-gray-600">
           {pick(
-            "Continue with your Google account — no password needed. New here? Your account is created automatically.",
-            "আপনার Google অ্যাকাউন্ট দিয়ে এগিয়ে যান — পাসওয়ার্ড লাগবে না। নতুন হলে অ্যাকাউন্ট নিজে থেকেই তৈরি হয়ে যাবে।"
+            "Continue with your Google or Facebook account — no password needed. New here? Your account is created automatically.",
+            "আপনার Google বা Facebook অ্যাকাউন্ট দিয়ে এগিয়ে যান — পাসওয়ার্ড লাগবে না। নতুন হলে অ্যাকাউন্ট নিজে থেকেই তৈরি হয়ে যাবে।"
           )}
         </p>
 
@@ -64,15 +64,29 @@ export default function LoginPage() {
 
         <button
           type="button"
-          onClick={handleGoogle}
-          disabled={busy}
+          onClick={() => handleOAuth("google")}
+          disabled={busy !== null}
           className="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white py-2 text-xs font-bold text-gray-800 hover:bg-gray-50 disabled:opacity-50"
         >
           <span>G</span>
           <span>
-            {busy
+            {busy === "google"
               ? pick("Please wait...", "অপেক্ষা করুন...")
               : pick("Continue with Google", "Google দিয়ে লগইন করুন")}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleOAuth("facebook")}
+          disabled={busy !== null}
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-[#1877F2] bg-[#1877F2] py-2 text-xs font-bold text-white hover:bg-[#166FE5] disabled:opacity-50"
+        >
+          <span aria-hidden="true" className="text-sm font-black leading-none">f</span>
+          <span>
+            {busy === "facebook"
+              ? pick("Please wait...", "অপেক্ষা করুন...")
+              : pick("Continue with Facebook", "Facebook দিয়ে লগইন করুন")}
           </span>
         </button>
 
