@@ -7,7 +7,7 @@ export function Reveal({ children, className = "" }: { children: ReactNode; clas
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") { setInView(true); return; }
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { setInView(true); io.disconnect(); }
+      if (e?.isIntersecting) { setInView(true); io.disconnect(); }
     }, { threshold: 0.08, rootMargin: "40px" });
     io.observe(el);
     return () => io.disconnect();
