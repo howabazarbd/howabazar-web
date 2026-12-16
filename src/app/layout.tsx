@@ -26,9 +26,9 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   },
   icons: {
-    icon: [{ url: "/icon", type: "image/png", sizes: "512x512" }],
-    shortcut: ["/icon"],
-    apple: [{ url: "/icon", type: "image/png", sizes: "512x512" }],
+    icon: [{ url: "/icon?v=2", type: "image/png", sizes: "512x512" }],
+    shortcut: ["/icon?v=2"],
+    apple: [{ url: "/icon?v=2", type: "image/png", sizes: "512x512" }],
   },
   openGraph: {
     title: SITE_TITLE, description: SITE_DESCRIPTION, url: SITE_URL,
