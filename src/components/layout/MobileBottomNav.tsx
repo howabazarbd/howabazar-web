@@ -7,6 +7,8 @@ import { useTranslation } from "@/core/i18n/useTranslation";
 export function MobileBottomNav() {
   const pathname = usePathname();
   const { t, pick } = useTranslation();
+  // App product detail has no bottom navbar (its own Store/Add/Buy bar).
+  if (pathname.startsWith("/product/")) return null;
   const items = [
     { href: "/", label: t("home"), icon: Home, match: (p: string) => p === "/" },
     { href: "/category/all", label: t("category"), icon: LayoutGrid, match: (p: string) => p.startsWith("/category") },
