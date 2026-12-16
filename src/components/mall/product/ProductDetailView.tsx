@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Heart,
   Share2,
@@ -57,7 +57,7 @@ export function ProductDetailView({ detail, related, reviews }: Props) {
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [touchX, setTouchX] = useState<number | null>(null);
-  const pinchDist = useState<{ d: number }>({ d: 0 })[0];
+  const pinchDist = useRef(0);
 
   const selectedVariant =
     detail.variants.find((v) => v.id === selectedVariantId) ?? null;
@@ -484,14 +484,14 @@ export function ProductDetailView({ detail, related, reviews }: Props) {
           <div
             className="relative flex-1 overflow-hidden"
             onTouchStart={(e) => {
-              if (e.touches.length === 2) pinchDist.d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+              if (e.touches.length === 2) pinchDist.current = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
               else setTouchX(e.touches[0].clientX);
             }}
             onTouchMove={(e) => {
-              if (e.touches.length === 2 && pinchDist.d > 0) {
+              if (e.touches.length === 2 && pinchDist.current > 0) {
                 const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-                setZoom((z) => Math.min(4, Math.max(1, z * (d / pinchDist.d))));
-                pinchDist.d = d;
+                setZoom((z) => Math.min(4, Math.max(1, z * (d / pinchDist.current))));
+                pinchDist.current = d;
               }
             }}
             onTouchEnd={(e) => {
@@ -500,7 +500,7 @@ export function ProductDetailView({ detail, related, reviews }: Props) {
                 if (dx < -40) setImgIdx((i) => Math.min(images.length - 1, i + 1));
                 if (dx > 40) setImgIdx((i) => Math.max(0, i - 1));
               }
-              setTouchX(null); pinchDist.d = 0;
+              setTouchX(null); pinchDist.current = 0;
             }}
             onDoubleClick={() => setZoom((z) => (z > 1 ? 1 : 2))}
           >
