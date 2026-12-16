@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Package, ShoppingBag, Wallet, Settings, AlertTriangle, Store } from "lucide-react";
+import { Package, ShoppingBag, Wallet, Settings, AlertTriangle, Store, Rocket, BarChart3, TicketPercent, MessageCircle, RotateCcw } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
 import { formatTaka } from "@/core/utils/priceFormatter";
 
@@ -28,7 +28,7 @@ export default function SellerDashboardPage() {
     sb.rpc("vendor_analytics", { p_days: 30 }).then(({ data }) => { if (data) setAnalytics(data as { total_views: number; total_orders: number }); });
   }, []);
 
-  const sellerCode = vendor?.id ? `HB-VND-${vendor.id.replace(/-/g, "").slice(0, 6).toUpperCase()}` : "—";
+  const sellerCode = vendor?.id ? `EK-VND-${vendor.id.replace(/-/g, "").slice(0, 6).toUpperCase()}` : "—";
 
   return (
     <div className="min-h-screen bg-[#EAEDED] py-6 px-4 lg:px-8">
@@ -41,7 +41,7 @@ export default function SellerDashboardPage() {
                 <h1 className="text-xl font-black text-gray-900">{vendor?.store_name || "Seller Center"}</h1>
                 <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">{sellerCode}</span>
               </div>
-              <p className="text-xs text-gray-500">Daraz &amp; Amazon Production Seller Portal</p>
+              <p className="text-xs text-gray-500">Ekanno Seller Center — same system as the app</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -97,6 +97,31 @@ export default function SellerDashboardPage() {
             <Wallet className="h-7 w-7 text-[#067D62]" />
             <div className="text-base font-bold text-gray-900">My Income &amp; Payouts</div>
             <p className="text-xs text-gray-600">Track earnings and request bKash, Nagad, or Bank withdrawals.</p>
+          </Link>
+          <Link href="/seller/boost" className="rounded-xl bg-white p-5 border border-gray-200 hover:shadow-md transition space-y-2">
+            <Rocket className="h-7 w-7 text-[#F85606]" />
+            <div className="text-base font-bold text-gray-900">Product Boost</div>
+            <p className="text-xs text-gray-600">Boost products to reach more customers, like the app.</p>
+          </Link>
+          <Link href="/seller/analytics" className="rounded-xl bg-white p-5 border border-gray-200 hover:shadow-md transition space-y-2">
+            <BarChart3 className="h-7 w-7 text-[#007185]" />
+            <div className="text-base font-bold text-gray-900">Analytics</div>
+            <p className="text-xs text-gray-600">Views, orders and sales for your shop.</p>
+          </Link>
+          <Link href="/seller/coupons" className="rounded-xl bg-white p-5 border border-gray-200 hover:shadow-md transition space-y-2">
+            <TicketPercent className="h-7 w-7 text-[#CC0C39]" />
+            <div className="text-base font-bold text-gray-900">Coupons &amp; Vouchers</div>
+            <p className="text-xs text-gray-600">Public vouchers customers can collect.</p>
+          </Link>
+          <Link href="/seller/chat" className="rounded-xl bg-white p-5 border border-gray-200 hover:shadow-md transition space-y-2">
+            <MessageCircle className="h-7 w-7 text-[#067D62]" />
+            <div className="text-base font-bold text-gray-900">Customer Chat</div>
+            <p className="text-xs text-gray-600">Reply to buyer messages.</p>
+          </Link>
+          <Link href="/seller/returns" className="rounded-xl bg-white p-5 border border-gray-200 hover:shadow-md transition space-y-2">
+            <RotateCcw className="h-7 w-7 text-gray-700" />
+            <div className="text-base font-bold text-gray-900">Returns</div>
+            <p className="text-xs text-gray-600">Returned orders for your shop.</p>
           </Link>
           <Link href="/seller/settings" className="rounded-xl bg-white p-5 border border-gray-200 hover:shadow-md transition space-y-2">
             <Settings className="h-7 w-7 text-gray-700" />

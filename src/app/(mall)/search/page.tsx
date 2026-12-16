@@ -4,6 +4,7 @@ import { sanitizeSearchQuery } from "@/core/security/sanitizer";
 import { AmazonResultsView } from "@/components/mall/search/AmazonResultsView";
 import { SafeBoundary } from "@/components/common/SafeBoundary";
 import { SearchBoxWithSuggestions } from "@/components/mall/search/SearchSuggestions";
+import { HistoryRails } from "@/components/mall/history/HistoryRails";
 
 export default async function SearchPage({
   searchParams,
@@ -30,6 +31,7 @@ export default async function SearchPage({
       <div className="px-3 pt-3 lg:mx-auto lg:max-w-[1100px] lg:px-0">
         <SearchBoxWithSuggestions defaultValue={q} cat={cat} />
       </div>
+      <HistoryRails query={q || undefined} />
 
       {/* Mobile Header Summary */}
       <div className="lg:hidden px-3 pt-3">
