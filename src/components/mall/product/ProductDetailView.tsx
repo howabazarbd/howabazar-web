@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Heart,
   Share2,
@@ -15,6 +15,7 @@ import {
   CheckCircle2,
   Minus,
   Plus,
+  X,
 } from "lucide-react";
 import type { MallProduct, ProductDetail } from "@/core/domain/mall/Product";
 import type { ProductReview } from "@/core/domain/mall/Review";
@@ -53,6 +54,14 @@ export function ProductDetailView({ detail, related, reviews }: Props) {
   );
   const [qty, setQty] = useState(1);
   const [addedToast, setAddedToast] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const touchX = useRef<number | null>(null);
+  const pinchDist = useRef(0);
+  const swipe = (dx: number) => {
+    if (dx < -40) setImgIdx((i) => Math.min(images.length - 1, i + 1));
+    if (dx > 40) setImgIdx((i) => Math.max(0, i - 1));
+  };
 
   const selectedVariant =
     detail.variants.find((v) => v.id === selectedVariantId) ?? null;
@@ -128,7 +137,11 @@ export function ProductDetailView({ detail, related, reviews }: Props) {
 
         <div id="goods">
           <div className="bg-white">
-            <div className="relative aspect-[0.88] w-full overflow-hidden bg-gray-100">
+            <button type="button" aria-label="Open image gallery" className="relative block aspect-[0.88] w-full overflow-hidden bg-gray-100 text-left"
+              onClick={() => { setZoom(1); setGalleryOpen(true); }}
+              onTouchStart={(e) => { touchX.current = e.touches.item(0)?.clientX ?? null; }}
+              onTouchEnd={(e) => { const x = e.changedTouches.item(0)?.clientX; if (touchX.current != null && x != null) swipe(x - touchX.current); touchX.current = null; }}
+            >
               <LazyWebPImage
                 src={images[imgIdx] ?? null}
                 alt={p.title}
@@ -142,7 +155,7 @@ export function ProductDetailView({ detail, related, reviews }: Props) {
               <div className="absolute top-3 right-3 flex gap-2">
                 <button
                   type="button"
-                  onClick={() => toggleWish(p)}
+                  onClick={(e) => { e.stopPropagation(); toggleWish(p); }}
                   className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow"
                 >
                   <Heart
@@ -151,15 +164,13 @@ export function ProductDetailView({ detail, related, reviews }: Props) {
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    navigator.share?.({ title: p.title, url: window.location.href }).catch(() => {})
-                  }
+                  onClick={(e) => { e.stopPropagation(); navigator.share?.({ title: p.title, url: window.location.href }).catch(() => {}); }}
                   className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow"
                 >
                   <Share2 className="h-4 w-4 text-gray-800" />
                 </button>
               </div>
-            </div>
+            </button>
 
             {images.length > 1 && (
               <div className="flex gap-2 overflow-x-auto p-3">
@@ -458,6 +469,49 @@ export function ProductDetailView({ detail, related, reviews }: Props) {
           </button>
         </div>
       </div>
+
+      {galleryOpen && (
+        <div className="fixed inset-0 z-[90] flex flex-col bg-black lg:hidden">
+          <div className="flex items-center justify-between px-4 py-3 text-white">
+            <span className="text-sm font-bold">{imgIdx + 1}/{images.length}</span>
+            <button type="button" aria-label="Close" onClick={() => setGalleryOpen(false)} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15"><X className="h-5 w-5" /></button>
+          </div>
+          <div className="relative flex-1 overflow-hidden"
+            onTouchStart={(e) => {
+              const a = e.touches.item(0); const b = e.touches.item(1);
+              if (a && b) pinchDist.current = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+              else touchX.current = a?.clientX ?? null;
+            }}
+            onTouchMove={(e) => {
+              const a = e.touches.item(0); const b = e.touches.item(1);
+              if (a && b && pinchDist.current > 0) {
+                const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+                setZoom((z) => Math.min(4, Math.max(1, z * (d / pinchDist.current))));
+                pinchDist.current = d;
+              }
+            }}
+            onTouchEnd={(e) => {
+              const x = e.changedTouches.item(0)?.clientX;
+              if (zoom <= 1 && touchX.current != null && x != null) swipe(x - touchX.current);
+              touchX.current = null; pinchDist.current = 0;
+            }}
+            onDoubleClick={() => setZoom((z) => (z > 1 ? 1 : 2))}
+          >
+            <div className="absolute inset-0 transition-transform duration-150" style={{ transform: `scale(${zoom})` }}>
+              <LazyWebPImage src={images[imgIdx] ?? null} alt={p.title} fill priority className="object-contain" />
+            </div>
+          </div>
+          {images.length > 1 && (
+            <div className="flex gap-2 overflow-x-auto p-3">
+              {images.map((u, idx) => (
+                <button key={`${u}_${idx}`} type="button" onClick={() => { setImgIdx(idx); setZoom(1); }} className={`relative h-14 w-14 shrink-0 overflow-hidden rounded border-2 ${imgIdx === idx ? "border-white" : "border-white/30"}`}>
+                  <LazyWebPImage src={u} alt={`${p.title} ${idx + 1}`} fill className="object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </SafeBoundary>
   );
 }
