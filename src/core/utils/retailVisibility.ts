@@ -15,8 +15,6 @@ export function isRetailVisibleProduct(
   p: Pick<MallProduct, "title" | "price" | "discountPercent"> & { wholesaleOnly?: boolean }
 ): boolean {
   if (p.wholesaleOnly) return false;
-  if (!(p.price > 10)) return false;
-  if ((p.discountPercent ?? 0) >= 90) return false;
   return true;
 }
 
