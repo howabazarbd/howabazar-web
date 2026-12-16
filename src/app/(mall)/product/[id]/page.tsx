@@ -57,15 +57,18 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     offers: {
       "@type": "Offer", url: `${SITE_URL}/product/${id}`,
       priceCurrency: "BDT", price: p.price,
+      // Google Merchant listings: price validity window (rolls forward on ISR revalidate)
+      priceValidUntil: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
       availability: (p.stock ?? 1) > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
-      seller: { "@type": "Organization", name: "Ekanno" },
+      seller: { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "Ekanno", url: SITE_URL },
       shippingDetails: {
         "@type": "OfferShippingDetails",
         shippingRate: { "@type": "MonetaryAmount", currency: "BDT", value: 120 },
         shippingDestination: { "@type": "DefinedRegion", addressCountry: "BD" },
         deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" }, transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 4, unitCode: "DAY" } },
       },
+      ...(typeof p.stock === "number" ? { inventoryLevel: { "@type": "QuantitativeValue", value: Math.max(p.stock, 0) } } : {}),
       hasMerchantReturnPolicy: {
         "@type": "MerchantReturnPolicy", applicableCountry: "BD",
         returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
@@ -74,7 +77,18 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     },
   };
   if (p.reviewCount && p.reviewCount > 0 && p.rating && p.rating > 0) {
-    productJsonLd.aggregateRating = { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: p.reviewCount };
+    productJsonLd.aggregateRating = { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: p.reviewCount, bestRating: 5, worstRating: 1 };
+  }
+
+  const realReviews = reviews.filter((r) => r.rating > 0 && (r.comment?.trim() || r.userName?.trim())).slice(0, 5);
+  if (realReviews.length) {
+    productJsonLd.review = realReviews.map((r) => ({
+      "@type": "Review",
+      author: { "@type": "Person", name: r.userName?.trim() || "Ekanno customer" },
+      reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
+      ...(r.comment?.trim() ? { reviewBody: r.comment.trim().slice(0, 500) } : {}),
+      ...(r.createdAt ? { datePublished: r.createdAt.slice(0, 10) } : {}),
+    }));
   }
 
   return (
