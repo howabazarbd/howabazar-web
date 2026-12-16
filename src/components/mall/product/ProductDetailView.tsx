@@ -137,7 +137,7 @@ export function ProductDetailView({ detail, related, reviews }: Props) {
 
         <div id="goods">
           <div className="bg-white">
-            <button type="button" aria-label="Open image gallery" className="relative block aspect-[0.88] w-full overflow-hidden bg-gray-100 text-left"
+            <div role="button" aria-label="Open image gallery" className="relative aspect-[0.88] w-full cursor-pointer overflow-hidden bg-gray-100"
               onClick={() => { setZoom(1); setGalleryOpen(true); }}
               onTouchStart={(e) => { touchX.current = e.touches.item(0)?.clientX ?? null; }}
               onTouchEnd={(e) => { const x = e.changedTouches.item(0)?.clientX; if (touchX.current != null && x != null) swipe(x - touchX.current); touchX.current = null; }}
@@ -170,7 +170,7 @@ export function ProductDetailView({ detail, related, reviews }: Props) {
                   <Share2 className="h-4 w-4 text-gray-800" />
                 </button>
               </div>
-            </button>
+            </div>
 
             {images.length > 1 && (
               <div className="flex gap-2 overflow-x-auto p-3">
