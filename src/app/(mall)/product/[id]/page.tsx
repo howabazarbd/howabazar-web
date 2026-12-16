@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { repositories } from "@/infrastructure/RepositoryProvider";
+import { RecordViewed } from "@/components/mall/history/HistoryRails";
 import { ProductDetailView } from "@/components/mall/product/ProductDetailView";
 import { SITE_URL, pageMetadata, breadcrumbJsonLd, jsonLdScript } from "@/core/seo";
 
@@ -82,6 +83,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(breadcrumbJsonLd([
         { name: "Ekanno একান্ন", path: "/" }, { name: "Mall", path: "/category/all" }, { name: p.title, path: `/product/${id}` },
       ]))} />
+      <RecordViewed item={{ id: p.id, title: p.title, price: p.price, image: p.imageUrl }} />
       <ProductDetailView detail={detail} related={related} reviews={reviews} />
     </>
   );

@@ -26,9 +26,9 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   },
   icons: {
-    icon: [{ url: "/ekanno-icon.svg", type: "image/svg+xml" }],
-    shortcut: ["/ekanno-icon.svg"],
-    apple: [{ url: "/ekanno-icon.svg", type: "image/svg+xml" }],
+    icon: [{ url: "/icon", type: "image/png", sizes: "512x512" }],
+    shortcut: ["/icon"],
+    apple: [{ url: "/icon", type: "image/png", sizes: "512x512" }],
   },
   openGraph: {
     title: SITE_TITLE, description: SITE_DESCRIPTION, url: SITE_URL,
