@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Package, ShoppingBag, Wallet, Settings, AlertTriangle, Store, Rocket, BarChart3, TicketPercent, MessageCircle, RotateCcw } from "lucide-react";
+import { Package, ShoppingBag, Wallet, Settings, AlertTriangle, Store, Rocket, BarChart3, TicketPercent, MessageCircle, RotateCcw, HelpCircle, Clapperboard } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
 import { formatTaka } from "@/core/utils/priceFormatter";
 
@@ -122,6 +122,16 @@ export default function SellerDashboardPage() {
             <RotateCcw className="h-7 w-7 text-gray-700" />
             <div className="text-base font-bold text-gray-900">Returns</div>
             <p className="text-xs text-gray-600">Returned orders for your shop.</p>
+          </Link>
+          <Link href="/seller/questions" className="rounded-xl bg-white p-5 border border-gray-200 hover:shadow-md transition space-y-2">
+            <HelpCircle className="h-7 w-7 text-[#067D62]" />
+            <div className="text-base font-bold text-gray-900">Customer Q&amp;A</div>
+            <p className="text-xs text-gray-600">Answer product questions.</p>
+          </Link>
+          <Link href="/seller/reels" className="rounded-xl bg-white p-5 border border-gray-200 hover:shadow-md transition space-y-2">
+            <Clapperboard className="h-7 w-7 text-pink-600" />
+            <div className="text-base font-bold text-gray-900">Upload Reel</div>
+            <p className="text-xs text-gray-600">Post a product video reel.</p>
           </Link>
           <Link href="/seller/settings" className="rounded-xl bg-white p-5 border border-gray-200 hover:shadow-md transition space-y-2">
             <Settings className="h-7 w-7 text-gray-700" />
