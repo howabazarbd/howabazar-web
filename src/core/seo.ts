@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const SITE_URL = "https://ekanno.com";
 export const SITE_NAME = "Ekanno";
 export const OG_IMAGE = "/og-image";
-export const SITE_TITLE = "Ekanno (একান্ন) | Online Shopping Mall, Marketplace & Wholesale in Bangladesh";
+export const SITE_TITLE = "Ekanno | Online Shopping Mall, Marketplace & Wholesale in Bangladesh";
 export const SITE_DESCRIPTION =
   "Ekanno (একান্ন) — online shopping in Bangladesh from Kushtia: Mall, Marketplace, TansonBook social & wholesale. পাঞ্জাবি, থ্রি পিস, শাড়ি, টি-শার্ট, জুতা, ঘড়ি ও সস্তা প্রোডাক্ট ক্যাশ অন ডেলিভারিতে সারা বাংলাদেশের ৬৪ জেলায়। অনলাইনে কেনাকাটা করুন একান্নে।";
 export const SITE_KEYWORDS = [
