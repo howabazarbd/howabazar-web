@@ -9,14 +9,14 @@ export default function FaqPage() {
     {
       qEn: "How do I pay?",
       qBn: "পেমেন্ট কীভাবে করব?",
-      aEn: "Cash on Delivery (COD) is available nationwide. Refunds are issued via bKash, Nagad, or bank transfer.",
-      aBn: "সারাদেশে ক্যাশ অন ডেলিভারি (COD) আছে। রিফান্ড বিকাশ, নগদ বা ব্যাংক অ্যাকাউন্টে দেওয়া হয়।",
+      aEn: "Orders are currently paid by Cash on Delivery (COD) nationwide — online bKash/Nagad payment is not available at checkout yet. After a return is approved, refunds are sent via mobile banking, bank transfer, or cash as agreed.",
+      aBn: "বর্তমানে সারাদেশে ক্যাশ অন ডেলিভারি (COD)-তে পেমেন্ট হয় — চেকআউটে অনলাইন বিকাশ/নগদ পেমেন্ট এখনো নেই। রিটার্ন অনুমোদনের পর রিফান্ড মোবাইল ব্যাংকিং, ব্যাংক ট্রান্সফার বা সম্মতভাবে নগদে পাঠানো হয়।",
     },
     {
       qEn: "How long does delivery take?",
       qBn: "ডেলিভারি পেতে কতদিন লাগবে?",
-      aEn: "Standard delivery takes 1–2 days inside Dhaka District and 2–4 days in all other districts. Express delivery is 6–12 hours inside Dhaka and 1–2 days outside Dhaka.",
-      aBn: "স্ট্যান্ডার্ড ডেলিভারি ঢাকা জেলায় ১–২ দিন এবং অন্যান্য সব জেলায় ২–৪ দিন। এক্সপ্রেস ডেলিভারি ঢাকায় ৬–১২ ঘণ্টা এবং ঢাকার বাইরে ১–২ দিন।",
+      aEn: "Standard delivery takes 1–2 days inside Dhaka District and 2–4 days in all other districts. Express delivery is a faster option where available; the estimated time is confirmed for your order and may vary by area and courier.",
+      aBn: "স্ট্যান্ডার্ড ডেলিভারি ঢাকা জেলায় ১–২ দিন এবং অন্যান্য সব জেলায় ২–৪ দিন। এক্সপ্রেস যেখানে পাওয়া যায় সেখানে দ্রুততর বিকল্প; আনুমানিক সময় আপনার অর্ডারের জন্য নিশ্চিত করা হবে এবং এলাকা ও কুরিয়ার অনুযায়ী বদলাতে পারে।",
     },
     {
       qEn: "What is the delivery charge?",

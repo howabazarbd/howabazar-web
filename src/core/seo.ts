@@ -5,14 +5,14 @@ export const SITE_NAME = "Ekanno";
 export const OG_IMAGE = "/og-image";
 export const SITE_TITLE = "Ekanno | Online Shopping Mall, Marketplace & Wholesale in Bangladesh";
 export const SITE_DESCRIPTION =
-  "Ekanno (একান্ন) — online shopping in Bangladesh from Kushtia: Mall, Marketplace, TansonBook social & wholesale. পাঞ্জাবি, থ্রি পিস, শাড়ি, টি-শার্ট, জুতা, ঘড়ি ও সস্তা প্রোডাক্ট ক্যাশ অন ডেলিভারিতে সারা বাংলাদেশের ৬৪ জেলায়। অনলাইনে কেনাকাটা করুন একান্নে।";
+  "Ekanno (একান্ন) — online shopping in Bangladesh from Kushtia: Mall, Marketplace, Ekanno Social & wholesale. পাঞ্জাবি, থ্রি পিস, শাড়ি, টি-শার্ট, জুতা, ঘড়ি ও সস্তা প্রোডাক্ট ক্যাশ অন ডেলিভারিতে সারা বাংলাদেশের ৬৪ জেলায়। অনলাইনে কেনাকাটা করুন একান্নে।";
 export const SITE_KEYWORDS = [
   "Ekanno", "একান্ন", "ekanno.com", "online shopping Bangladesh", "online shopping BD",
   "Bangladesh online mall", "best online shop Bangladesh", "online shop Bangladesh",
   "বাংলাদেশের অনলাইন শপ", "অনলাইনে কেনাকাটা", "সস্তা প্রোডাক্ট", "sosta product",
   "Kushtia online shopping", "Kushtia online shop", "কুষ্টিয়া অনলাইন শপিং", "কুষ্টিয়া",
   "cash on delivery Bangladesh", "ক্যাশ অন ডেলিভারি", "marketplace Bangladesh",
-  "buy sell Bangladesh", "TansonBook", "wholesale Bangladesh", "পাইকারি বাজার", "paikari bazar",
+  "buy sell Bangladesh", "Ekanno Social", "wholesale Bangladesh", "পাইকারি বাজার", "paikari bazar",
   "vendor shop Bangladesh", "fashion Bangladesh", "electronics Bangladesh",
   "online store Kushtia", "ecommerce Bangladesh", "ই-কমার্স বাংলাদেশ",
   "পাঞ্জাবি", "panjabi online Bangladesh", "থ্রি পিস", "three piece Bangladesh",

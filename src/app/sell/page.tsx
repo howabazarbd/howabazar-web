@@ -9,8 +9,8 @@ export default function SellPage() {
     <InfoPageShell titleEn="Sell on Ekanno" titleBn="একান্নতে বিক্রি করুন">
       <p>
         {pick(
-          "Ekanno is a multi-vendor marketplace built to empower local businesses and verified vendors, starting from Kushtia District and expanding across all 64 districts of Bangladesh.",
-          "একান্ন কুষ্টিয়া জেলা থেকে শুরু করে সারা বাংলাদেশের ৬৪ জেলার স্থানীয় ব্যবসায়ী ও যাচাইকৃত বিক্রেতাদের জন্য একটি মাল্টি-ভেন্ডর মার্কেটপ্লেস।"
+          "Ekanno is a multi-vendor marketplace built to support local businesses and vendors approved by Ekanno, starting from Kushtia District and expanding across all 64 districts of Bangladesh.",
+          "একান্ন কুষ্টিয়া জেলা থেকে শুরু করে সারা বাংলাদেশের ৬৪ জেলার স্থানীয় ব্যবসায়ী ও একান্ন কর্তৃক অনুমোদিত বিক্রেতাদের জন্য একটি মাল্টি-ভেন্ডর মার্কেটপ্লেস।"
         )}
       </p>
       <p>
