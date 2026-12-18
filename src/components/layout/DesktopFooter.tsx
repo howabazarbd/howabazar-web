@@ -62,8 +62,8 @@ export function DesktopFooter() {
 
       <div className="bg-brand-navy py-3.5 text-center text-xs text-gray-400 border-t border-white/10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/ekanno-logo.svg" alt="Ekanno" width={144} height={26} className="mx-auto mb-2 h-[26px] w-auto rounded-md bg-white px-2 py-1" />
-        © {new Date().getFullYear()} Ekanno.
+        <img src="/ekanno-logo-white.svg" alt="Ekanno" width={144} height={26} className="mx-auto mb-2 h-[26px] w-auto" />
+        © 2026 Ekanno.com
       </div>
     </footer>
   );
