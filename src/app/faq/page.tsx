@@ -33,8 +33,8 @@ export default function FaqPage() {
     {
       qEn: "How do I sign in?",
       qBn: "লগইন কীভাবে করব?",
-      aEn: "Tap Continue with Google or Continue with Facebook on the sign-in page — no password needed. New accounts are created automatically.",
-      aBn: "সাইন ইন পেজে Continue with Google বা Continue with Facebook চাপুন — পাসওয়ার্ড লাগবে না। নতুন অ্যাকাউন্ট নিজে থেকেই তৈরি হবে।",
+      aEn: "Tap Continue with Google on the sign-in page — no password needed. New accounts are created automatically.",
+      aBn: "সাইন ইন পেজে Continue with Google চাপুন — পাসওয়ার্ড লাগবে না। নতুন অ্যাকাউন্ট নিজে থেকেই তৈরি হবে।",
     },
     {
       qEn: "Is Cash on Delivery available?",
