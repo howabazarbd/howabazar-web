@@ -171,11 +171,11 @@ export function DesktopHeader() {
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/ekanno-logo.svg"
+              src="/ekanno-logo-white.svg"
               alt="Ekanno"
               width={166}
               height={30}
-              className="h-[30px] w-auto rounded-md bg-white px-2 py-1"
+              className="h-[30px] w-auto"
             />
           </Link>
 
