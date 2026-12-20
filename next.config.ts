@@ -15,6 +15,16 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   poweredByHeader: false,
   compress: true,
+  async redirects() {
+    return [
+      // (mall) is a route group, so /mall/* has no route and 404s.
+      // Send legacy/bookmarked /mall URLs to the real routes:
+      // /mall and /mall/home -> /, /mall/product/<id> -> /product/<id>.
+      { source: "/mall", destination: "/", permanent: true },
+      { source: "/mall/home", destination: "/", permanent: true },
+      { source: "/mall/:path*", destination: "/:path*", permanent: true },
+    ];
+  },
   experimental: {
     optimizePackageImports: ["lucide-react"],
   },
