@@ -111,7 +111,7 @@ export function MallHomeView({
         <div key={currentBanner?.id ?? selectedTab} className="ek-banner absolute inset-0"><LazyWebPImage
           src={currentBanner?.imageUrl ?? `drawable:banner_${selectedTab}_1`}
           fallbackKey={`banner_${selectedTab}_1`}
-          alt="Ekanno Banner"
+          alt="Ekanno Banner" fallbackEmoji=""
           fill
           priority
           className="object-cover"
