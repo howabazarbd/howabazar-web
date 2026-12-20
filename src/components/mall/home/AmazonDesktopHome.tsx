@@ -483,7 +483,7 @@ const HeroSlideCard = memo(function HeroSlideCard({
 
       <div className="relative mt-3 flex-1 w-full overflow-hidden rounded-md bg-white/15 backdrop-blur-[1px]">
         <LazyWebPImage
-          src={activeSrc}
+          src={activeSrc} fallbackEmoji=""
           alt={card.titleEn}
           fill
           priority={cardIndex < 5 && activeIdx === 0}
