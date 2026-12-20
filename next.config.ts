@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
       { source: "/mall", destination: "/", permanent: true },
       { source: "/mall/home", destination: "/", permanent: true },
       { source: "/mall/:path*", destination: "/:path*", permanent: true },
+      // The wildcard above can win over /mall/home, landing on /home;
+      // /home and bare /product have no route either, so send them home.
+      { source: "/home", destination: "/", permanent: true },
+      { source: "/product", destination: "/", permanent: true },
     ];
   },
   experimental: {
