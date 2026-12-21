@@ -11,6 +11,7 @@ import {
   Globe,
   ChevronDown,
   X,
+  Mail,
 } from "lucide-react";
 import { useTranslation } from "@/core/i18n/useTranslation";
 import { KUSHTIA_UPAZILAS, BD_DIVISIONS, districtsForDivision } from "@/core/config/regions";
@@ -230,6 +231,15 @@ export function DesktopHeader() {
             <div className="text-[13px] font-bold">
               {pick("& Orders", "ও অর্ডার")}
             </div>
+          </Link>
+
+          <Link
+            href="/account/messages"
+            aria-label="Messages"
+            title={pick("Messages", "মেসেজ")}
+            className="relative flex items-center justify-center rounded-sm p-2 hover:ring-1 hover:ring-white shrink-0 transition"
+          >
+            <Mail className="h-5 w-5" />
           </Link>
 
           <NotificationBell variant="desktop" />

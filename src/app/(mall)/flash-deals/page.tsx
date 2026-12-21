@@ -10,7 +10,6 @@ export default async function FlashDealsPage() {
     repositories.product.listProducts({ sort: "popular", limit: 48 }).catch(() => []),
     repositories.product.getActiveFlashSale().catch(() => null),
   ]);
-  // Honest empty state: never show demo products with invented ratings/sold counts.
   const flashFiltered = live.filter((p) => (p.discountPercent ?? 0) >= 15 || p.oldPrice);
   const products = flashFiltered.length > 0 ? flashFiltered : live;
 
@@ -20,7 +19,9 @@ export default async function FlashDealsPage() {
       <AmazonDealsDesktop
         products={products}
         pageTitle="⚡ Flash Sale & Limited Time Offers"
-        pageSubtitle="Biggest Discounts Live Now • Express Delivery in Kushtia & Nationwide COD"
+        pageTitleBn="⚡ ফ্ল্যাশ সেল ও সীমিত সময়ের অফার"
+        pageSubtitle="Biggest Discounts Live Now • Nationwide Cash on Delivery"
+        pageSubtitleBn="চলমান সেরা ডিসকাউন্ট • সারা দেশে ক্যাশ অন ডেলিভারি"
         defaultFilter="all"
         hideMobileHeader
       />

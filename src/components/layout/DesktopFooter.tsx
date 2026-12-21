@@ -18,34 +18,34 @@ export function DesktopFooter() {
         <div>
           <h4 className="font-bold text-white mb-2">{pick("Get to Know Us", "আমাদের সম্পর্কে")}</h4>
           <ul className="space-y-1.5 text-xs text-gray-300">
-            <li><Link href="/about" className="hover:underline">About Ekanno</Link></li>
-            <li><Link href="/" className="hover:underline">Ekanno Bangladesh</Link></li>
-            <li><Link href="/shop" className="hover:underline">Kushtia Local Stores</Link></li>
-            <li><Link href="/category/all" className="hover:underline">All Categories</Link></li>
-            <li><Link href="/wholesale" className="hover:underline">Wholesale</Link></li>
-            <li><Link href="/faq" className="hover:underline">FAQ</Link></li>
-            <li><Link href="/terms" className="hover:underline">Terms &amp; Conditions</Link></li>
+            <li><Link href="/about" className="hover:underline">{pick("About Ekanno", "একান্ন সম্পর্কে")}</Link></li>
+            <li><Link href="/" className="hover:underline">{pick("Ekanno Bangladesh", "একান্ন বাংলাদেশ")}</Link></li>
+            <li><Link href="/shop" className="hover:underline">{pick("Official Stores", "অফিশিয়াল স্টোর")}</Link></li>
+            <li><Link href="/category/all" className="hover:underline">{pick("All Categories", "সব ক্যাটাগরি")}</Link></li>
+            <li><Link href="/wholesale" className="hover:underline">{pick("Wholesale", "পাইকারি")}</Link></li>
+            <li><Link href="/faq" className="hover:underline">{pick("FAQ", "জিজ্ঞাসা")}</Link></li>
+            <li><Link href="/terms" className="hover:underline">{pick("Terms & Conditions", "শর্তাবলী")}</Link></li>
           </ul>
         </div>
 
         <div>
           <h4 className="font-bold text-white mb-2">{pick("Make Money with Us", "ব্যবসা করুন")}</h4>
           <ul className="space-y-1.5 text-xs text-gray-300">
-            <li><Link href="/seller" className="hover:underline">Sell on Ekanno</Link></li>
-            <li><Link href="/combos" className="hover:underline">Combo Deals Program</Link></li>
-            <li><Link href="/deals" className="hover:underline">Today&apos;s Deals</Link></li>
-            <li><Link href="/privacy" className="hover:underline">Privacy Policy</Link></li>
-            <li><Link href="/account-deletion" className="hover:underline">Delete Account</Link></li>
+            <li><Link href="/seller" className="hover:underline">{pick("Sell on Ekanno", "একান্নতে বিক্রি করুন")}</Link></li>
+            <li><Link href="/combos" className="hover:underline">{pick("Combo Deals Program", "কম্বো ডিল প্রোগ্রাম")}</Link></li>
+            <li><Link href="/deals" className="hover:underline">{pick("Today's Deals", "আজকের ডিলস")}</Link></li>
+            <li><Link href="/privacy" className="hover:underline">{pick("Privacy Policy", "গোপনীয়তা নীতি")}</Link></li>
+            <li><Link href="/account-deletion" className="hover:underline">{pick("Delete Account", "অ্যাকাউন্ট মুছুন")}</Link></li>
           </ul>
         </div>
 
         <div>
           <h4 className="font-bold text-white mb-2">{pick("Buyer Protection", "ক্রেতা সুরক্ষা")}</h4>
           <ul className="space-y-1.5 text-xs text-gray-300">
-            <li><Link href="/account/orders" className="hover:underline">Track Your Orders</Link></li>
-            <li><Link href="/account/addresses" className="hover:underline">Shipping &amp; Delivery</Link></li>
-            <li><Link href="/refund-policy" className="hover:underline">Return &amp; Refund Policy</Link></li>
-            <li><Link href="/account" className="hover:underline">Your Account</Link></li>
+            <li><Link href="/account/orders" className="hover:underline">{pick("Track Your Orders", "অর্ডার ট্র্যাক করুন")}</Link></li>
+            <li><Link href="/account/addresses" className="hover:underline">{pick("Shipping & Delivery", "শিপিং ও ডেলিভারি")}</Link></li>
+            <li><Link href="/refund-policy" className="hover:underline">{pick("Return & Refund Policy", "রিটার্ন ও রিফান্ড নীতি")}</Link></li>
+            <li><Link href="/account" className="hover:underline">{pick("Your Account", "আপনার অ্যাকাউন্ট")}</Link></li>
           </ul>
         </div>
 

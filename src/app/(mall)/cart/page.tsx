@@ -1,21 +1,42 @@
 "use client";
 
 import Link from "next/link";
-import { Trash2, Minus, Plus, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Trash2, Minus, Plus, ShieldCheck, CheckCircle2, Truck } from "lucide-react";
 import { useCartStore } from "@/state/useCartStore";
 import { formatTaka } from "@/core/utils/priceFormatter";
 import { LazyWebPImage } from "@/components/common/LazyWebPImage";
 import { SafeBoundary } from "@/components/common/SafeBoundary";
 import { useTranslation } from "@/core/i18n/useTranslation";
+import { getSupabaseBrowserClient } from "@/infrastructure/supabase/client";
 
 export default function CartPage() {
   const { pick } = useTranslation();
   const items = useCartStore((s) => s.items);
   const updateQty = useCartStore((s) => s.updateQty);
   const removeItem = useCartStore((s) => s.removeItem);
+  const [freeThreshold, setFreeThreshold] = useState(0);
+  useEffect(() => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    Promise.all([
+      sb.from("mall_settings").select("key, value").in("key", ["free_delivery_threshold", "free_delivery_enabled"]),
+      sb.from("app_settings").select("key, value").in("key", ["free_delivery_threshold", "free_delivery_enabled"]),
+    ]).then(([mRes, aRes]) => {
+      const map: Record<string, string> = {};
+      for (const r of (aRes.data ?? []) as Array<{ key: string; value: string }>) map[r.key] = r.value;
+      for (const r of (mRes.data ?? []) as Array<{ key: string; value: string }>) map[r.key] = r.value;
+      const enabled = map.free_delivery_enabled !== "false";
+      const val = Math.max(0, Number(map.free_delivery_threshold ?? 0) || 0);
+      setFreeThreshold(enabled ? val : 0);
+    });
+  }, []);
 
   const count = items.reduce((s, i) => s + i.quantity, 0);
   const subtotal = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+  const remainingFree = freeThreshold > 0 ? Math.max(0, freeThreshold - subtotal) : 0;
+  const unlockedFree = freeThreshold > 0 && subtotal >= freeThreshold;
+  const freePct = freeThreshold > 0 ? Math.min(100, Math.round((subtotal / freeThreshold) * 100)) : 0;
 
   return (
     <SafeBoundary>
@@ -144,6 +165,15 @@ export default function CartPage() {
 
             {/* Right Amazon Checkout Box */}
             <div className="col-span-3 sticky top-20 bg-white p-5 rounded-sm shadow-sm space-y-3">
+              {freeThreshold > 0 && (
+                <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-3 space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-900">
+                    <Truck className="h-4 w-4 text-emerald-700 shrink-0" />
+                    <span>{unlockedFree ? pick("FREE Delivery unlocked!", "ফ্রি ডেলিভারি আনলক হয়েছে!") : pick(`Add ${formatTaka(remainingFree)} more for FREE Delivery`, `ফ্রি ডেলিভারির জন্য আরও ${formatTaka(remainingFree)} যোগ করুন`)}</span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-emerald-200 overflow-hidden"><div className="h-full bg-emerald-600 transition-all" style={{ width: `${freePct}%` }} /></div>
+                </div>
+              )}
               <div className="flex items-start gap-2 text-xs text-[#067D62]">
                 <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>

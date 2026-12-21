@@ -4,6 +4,7 @@ import Link from "next/link";
 import { memo, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import type { MallProduct } from "@/core/domain/mall/Product";
+import type { MegaSaleConfig } from "@/core/config/mallRemote";
 import { LazyWebPImage } from "@/components/common/LazyWebPImage";
 import { ProductCardMobile } from "@/components/mall/home/ProductCardMobile";
 import { formatTaka, formatCompactCount } from "@/core/utils/priceFormatter";
@@ -40,18 +41,70 @@ const SIDEBAR_FILTERS = [
   { key: "top_rated", labelEn: "4+ Star Rated", labelBn: "৪+ স্টার রেটিং" },
 ];
 
+function MegaSaleBanners({ megaSale, pick }: { megaSale: MegaSaleConfig; pick: (en: string, bn: string) => string }) {
+  return (
+    <div className="space-y-3">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-950 via-indigo-700 to-rose-600 p-4 lg:p-6 text-white flex items-center justify-between gap-4 shadow-sm">
+        {megaSale.heroImageUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={megaSale.heroImageUrl} alt={megaSale.heroTitle} className="absolute inset-0 h-full w-full object-cover opacity-35 pointer-events-none" />
+        )}
+        <div className="relative z-10 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-yellow-300 font-black text-xl lg:text-3xl tracking-tight">{megaSale.heroTitle}</span>
+            <span className="bg-orange-500 text-white text-[10px] lg:text-xs font-black px-2.5 py-0.5 rounded">{megaSale.heroBadge}</span>
+          </div>
+          <p className="text-xs lg:text-sm font-bold text-white/95">{megaSale.heroSubtitle}</p>
+        </div>
+        <div className="relative z-10 shrink-0 rounded-xl bg-white/15 border border-yellow-300 px-3.5 py-2 text-center backdrop-blur-sm">
+          <span className="block text-[9px] font-black text-yellow-300">{pick("MEGA", "মেগা")}</span>
+          <span className="block text-xl lg:text-3xl font-black leading-none">{megaSale.heroDiscount}</span>
+          <span className="block text-[9px] font-bold">{pick("OFF", "ছাড়")}</span>
+        </div>
+      </div>
+
+      <div className="grid sm:grid-cols-2 gap-3">
+        <div className="rounded-xl bg-gradient-to-r from-orange-700 to-orange-500 p-3.5 text-white flex items-center justify-between gap-3">
+          <div>
+            <span className="text-[10px] font-bold block opacity-90">{pick("ENJOY", "সুবিধা নিন")}</span>
+            <span className="text-base lg:text-lg font-black text-yellow-300 block">{megaSale.partnerOffer}</span>
+            <span className="text-[11px] block opacity-95">{megaSale.partnerSub}</span>
+          </div>
+          <span className="rounded-full bg-white text-emerald-800 px-3 py-1 text-[10px] font-black shrink-0">COD</span>
+        </div>
+
+        <div className="rounded-xl bg-gradient-to-r from-sky-600 via-cyan-500 to-teal-500 p-3.5 text-white flex items-center justify-between gap-3">
+          <div>
+            <span className="text-base lg:text-lg font-black text-yellow-200 block">{megaSale.festivalTitle}</span>
+            <span className="text-xs font-extrabold">{megaSale.festivalSub}</span>
+          </div>
+          <span className="bg-yellow-400 text-slate-900 text-[10px] font-black px-3 py-1 rounded-full shrink-0">
+            {pick("Shop Now", "কিনুন")}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export const AmazonDealsDesktop = memo(function AmazonDealsDesktop({
   products,
   pageTitle,
+  pageTitleBn,
   pageSubtitle,
+  pageSubtitleBn,
   defaultFilter = "all",
   hideMobileHeader = false,
+  megaSale,
 }: {
   products: MallProduct[];
   pageTitle: string;
+  pageTitleBn?: string;
   pageSubtitle: string;
+  pageSubtitleBn?: string;
   defaultFilter?: string;
   hideMobileHeader?: boolean;
+  megaSale?: MegaSaleConfig;
 }) {
   const { lang, pick } = useTranslation();
   const [filter, setFilter] = useState(defaultFilter);
@@ -88,11 +141,12 @@ export const AmazonDealsDesktop = memo(function AmazonDealsDesktop({
       {/* ───── DESKTOP VIEW (Full-Width Amazon Deals Hub — Zero Side Gaps) ───── */}
       <div className="hidden lg:block bg-white min-h-screen w-full">
         <div className="w-full px-5 pt-4 pb-10 space-y-5">
+          {megaSale && <MegaSaleBanners megaSale={megaSale} pick={pick} />}
           {/* Top Category Carousel (Amazon Screenshot 21:36 "The Holiday Shop") */}
           <section>
             <div className="mb-2.5 flex items-baseline justify-between">
-              <h1 className="text-[22px] font-extrabold text-gray-900">{pageTitle}</h1>
-              <span className="text-xs text-gray-600">{pageSubtitle}</span>
+              <h1 className="text-[22px] font-extrabold text-gray-900">{pageTitleBn ? pick(pageTitle, pageTitleBn) : pageTitle}</h1>
+              <span className="text-xs text-gray-600">{pageSubtitleBn ? pick(pageSubtitle, pageSubtitleBn) : pageSubtitle}</span>
             </div>
 
             <div className="relative flex items-center">
@@ -383,7 +437,7 @@ export const AmazonDealsDesktop = memo(function AmazonDealsDesktop({
                         </span>
                         {origPrice && origPrice > p.price && (
                           <span className="text-xs text-gray-500">
-                            List: <span className="line-through">{formatTaka(origPrice)}</span>
+                            {pick("List:", "আগের দাম:")} <span className="line-through">{formatTaka(origPrice)}</span>
                           </span>
                         )}
                       </div>
@@ -403,8 +457,8 @@ export const AmazonDealsDesktop = memo(function AmazonDealsDesktop({
       {/* ───── MOBILE VIEW (Clean 2-Column Mobile Grid) ───── */}
       <div className="lg:hidden px-3 py-4">
         {!hideMobileHeader && (<div className="mb-3 rounded-2xl bg-gradient-to-r from-brand-red to-orange-500 p-4 text-white">
-          <h1 className="text-lg font-black">{pageTitle}</h1>
-          <p className="text-[11px] text-white/90 mt-0.5">{pageSubtitle}</p>
+          <h1 className="text-lg font-black">{pageTitleBn ? pick(pageTitle, pageTitleBn) : pageTitle}</h1>
+          <p className="text-[11px] text-white/90 mt-0.5">{pageSubtitleBn ? pick(pageSubtitle, pageSubtitleBn) : pageSubtitle}</p>
         </div>)}
         <div className="grid grid-cols-2 gap-2">
           {products.map((p) => (

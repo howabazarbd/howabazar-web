@@ -4,6 +4,7 @@ import { repositories } from "@/infrastructure/RepositoryProvider";
 import { LazyWebPImage } from "@/components/common/LazyWebPImage";
 import { formatTaka, formatCompactCount } from "@/core/utils/priceFormatter";
 import { SafeBoundary } from "@/components/common/SafeBoundary";
+import { BiText } from "@/components/common/BiText";
 
 export const revalidate = 60;
 
@@ -25,12 +26,12 @@ export default async function TopRankingsPage() {
                 <Trophy className="h-6 w-6" />
               </div>
               <div>
-                <h1 className="text-xl lg:text-2xl font-black">Top Rankings &amp; Best Sellers</h1>
-                <p className="text-xs text-white/80">Products ranked by sales across Ekanno</p>
+                <h1 className="text-xl lg:text-2xl font-black"><BiText en="Top Rankings & Best Sellers" bn="টপ র‍্যাংকিং ও সেরা বিক্রি" /></h1>
+                <p className="text-xs text-white/80"><BiText en="Products ranked by sales across Ekanno" bn="বিক্রির ভিত্তিতে একান্নর সেরা পণ্যসমূহ" /></p>
               </div>
             </div>
             <Link href="/deals" className="rounded-full bg-white px-4 py-1.5 text-xs font-extrabold text-gray-900">
-              All Deals ›
+              <BiText en="All Deals ›" bn="সব ডিল ›" />
             </Link>
           </div>
         </div>
@@ -84,10 +85,10 @@ export default async function TopRankingsPage() {
                             <span>({formatCompactCount(p.reviewCount ?? 0)})</span>
                           </>
                         ) : (
-                          <span className="text-gray-400">No reviews yet</span>
+                          <span className="text-gray-400"><BiText en="No reviews yet" bn="এখনো রিভিউ নেই" /></span>
                         )}
                         {(p.soldCount ?? 0) > 0 && (
-                          <span>• {formatCompactCount(p.soldCount ?? 0)} sold</span>
+                          <span>• {formatCompactCount(p.soldCount ?? 0)} <BiText en="sold" bn="বিক্রি" /></span>
                         )}
                       </div>
                       <div className="mt-1 flex items-baseline gap-1.5">

@@ -8,15 +8,15 @@ export default async function CombosPage() {
   const live = await repositories.product
     .listProducts({ isComboOnly: true, limit: 48 })
     .catch(() => []);
-  // Honest empty state: never show demo products with invented ratings/sold counts.
-  const products = live;
 
   return (
     <SafeBoundary>
       <AmazonDealsDesktop
-        products={products}
-        pageTitle="⚡ Super Combo Zone"
+        products={live}
+        pageTitle="🎁 Super Combo Zone"
+        pageTitleBn="🎁 সুপার কম্বো জোন"
         pageSubtitle="Bundle packages with maximum savings for Man, Woman, Kids & Family"
+        pageSubtitleBn="পুরুষ, নারী, শিশু ও পরিবারের জন্য সাশ্রয়ী কম্বো প্যাকেজ"
         defaultFilter="combo"
       />
     </SafeBoundary>

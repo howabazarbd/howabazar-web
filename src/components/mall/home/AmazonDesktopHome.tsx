@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { memo, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Truck, Zap, Copy, Check, BadgeCheck } from "lucide-react";
 import type { MallTab } from "@/core/domain/mall/Category";
 import type { MallProduct } from "@/core/domain/mall/Product";
+import type { Vendor } from "@/core/domain/mall/Vendor";
+import type { HomeCoupon, HomeWholesaleItem } from "./AppMallSections";
+import type { MegaSaleConfig, PromoBannerItem } from "@/core/config/mallRemote";
 import { LazyWebPImage } from "@/components/common/LazyWebPImage";
 import { ProductCardDesktop } from "./ProductCardDesktop";
 import { formatTaka } from "@/core/utils/priceFormatter";
@@ -705,14 +708,59 @@ const AmazonQuadRow = memo(function AmazonQuadRow({
   );
 });
 
+function desktopPromoHref(linkType: string | null, linkValue: string | null): string {
+  const val = (linkValue ?? "").trim();
+  switch (linkType) {
+    case "open_product": return val ? `/product/${val}` : "/deals";
+    case "open_vendor": return val ? `/shop/${val}` : "/shop";
+    case "open_category": return `/category/${val || "all"}`;
+    case "open_product_list": return val === "combo" ? "/combos" : val === "flash" ? "/flash-deals" : "/deals";
+    case "open_tab": return val && val !== "all" ? `/category/${val}` : "/";
+    case "open_url": return val.startsWith("/") || val.startsWith("https://") ? val : "/deals";
+    default: return "/deals";
+  }
+}
+
+function DesktopCountdown({ targetMs }: { targetMs: number | null }) {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  if (!targetMs || now === null) return null;
+  const diff = Math.max(0, Math.floor((targetMs - now) / 1000));
+  if (diff <= 0) return null;
+  const d = Math.floor(diff / 86400);
+  const h = Math.floor((diff % 86400) / 3600);
+  const m = Math.floor((diff % 3600) / 60);
+  const s = diff % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return <span className="font-mono font-bold">{d > 0 ? `${d}d ` : ""}{pad(h)}:{pad(m)}:{pad(s)}</span>;
+}
+
 export const AmazonDesktopHome = memo(function AmazonDesktopHome({
   tabs,
   products,
   flashSale,
+  promoBanners = [],
+  coupons = [],
+  shops = [],
+  wholesale = [],
+  freeDeliveryThreshold = 0,
+  promoTickerText = "",
+  megaSale,
 }: {
   tabs: MallTab[];
   products: MallProduct[];
   flashSale: { id: string; title: string; endsAt: string; products: MallProduct[] } | null;
+  promoBanners?: PromoBannerItem[];
+  coupons?: HomeCoupon[];
+  shops?: Vendor[];
+  wholesale?: HomeWholesaleItem[];
+  freeDeliveryThreshold?: number;
+  promoTickerText?: string;
+  megaSale?: MegaSaleConfig;
 }) {
   const { lang, label, t, pick } = useTranslation();
   const heroRef = useRef<HTMLDivElement>(null);
@@ -720,6 +768,10 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
   // Single shared ticker across the entire shelf (zero extra timer overhead, pauses when hidden/hovered)
   const [heroTick, setHeroTick] = useState(0);
   const [shelfPaused, setShelfPaused] = useState(false);
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const flashEndMs = flashSale?.endsAt ? new Date(flashSale.endsAt).getTime() : null;
+  const comboProducts = products.filter((p) => p.isCombo);
+  const copyCoupon = (code: string) => { navigator.clipboard?.writeText(code).catch(() => {}); setCopiedCode(code); setTimeout(() => setCopiedCode(null), 1600); };
 
   useEffect(() => {
     if (shelfPaused) return;
@@ -742,6 +794,15 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
 
   return (
     <div className="hidden lg:block bg-[#E3E6E6] pb-8 w-full">
+      {(freeDeliveryThreshold > 0 || promoTickerText) && (
+        <div className="bg-emerald-950 text-white px-5 py-1.5 flex items-center justify-between text-xs border-b border-emerald-900">
+          <div className="flex items-center gap-2 font-semibold">
+            <Truck className="h-4 w-4 text-amber-300" />
+            <span>{freeDeliveryThreshold > 0 ? pick(`FREE Delivery on Ekanno orders ${formatTaka(freeDeliveryThreshold)}+ across Bangladesh!`, `${formatTaka(freeDeliveryThreshold)}+ অর্ডারে সারা বাংলাদেশে ফ্রি ডেলিভারি!`) : promoTickerText}</span>
+          </div>
+          {promoTickerText && <span className="rounded-full bg-white/10 px-3 py-0.5 text-[11px] font-bold text-amber-300">{promoTickerText}</span>}
+        </div>
+      )}
       <div className="w-full px-3.5 pt-3 space-y-4">
         {/* Exact Amazon 5.2-Card Hero Banner Shelf — 15 Categories + Deals, 5 Slides Each */}
         <section
@@ -815,16 +876,101 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
           </button>
         </section>
 
+        <section className="grid grid-cols-8 gap-2.5">
+          {[
+            { href: "/deals", icon: "🔥", title: pick("Mega Sale", "মেগা সেল"), sub: megaSale?.heroDiscount || pick("Hot Deals", "সেরা অফার"), cls: "from-[#881337] to-[#4C0519] text-white" },
+            { href: "/wholesale", icon: "🏭", title: pick("Wholesale", "পাইকারি"), sub: pick("Factory Rate", "ফ্যাক্টরি দাম"), cls: "from-[#065F46] to-[#022C22] text-white" },
+            { href: "/flash-deals", icon: "⚡", title: pick("Flash Deals", "ফ্ল্যাশ ডিল"), sub: pick("Limited Time", "সীমিত সময়"), cls: "from-[#991B1B] to-[#450A0A] text-white" },
+            { href: "/combos", icon: "🎁", title: pick("Combo Zone", "কম্বো জোন"), sub: pick("Bundle Save", "বান্ডেল সাশ্রয়"), cls: "from-[#581C87] to-[#2E1065] text-white" },
+            { href: "/top-rankings", icon: "🏆", title: pick("Top Rankings", "টপ র‍্যাংকিং"), sub: pick("Best Sellers", "সেরা বিক্রি"), cls: "from-[#1E3A8A] to-[#0F172A] text-white" },
+            { href: "/trending", icon: "🎬", title: pick("Trending Reels", "রিলস ভিডিও"), sub: pick("Watch & Shop", "দেখে কিনুন"), cls: "from-[#BE123C] to-[#18181B] text-white" },
+            { href: "/shop", icon: "🏪", title: pick("Official Stores", "অফিসিয়াল শপ"), sub: pick("Verified", "ভেরিফাইড"), cls: "from-[#0F766E] to-[#134E4A] text-white" },
+            { href: "/account/coupons", icon: "🎟️", title: pick("Coupons", "কুপন"), sub: pick("Collect Now", "সংগ্রহ করুন"), cls: "from-[#B45309] to-[#451A03] text-white" },
+          ].map((hub) => (
+            <Link key={hub.href} href={hub.href} className={`rounded-lg bg-gradient-to-br ${hub.cls} p-3 shadow-sm hover:opacity-95 transition flex flex-col justify-between`}>
+              <div className="text-xl">{hub.icon}</div>
+              <div className="mt-1.5">
+                <div className="text-xs font-extrabold leading-tight truncate">{hub.title}</div>
+                <div className="text-[10px] opacity-85 truncate">{hub.sub}</div>
+              </div>
+            </Link>
+          ))}
+        </section>
+
+        {promoBanners.length > 0 && (
+          <section className="grid grid-cols-2 xl:grid-cols-3 gap-3.5">
+            {promoBanners.slice(0, 3).map((pb) => {
+              const href = desktopPromoHref(pb.link_type, pb.link_value);
+              const external = href.startsWith("https://");
+              return (
+                <Link key={pb.id} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} className="group relative h-36 overflow-hidden rounded-lg bg-zinc-900 shadow-sm border border-gray-200">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={pb.image_url} alt={pb.title ?? "Promo"} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+                  {pb.countdown_to_ms && (
+                    <div className="absolute top-2.5 right-2.5 rounded-full bg-black/80 px-3 py-1 text-xs text-amber-300 flex items-center gap-1.5">
+                      <span>{pb.countdown_label || pick("Ends in", "শেষ হতে বাকি")}</span>
+                      <DesktopCountdown targetMs={pb.countdown_to_ms} />
+                    </div>
+                  )}
+                </Link>
+              );
+            })}
+          </section>
+        )}
+
+        {coupons.length > 0 && (
+          <section className="rounded-md bg-white p-3.5 shadow-sm">
+            <div className="mb-2.5 flex items-center justify-between">
+              <h2 className="text-base font-extrabold text-gray-900">
+                🎟️ {pick("Claimable Vouchers & Promo Codes", "কুপন ও প্রোমো কোড (ক্লিক করে কপি করুন)")}
+              </h2>
+              <Link href="/account/coupons" className="text-xs font-bold text-[#007185] hover:underline">
+                {pick("View all coupons ›", "সব কুপন দেখুন ›")}
+              </Link>
+            </div>
+            <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+              {coupons.map((c) => {
+                const isPct = c.type === "percent";
+                return (
+                  <button key={c.code} type="button" onClick={() => copyCoupon(c.code)} className="shrink-0 rounded-lg border border-dashed border-brand-red/70 bg-rose-50/70 hover:bg-rose-50 px-4 py-2 text-left transition cursor-pointer">
+                    <div className="flex items-center gap-2 text-sm font-black text-brand-red">
+                      <span>{isPct ? `${c.value}% ${pick("OFF", "ছাড়")}` : `${formatTaka(c.value)} ${pick("OFF", "ছাড়")}`}</span>
+                      {copiedCode === c.code ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <Copy className="h-3.5 w-3.5 opacity-70" />}
+                    </div>
+                    <div className="text-xs font-bold text-gray-900 mt-0.5">
+                      {pick("Code:", "কোড:")} <span className="font-mono">{c.code}</span>
+                      {c.min_order ? ` • ${pick("Min", "সর্বনিম্ন")} ${formatTaka(c.min_order)}` : ""}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {flashEndMs && (
+          <div className="flex items-center justify-between rounded-md bg-gradient-to-r from-[#880E4F] to-[#C2185B] px-4 py-2.5 text-white shadow-sm">
+            <div className="flex items-center gap-2 font-extrabold text-sm">
+              <Zap className="h-4 w-4 fill-amber-300 text-amber-300" />
+              <span>{flashSale?.title || pick("Flash Deals Live Now", "ফ্ল্যাশ ডিলস চলছে")}</span>
+            </div>
+            <div className="flex items-center gap-3 text-xs">
+              <span className="rounded-full bg-black/40 px-3 py-1 text-amber-300"><DesktopCountdown targetMs={flashEndMs} /></span>
+              <Link href="/flash-deals" className="rounded-full bg-white px-3 py-1 font-bold text-gray-900">{pick("Shop Flash Deals ›", "ফ্ল্যাশ ডিল দেখুন ›")}</Link>
+            </div>
+          </div>
+        )}
+
         <AmazonColoredRail
           title={
             flashSale?.title
               ? flashSale.title
-              : pick("Our Top 75+ Hot Deals & Finds", "আমাদের সেরা ৭৫+ হট ডিল ও অফার")
+              : pick("Hot Deals & Finds", "হট ডিল ও সেরা অফার")
           }
           href="/deals"
           bgClass="bg-[#56B194]"
           leadImage="/images/mall/flash_deals.webp"
-          leadLabel={pick("Flash Deals Up to 70% OFF", "৭০% পর্যন্ত ফ্ল্যাশ ডিল")}
+          leadLabel={megaSale?.heroDiscount ? `${megaSale.heroTitle} • ${megaSale.heroDiscount}` : pick("Flash & Hot Deals", "ফ্ল্যাশ ও হট ডিল")}
           products={dealProducts}
         />
 
@@ -858,6 +1004,72 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
           leadLabel={pick("Men's Panjabi & Shirts", "পাঞ্জাবি, শার্ট ও টি-শার্ট")}
           products={himProducts}
         />
+
+        {wholesale.length > 0 && (
+          <section className="rounded-md bg-[#065F46] p-4 text-white shadow-sm">
+            <div className="mb-3 flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-extrabold">{pick("Factory Direct Wholesale", "ফ্যাক্টরি পাইকারি বাজার")}</h2>
+                <p className="text-xs text-emerald-100">{pick("Bulk tier pricing across all 64 districts", "সারা ৬৪ জেলায় বাল্ক রেটে পাইকারি পণ্য")}</p>
+              </div>
+              <Link href="/wholesale" className="rounded-full bg-amber-400 px-4 py-1.5 text-xs font-extrabold text-gray-900">
+                {pick("Explore Wholesale ›", "পাইকারি দেখুন ›")}
+              </Link>
+            </div>
+            <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+              {wholesale.slice(0, 10).map((w) => (
+                <Link key={w.id} href={`/wholesale/${w.id}`} className="w-[185px] shrink-0 rounded-md bg-white p-2.5 text-gray-900 shadow-sm hover:shadow-md transition">
+                  <div className="relative aspect-square w-full overflow-hidden rounded bg-gray-50">
+                    <LazyWebPImage src={w.image_url} alt={w.title} fill sizes="190px" className="object-contain p-1" />
+                  </div>
+                  <div className="mt-2 line-clamp-1 text-xs font-semibold">{w.title}</div>
+                  <div className="mt-1 text-sm font-extrabold text-[#047857]">{formatTaka(w.wholesale_price)}<span className="text-[10px] font-normal">/{w.wholesale_unit}</span></div>
+                  <div className="text-[10px] font-bold text-gray-500">{pick("MOQ:", "ন্যূনতম:")} {w.wholesale_min_qty} {w.wholesale_unit}</div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {comboProducts.length > 0 && (
+          <AmazonColoredRail
+            title={pick("Super Combo Zone — Bundle & Save", "সুপার কম্বো জোন — বান্ডেল সাশ্রয়")}
+            href="/combos"
+            bgClass="bg-[#C4B5FD]"
+            leadImage="/images/mall/combo_package.webp"
+            leadLabel={pick("Combo Packages", "কম্বো প্যাকেজ")}
+            products={comboProducts}
+          />
+        )}
+
+        {shops.length > 0 && (
+          <section className="rounded-md bg-white p-4 shadow-sm">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-base font-extrabold text-gray-900">
+                🏪 {pick("Official Verified Stores", "অফিসিয়াল ভেরিফাইড শপ")}
+              </h2>
+              <Link href="/shop" className="text-xs font-bold text-[#007185] hover:underline">
+                {pick("Browse all stores ›", "সব দোকান দেখুন ›")}
+              </Link>
+            </div>
+            <div className="grid grid-cols-6 gap-3">
+              {shops.slice(0, 6).map((v) => (
+                <Link key={v.id} href={`/shop/${v.id}`} className="flex items-center gap-2.5 rounded-lg border border-gray-200 p-2.5 hover:border-[#007185] hover:shadow-sm transition">
+                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border bg-gray-50">
+                    <LazyWebPImage src={v.logoUrl} alt={v.storeName} fill fallbackEmoji={v.storeName.slice(0, 1)} className="object-cover" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1">
+                      <span className="truncate text-xs font-bold text-gray-900">{v.storeName}</span>
+                      <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-[#007185]" />
+                    </div>
+                    <div className="text-[11px] text-amber-600 font-semibold">★ {v.rating.toFixed(1)} • {v.productCount} {pick("items", "পণ্য")}</div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {tabs.length > 0 && (
           <section className="rounded-md bg-white p-3.5 shadow-sm">

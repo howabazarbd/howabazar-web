@@ -4,16 +4,17 @@ import { repositories } from "@/infrastructure/RepositoryProvider";
 import { LazyWebPImage } from "@/components/common/LazyWebPImage";
 import { MobileMallHeader } from "@/components/layout/MobileMallHeader";
 import { SafeBoundary } from "@/components/common/SafeBoundary";
+import { BiText } from "@/components/common/BiText";
 import { AppMallSections } from "@/components/mall/home/AppMallSections";
 
 export const revalidate = 60;
 
 const SHOP_FILTERS = [
-  { key: "popular", label: "Popular" },
-  { key: "top_rated", label: "Top Rated" },
-  { key: "featured", label: "Verified" },
-  { key: "nearby", label: "Nearby" },
-  { key: "all", label: "All Shops" },
+  { key: "popular", label: "Popular", bn: "জনপ্রিয়" },
+  { key: "top_rated", label: "Top Rated", bn: "সেরা রেটিং" },
+  { key: "featured", label: "Verified", bn: "ভেরিফাইড" },
+  { key: "nearby", label: "Nearby", bn: "কাছাকাছি" },
+  { key: "all", label: "All Shops", bn: "সব দোকান" },
 ];
 
 const SHOP_CATS = ["all", "woman", "man", "electronics", "mobile", "beauty", "jewellery", "bags", "home", "kids"];
@@ -63,25 +64,25 @@ export default async function ShopsPage({
                     : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
                 }`}
               >
-                {f.label}
+                <BiText en={f.label} bn={f.bn} />
               </Link>
             ))}
           </div>
 
           <div className="flex items-center justify-between rounded-md bg-white p-4 border border-gray-200">
             <div>
-              <h1 className="text-lg lg:text-2xl font-bold text-gray-900">Official Ekanno Stores</h1>
-              <p className="text-xs text-gray-600">Verified local &amp; nationwide merchants in Kushtia &amp; Bangladesh</p>
+              <h1 className="text-lg lg:text-2xl font-bold text-gray-900"><BiText en="Official Ekanno Stores" bn="অফিসিয়াল একান্ন স্টোর" /></h1>
+              <p className="text-xs text-gray-600"><BiText en="Verified local & nationwide merchants across Bangladesh" bn="সারা বাংলাদেশের যাচাইকৃত বিক্রেতা ও দোকানসমূহ" /></p>
             </div>
             <Link href="/seller" className="rounded-full bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] px-5 py-2 text-xs font-bold text-gray-900 shadow-sm">
-              Sell on Ekanno
+              <BiText en="Sell on Ekanno" bn="একান্নতে বিক্রি করুন" />
             </Link>
           </div>
 
           {shops.length === 0 ? (
             <div className="rounded-md bg-white p-12 text-center border border-gray-200">
               <Store className="mx-auto h-10 w-10 text-gray-300" />
-              <p className="mt-2 text-sm text-gray-500">No stores found in this filter.</p>
+              <p className="mt-2 text-sm text-gray-500"><BiText en="No stores found in this filter." bn="এই ফিল্টারে কোনো দোকান পাওয়া যায়নি।" /></p>
             </div>
           ) : (
             <>

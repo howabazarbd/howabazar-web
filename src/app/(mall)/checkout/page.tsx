@@ -26,6 +26,8 @@ export default function CheckoutPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [formErr, setFormErr] = useState<string | null>(null);
   const [form, setForm] = useState({ fullName: "", phone: "", division: "Khulna", district: "Kushtia", area: "", addressLine: "" });
+  const [freeThreshold, setFreeThreshold] = useState(0);
+  const [coupons, setCoupons] = useState<Array<{ code: string; type: string; value: number; min_order: number | null }>>([]);
 
   const courierOptions = useMemo(() => getCourierOptionsForDistrict(address?.district), [address?.district]);
   const [shippingId, setShippingId] = useState<string>(courierOptions[0]?.id ?? "outside_std");
@@ -56,6 +58,19 @@ export default function CheckoutPage() {
           });
         }
       });
+    Promise.all([
+      sb.from("mall_settings").select("key, value").in("key", ["free_delivery_threshold", "free_delivery_enabled"]),
+      sb.from("app_settings").select("key, value").in("key", ["free_delivery_threshold", "free_delivery_enabled"]),
+      sb.from("mall_coupons").select("code, type, value, min_order").eq("active", true).order("value", { ascending: false }).limit(8),
+    ]).then(([mRes, aRes, cRes]) => {
+      const map: Record<string, string> = {};
+      for (const r of (aRes.data ?? []) as Array<{ key: string; value: string }>) map[r.key] = r.value;
+      for (const r of (mRes.data ?? []) as Array<{ key: string; value: string }>) map[r.key] = r.value;
+      const enabled = map.free_delivery_enabled !== "false";
+      const val = Math.max(0, Number(map.free_delivery_threshold ?? 0) || 0);
+      setFreeThreshold(enabled ? val : 0);
+      if (Array.isArray(cRes.data)) setCoupons(cRes.data as Array<{ code: string; type: string; value: number; min_order: number | null }>);
+    });
   }, []);
 
   const [coupon, setCoupon] = useState("");
@@ -66,8 +81,16 @@ export default function CheckoutPage() {
   const fallbackCourier = { id: "outside_std", nameEn: "Outside Dhaka Standard Delivery", nameBn: "ঢাকার বাইরে স্ট্যান্ডার্ড ডেলিভারি", eta: "2-4 Days", fee: 120 };
   const selectedCourier = courierOptions.find((c) => c.id === shippingId) ?? courierOptions[0] ?? fallbackCourier;
   const subtotal = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
-  const shippingFee = selectedCourier.fee;
-  const total = subtotal + shippingFee;
+  const isFreeDelivery = freeThreshold > 0 && subtotal >= freeThreshold;
+  const shippingFee = isFreeDelivery ? 0 : selectedCourier.fee;
+  const matchedCoupon = coupons.find((c) => c.code.toLowerCase() === coupon.trim().toLowerCase());
+  const couponDiscount =
+    matchedCoupon && (!matchedCoupon.min_order || subtotal >= matchedCoupon.min_order)
+      ? matchedCoupon.type === "percent"
+        ? Math.round((subtotal * matchedCoupon.value) / 100)
+        : Math.min(subtotal, matchedCoupon.value)
+      : 0;
+  const total = Math.max(0, subtotal - couponDiscount + shippingFee);
 
   const saveAddress = (e: React.FormEvent) => {
     e.preventDefault();
@@ -198,6 +221,24 @@ export default function CheckoutPage() {
                   <div className="mt-3 flex items-center gap-2 max-w-sm">
                     <input value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder={pick("Enter promo or coupon code", "কুপন কোড লিখুন")} maxLength={32} className="flex-1 rounded border border-gray-300 px-3 py-1.5 text-xs outline-none focus:border-[#007185]" />
                   </div>
+                  {coupons.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {coupons.map((c) => (
+                        <button
+                          key={c.code}
+                          type="button"
+                          onClick={() => setCoupon(c.code)}
+                          className={`rounded-full border px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
+                            coupon.toUpperCase() === c.code.toUpperCase()
+                              ? "border-brand-red bg-rose-50 text-brand-red"
+                              : "border-dashed border-gray-300 bg-gray-50 text-gray-700"
+                          }`}
+                        >
+                          🎟️ {c.code} ({c.type === "percent" ? `${c.value}%` : formatTaka(c.value)} {pick("OFF", "ছাড়")})
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -225,7 +266,7 @@ export default function CheckoutPage() {
                             <div className="text-gray-600">{c.eta}</div>
                           </div>
                         </div>
-                        <span className="font-bold text-gray-900">{formatTaka(c.fee)}</span>
+                        <span className="font-bold text-gray-900">{isFreeDelivery ? <span className="text-emerald-700">{pick("FREE", "ফ্রি")}</span> : formatTaka(c.fee)}</span>
                       </button>
                     ))}
                   </div>
@@ -261,7 +302,16 @@ export default function CheckoutPage() {
             <h3 className="text-base font-bold text-gray-900 pt-2 border-t border-gray-200">{pick("Order Summary", "অর্ডার সামারি")}</h3>
             <div className="space-y-1.5 text-xs text-gray-700">
               <div className="flex justify-between"><span>{pick("Items:", "পণ্যসমূহ:")}</span><span>{formatTaka(subtotal)}</span></div>
-              <div className="flex justify-between"><span>{pick("Courier Fee:", "কুরিয়ার চার্জ:")}</span><span>{formatTaka(shippingFee)}</span></div>
+              {couponDiscount > 0 && (
+                <div className="flex justify-between text-emerald-700 font-bold">
+                  <span>{pick("Coupon Discount:", "কুপন ছাড়:")}</span>
+                  <span>-{formatTaka(couponDiscount)}</span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span>{pick("Courier Fee:", "কুরিয়ার চার্জ:")}</span>
+                <span>{isFreeDelivery ? <strong className="text-emerald-700">{pick("FREE (৳0)", "ফ্রি (৳০)")}</strong> : formatTaka(shippingFee)}</span>
+              </div>
               <div className="flex justify-between border-t border-gray-200 pt-2.5 text-lg font-bold text-[#B12704]">
                 <span>{pick("Order total:", "সর্বমোট:")}</span>
                 <span>{formatTaka(total)}</span>
@@ -294,7 +344,7 @@ export default function CheckoutPage() {
                   {address.addressLine}, {address.area}, {address.district}, {address.division}
                 </div>
               </div>
-              <button type="button" onClick={() => setFormOpen(true)} className="text-xs font-bold text-blue-600">EDIT</button>
+              <button type="button" onClick={() => setFormOpen(true)} className="text-xs font-bold text-blue-600">{pick("EDIT", "পরিবর্তন")}</button>
             </div>
           )}
         </div>
@@ -304,22 +354,22 @@ export default function CheckoutPage() {
             {courierOptions.map((c) => (
               <button key={c.id} type="button" onClick={() => setShippingId(c.id)} className={`flex w-full items-center justify-between rounded-lg border p-3 text-left text-xs ${selectedCourier.id === c.id ? "border-brand-red bg-brand-redSoft/40" : "border-gray-200"}`}>
                 <div><div className="font-bold">{lang === "bn" ? c.nameBn : c.nameEn}</div><div className="text-gray-500">{c.eta}</div></div>
-                <span className="font-extrabold">{formatTaka(c.fee)}</span>
+                <span className="font-extrabold">{isFreeDelivery ? <span className="text-emerald-700">{pick("FREE", "ফ্রি")}</span> : formatTaka(c.fee)}</span>
               </button>
             ))}
           </div>
 
           <div className="rounded-xl bg-white p-4 border border-gray-200 space-y-3">
             <div className="flex items-center gap-2 text-sm font-bold text-gray-900"><Ticket className="h-4 w-4 text-brand-red" /> {pick("Voucher & Code", "কুপন কোড")}</div>
-            <input value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder="Enter voucher code" maxLength={32} className="w-full rounded-md border border-gray-300 px-3 py-2 text-xs outline-none focus:border-brand-red" />
+            <input value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder={pick("Enter voucher code", "কুপন কোড লিখুন")} maxLength={32} className="w-full rounded-md border border-gray-300 px-3 py-2 text-xs outline-none focus:border-brand-red" />
             <div className="border-t pt-3 space-y-1.5 text-sm">
-              <div className="flex justify-between text-gray-600"><span>Subtotal</span><span>{formatTaka(subtotal)}</span></div>
-              <div className="flex justify-between text-gray-600"><span>Shipping Fee</span><span>{formatTaka(shippingFee)}</span></div>
-              <div className="flex justify-between font-extrabold text-base border-t pt-2"><span>Total</span><span className="text-brand-red">{formatTaka(total)}</span></div>
+              <div className="flex justify-between text-gray-600"><span>{pick("Subtotal", "মোট মূল্য")}</span><span>{formatTaka(subtotal)}</span></div>
+              <div className="flex justify-between text-gray-600"><span>{pick("Shipping Fee", "ডেলিভারি চার্জ")}</span><span>{formatTaka(shippingFee)}</span></div>
+              <div className="flex justify-between font-extrabold text-base border-t pt-2"><span>{pick("Total", "সর্বমোট")}</span><span className="text-brand-red">{formatTaka(total)}</span></div>
             </div>
             {err && <p className="rounded bg-red-50 p-2 text-xs text-brand-red">{err}</p>}
             <button type="button" disabled={placing || items.length === 0} onClick={placeOrder} className="w-full rounded-lg bg-brand-red py-3 text-sm font-extrabold text-white disabled:opacity-50">
-              {placing ? "Placing Order..." : pick("Place Order", "অর্ডার করুন")}
+              {placing ? pick("Placing Order...", "অর্ডার হচ্ছে...") : pick("Place Order", "অর্ডার করুন")}
             </button>
           </div>
         </div>
@@ -330,7 +380,7 @@ export default function CheckoutPage() {
           <form onSubmit={saveAddress} className="w-full max-w-md rounded-xl bg-white p-5 space-y-3 shadow-2xl">
             <div className="flex items-center justify-between border-b pb-2">
               <h3 className="font-bold text-gray-900">{pick("Add Shipping Address", "নতুন ঠিকানা যোগ করুন")}</h3>
-              <button type="button" onClick={() => setFormOpen(false)} className="text-xs font-bold text-gray-500">Close</button>
+              <button type="button" onClick={() => setFormOpen(false)} className="text-xs font-bold text-gray-500">{pick("Close", "বন্ধ করুন")}</button>
             </div>
             <input required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="Recipient's Name *" className="w-full rounded border px-3 py-2 text-sm" />
             <input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone Number (01XXXXXXXXX) *" className="w-full rounded border px-3 py-2 text-sm" />
@@ -345,7 +395,7 @@ export default function CheckoutPage() {
             <LocationCascadeFields district={form.district} area={form.area} onAreaChange={(area) => setForm((f) => ({ ...f, area }))} selectClassName="w-full min-w-0 rounded border px-2 py-2 text-sm" inputClassName="w-full rounded border px-3 py-2 text-sm" areaPlaceholder="Area / Thana (e.g. Mirpur) *" />
             <input required value={form.addressLine} onChange={(e) => setForm({ ...form, addressLine: e.target.value })} placeholder="House no. / road / village *" className="w-full rounded border px-3 py-2 text-sm" />
             {formErr && <p className="text-xs text-brand-red font-semibold">{formErr}</p>}
-            <button type="submit" className="w-full rounded-full bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] py-2.5 text-sm font-bold text-gray-900">Save address</button>
+            <button type="submit" className="w-full rounded-full bg-[#FFD814] hover:bg-[#F7CA00] border border-[#FCD200] py-2.5 text-sm font-bold text-gray-900">{pick("Save address", "ঠিকানা সেভ করুন")}</button>
           </form>
         </div>
       )}

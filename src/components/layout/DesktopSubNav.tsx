@@ -49,6 +49,15 @@ export function DesktopSubNav() {
         </Link>
 
         <Link
+          href="/flash-deals"
+          className={`rounded-sm px-2 py-1 hover:ring-1 hover:ring-white shrink-0 transition ${
+            pathname === "/flash-deals" ? "ring-1 ring-white font-bold text-amber-300" : ""
+          }`}
+        >
+          {pick("Flash Deals", "ফ্ল্যাশ ডিল")}
+        </Link>
+
+        <Link
           href="/combos"
           className={`rounded-sm px-2 py-1 hover:ring-1 hover:ring-white shrink-0 transition ${
             pathname === "/combos" ? "ring-1 ring-white font-bold text-amber-300" : ""
@@ -67,12 +76,39 @@ export function DesktopSubNav() {
         </Link>
 
         <Link
+          href="/top-rankings"
+          className={`rounded-sm px-2 py-1 hover:ring-1 hover:ring-white shrink-0 transition ${
+            pathname === "/top-rankings" ? "ring-1 ring-white font-bold text-amber-300" : ""
+          }`}
+        >
+          {pick("Top Rankings", "টপ র‍্যাংকিং")}
+        </Link>
+
+        <Link
+          href="/trending"
+          className={`rounded-sm px-2 py-1 hover:ring-1 hover:ring-white shrink-0 transition ${
+            pathname === "/trending" ? "ring-1 ring-white font-bold text-amber-300" : ""
+          }`}
+        >
+          {pick("Reels", "রিলস")}
+        </Link>
+
+        <Link
           href="/shop"
           className={`rounded-sm px-2 py-1 hover:ring-1 hover:ring-white shrink-0 transition ${
             pathname.startsWith("/shop") ? "ring-1 ring-white font-bold text-amber-300" : ""
           }`}
         >
           {pick("Stores", "দোকান")}
+        </Link>
+
+        <Link
+          href="/account/coupons"
+          className={`rounded-sm px-2 py-1 hover:ring-1 hover:ring-white shrink-0 transition ${
+            pathname === "/account/coupons" ? "ring-1 ring-white font-bold text-amber-300" : ""
+          }`}
+        >
+          {pick("Coupons", "কুপন")}
         </Link>
 
         {NAV_CATEGORIES.map((cat) => {
