@@ -34,6 +34,10 @@ const nextConfig: NextConfig = {
       { source: "/post/:path*", destination: "/", permanent: true }, 
       { source: "/news", destination: "/", permanent: true }, 
       { source: "/news/:path*", destination: "/", permanent: true },
+      { source: "/marketplace", destination: "/shop", permanent: true },
+      { source: "/marketplace/:path*", destination: "/shop", permanent: true },
+      { source: "/social", destination: "/", permanent: true },
+      { source: "/social/:path*", destination: "/", permanent: true },
     ];
   },
   experimental: {
