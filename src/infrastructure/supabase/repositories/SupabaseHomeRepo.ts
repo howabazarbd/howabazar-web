@@ -108,7 +108,7 @@ export class SupabaseHomeRepo implements HomePort {
       productMap.set(p.id, p);
     }
 
-    const sections: MallSection[] = rawSections.map((s) => {
+    /* Admin category images live on mall_categories.image_url; home category rows may have no image_url, so prefer the admin image and let the circle fall back to its static cat_<slug> asset. */ const homeCatKeys = Array.from(new Set((catRes.data ?? []).map((c) => String(c.category_key ?? "")).filter(Boolean))); const adminCatImage = new Map<string, string>(); if (homeCatKeys.length > 0) { const adminCatRes = await sb.from("mall_categories").select("slug, image_url").in("slug", homeCatKeys); for (const c of adminCatRes.data ?? []) { const url = typeof c.image_url === "string" ? c.image_url.trim() : ""; if (url) adminCatImage.set(String(c.slug), url); } } const sections: MallSection[] = rawSections.map((s) => {
       const sid = String(s.id);
       const banners = (banRes.data ?? [])
         .filter((b) => String(b.section_id) === sid)
@@ -126,7 +126,7 @@ export class SupabaseHomeRepo implements HomePort {
           id: String(c.id),
           categoryKey: String(c.category_key ?? ""),
           name: String(c.name ?? ""),
-          imageUrl: (c.image_url as string | null) ?? null,
+          imageUrl: adminCatImage.get(String(c.category_key ?? "")) ?? ((c.image_url as string | null)?.trim() ? (c.image_url as string) : null),
           emoji: (c.emoji as string | null) ?? null,
           actionType: "open_category",
           actionValue: String(c.category_key ?? ""),
