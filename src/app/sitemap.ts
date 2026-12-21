@@ -41,8 +41,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const [products, categories, vendors] = await Promise.all([
-      sb.from("mall_products").select("id, created_at").eq("active", true).order("created_at", { ascending: false }).limit(5000),
-      sb.from("mall_categories").select("slug").eq("active", true).limit(1000),
+      sb.from("mall_products").select("id, category_id, created_at").eq("active", true).order("created_at", { ascending: false }).limit(5000),
+      sb.from("mall_categories").select("slug, parent_slug").eq("active", true).limit(1000),
       sb.from("mall_vendors").select("id").eq("status", "approved").limit(2000),
     ]);
 
@@ -54,8 +54,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.8,
       });
     }
+    // Only list category pages that have at least one active product, in
+    // the category itself or a subcategory (matching the category page's
+    // subtree lookup via parent_slug). Empty category pages cause
+    // duplicate-without-canonical issues in Search Console.
+    const parentBySlug = new Map<string, string | null>();
     for (const c of categories.data ?? []) {
-      if (!c.slug) continue;
+      if (c.slug) parentBySlug.set(c.slug, c.parent_slug ?? null);
+    }
+    const categoriesWithProducts = new Set<string>();
+    for (const p of products.data ?? []) {
+      let slug: string | null = p.category_id ?? null;
+      while (slug && parentBySlug.has(slug) && !categoriesWithProducts.has(slug)) {
+        categoriesWithProducts.add(slug);
+        slug = parentBySlug.get(slug) ?? null;
+      }
+    }
+    for (const c of categories.data ?? []) {
+      if (!c.slug || !categoriesWithProducts.has(c.slug)) continue;
       entries.push({ url: `${SITE_URL}/category/${c.slug}`, lastModified: now, changeFrequency: "weekly", priority: 0.7 });
     }
     for (const v of vendors.data ?? []) {
