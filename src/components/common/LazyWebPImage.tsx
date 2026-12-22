@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { memo, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { resolveMallImageUrl, smartProductImageFallback } from "@/core/utils/localImages";
 
 interface Props {
@@ -41,6 +41,10 @@ export const LazyWebPImage = memo(function LazyWebPImage({
 }: Props) {
   const [failed, setFailed] = useState(false);
 
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
   const directLocal =
     typeof src === "string" && src.trim().startsWith("/images/")
       ? src.trim()
@@ -71,7 +75,8 @@ export const LazyWebPImage = memo(function LazyWebPImage({
       width={fill ? undefined : width ?? 400}
       height={fill ? undefined : height ?? 400}
       sizes={sizes}
-      quality={70}
+      quality={75}
+      unoptimized={displaySrc.startsWith("http")}
       priority={priority}
       loading={priority ? "eager" : "lazy"}
       decoding="async"

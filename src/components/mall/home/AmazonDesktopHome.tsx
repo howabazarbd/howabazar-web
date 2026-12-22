@@ -34,7 +34,6 @@ type HeroCard =
       tabKey: string;
       type: "slides";
       bg: string;
-      textColor: string;
       eyebrowEn: string;
       eyebrowBn: string;
       titleEn: string;
@@ -47,7 +46,6 @@ type HeroCard =
       tabKey: string;
       type: "quad";
       bg: string;
-      textColor: string;
       titleEn: string;
       titleBn: string;
       href: string;
@@ -60,7 +58,6 @@ const HERO_CARDS: HeroCard[] = [
     tabKey: "all",
     type: "slides",
     bg: "bg-[#F41840]",
-    textColor: "text-white",
     eyebrowEn: "Shop deals by category",
     eyebrowBn: "ক্যাটাগরি অনুযায়ী সেরা ডিল",
     titleEn: "Mega deals for all",
@@ -78,8 +75,7 @@ const HERO_CARDS: HeroCard[] = [
     id: "combo",
     tabKey: "combo",
     type: "quad",
-    bg: "bg-[#8ECAE6]",
-    textColor: "text-gray-950",
+    bg: "bg-[#1E3A5F]",
     titleEn: "Combo Value Zone",
     titleBn: "কম্বো ভ্যালু জোন",
     href: "/combos",
@@ -102,11 +98,10 @@ const HERO_CARDS: HeroCard[] = [
     id: "home",
     tabKey: "home",
     type: "slides",
-    bg: "bg-[#EAE5DC]",
-    textColor: "text-gray-950",
+    bg: "bg-[#2C2A29]",
     eyebrowEn: "Home & Living",
     eyebrowBn: "হোম ও লিভিং",
-    titleEn: "Shop kitchen must-haves",
+    titleEn: "Kitchen & Home needs",
     titleBn: "ঘর ও রান্নাঘরের পণ্য",
     slides: [
       "/images/mall/cat_h_kitchen.webp",
@@ -122,7 +117,6 @@ const HERO_CARDS: HeroCard[] = [
     tabKey: "woman",
     type: "slides",
     bg: "bg-[#02473E]",
-    textColor: "text-white",
     eyebrowEn: "Trending Ethnic & Western",
     eyebrowBn: "মেয়েদের ট্রেন্ডিং ফ্যাশন",
     titleEn: "Woman's Fashion",
@@ -140,8 +134,7 @@ const HERO_CARDS: HeroCard[] = [
     id: "beauty",
     tabKey: "beauty",
     type: "slides",
-    bg: "bg-[#FAD2C5]",
-    textColor: "text-gray-950",
+    bg: "bg-[#831843]",
     eyebrowEn: "Glow & Skincare",
     eyebrowBn: "গ্লো ও স্কিনকেয়ার",
     titleEn: "Shop all things beauty",
@@ -160,7 +153,6 @@ const HERO_CARDS: HeroCard[] = [
     tabKey: "man",
     type: "slides",
     bg: "bg-[#1E293B]",
-    textColor: "text-white",
     eyebrowEn: "Sharp & Classic",
     eyebrowBn: "ছেলেদের কালেকশন",
     titleEn: "Man's Wardrobe",
@@ -179,10 +171,9 @@ const HERO_CARDS: HeroCard[] = [
     tabKey: "electronics",
     type: "slides",
     bg: "bg-[#047857]",
-    textColor: "text-white",
     eyebrowEn: "Gadgets & Smart Tech",
     eyebrowBn: "ইলেকট্রনিক্স ও টেক",
-    titleEn: "Electronics & Tech",
+    titleEn: "Tech must-haves",
     titleBn: "স্মার্ট ইলেকট্রনিক্স",
     slides: [
       "/images/mall/style_electronics_1.webp",
@@ -198,7 +189,6 @@ const HERO_CARDS: HeroCard[] = [
     tabKey: "mobile",
     type: "slides",
     bg: "bg-[#0F172A]",
-    textColor: "text-white",
     eyebrowEn: "Smartphones & TWS",
     eyebrowBn: "স্মার্টফোন ও গ্যাজেট",
     titleEn: "Mobile & Accessories",
@@ -216,11 +206,10 @@ const HERO_CARDS: HeroCard[] = [
     id: "kids",
     tabKey: "kids",
     type: "slides",
-    bg: "bg-[#FEF3C7]",
-    textColor: "text-gray-950",
+    bg: "bg-[#92400E]",
     eyebrowEn: "Cute & Comfy",
     eyebrowBn: "বাচ্চাদের বিশ্ব",
-    titleEn: "Kids & Baby World",
+    titleEn: "Shop toys & kids",
     titleBn: "কিডস ও বেবি",
     slides: [
       "/images/mall/style_kids_1.webp",
@@ -236,7 +225,6 @@ const HERO_CARDS: HeroCard[] = [
     tabKey: "shoes",
     type: "slides",
     bg: "bg-[#991B1B]",
-    textColor: "text-white",
     eyebrowEn: "Step in Style",
     eyebrowBn: "স্নিকার্স ও জুতা",
     titleEn: "Shoes & Sneakers",
@@ -255,7 +243,6 @@ const HERO_CARDS: HeroCard[] = [
     tabKey: "bags",
     type: "slides",
     bg: "bg-[#581C87]",
-    textColor: "text-white",
     eyebrowEn: "Carry Everyday",
     eyebrowBn: "হ্যান্ডব্যাগ ও ব্যাকপ্যাক",
     titleEn: "Bags & Backpacks",
@@ -274,7 +261,6 @@ const HERO_CARDS: HeroCard[] = [
     tabKey: "jewellery",
     type: "slides",
     bg: "bg-[#78350F]",
-    textColor: "text-white",
     eyebrowEn: "Bridal & Everyday",
     eyebrowBn: "অলংকার ও ঘড়ি",
     titleEn: "Jewellery & Watches",
@@ -293,7 +279,6 @@ const HERO_CARDS: HeroCard[] = [
     tabKey: "sports",
     type: "slides",
     bg: "bg-[#0C4A6E]",
-    textColor: "text-white",
     eyebrowEn: "Active & Outdoor",
     eyebrowBn: "ফিটনেস ও খেলাধুলা",
     titleEn: "Sports & Fitness",
@@ -312,7 +297,6 @@ const HERO_CARDS: HeroCard[] = [
     tabKey: "gifts",
     type: "slides",
     bg: "bg-[#BE185D]",
-    textColor: "text-white",
     eyebrowEn: "Celebrate Every Moment",
     eyebrowBn: "স্পেশাল গিফট বক্স",
     titleEn: "Gifts & Hampers",
@@ -331,7 +315,6 @@ const HERO_CARDS: HeroCard[] = [
     tabKey: "underwear",
     type: "slides",
     bg: "bg-[#3F3F46]",
-    textColor: "text-white",
     eyebrowEn: "Soft Comfort",
     eyebrowBn: "কম্ফোর্ট ও লাউঞ্জ",
     titleEn: "Underwear & Lounge",
@@ -350,7 +333,6 @@ const HERO_CARDS: HeroCard[] = [
     tabKey: "others",
     type: "slides",
     bg: "bg-[#14532D]",
-    textColor: "text-white",
     eyebrowEn: "Daily Needs",
     eyebrowBn: "নিত্যপ্রয়োজনীয়",
     titleEn: "Grocery & More",
@@ -491,7 +473,7 @@ function DesktopCountdown({ targetMs }: { targetMs: number | null }) {
   return <span className="font-mono font-bold">{d > 0 ? `${d}d ` : ""}{pad(h)}:{pad(m)}:{pad(s)}</span>;
 }
 
-// Amazon-style Horizontal Sliding Hero Card (uses live Admin banners & category images first!)
+// TRUE AMAZON FULL-BLEED ZERO-GAP SLIDING HERO CARD
 const HeroSlideCard = memo(function HeroSlideCard({
   card,
   slides,
@@ -522,76 +504,75 @@ const HeroSlideCard = memo(function HeroSlideCard({
       onMouseLeave={() => {
         if (manualOffset !== null) setManualOffset(null);
       }}
-      className={`group relative flex h-[375px] w-[calc((100vw-88px)/5.15)] min-w-[245px] shrink-0 flex-col justify-between overflow-hidden rounded-lg p-4 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-300 ${card.bg} ${card.textColor}`}
+      className={`group relative flex h-[380px] w-[calc((100vw-80px)/5.15)] min-w-[245px] shrink-0 overflow-hidden rounded-xl shadow-sm hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 ${card.bg}`}
     >
-      <div className="relative z-10">
-        <div className="text-[12px] font-medium opacity-90">
+      {/* Full-Bleed Edge-to-Edge Image Track — ZERO Padding / ZERO Gaps */}
+      <div
+        className="flex h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        style={{ transform: `translate3d(-${activeIdx * 100}%, 0, 0)` }}
+      >
+        {slides.map((src, idx) => (
+          <div key={`${card.id}_s_${idx}`} className="relative h-full w-full shrink-0">
+            <LazyWebPImage
+              src={src}
+              fallbackEmoji=""
+              alt={card.titleEn}
+              fill
+              priority={cardIndex < 5 && idx === 0}
+              sizes="300px"
+              className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+            />
+          </div>
+        ))}
+      </div>
+
+      {/* Crisp Top Gradient Overlay for Legible Amazon Headline */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/75 via-black/40 to-transparent p-4 text-white">
+        <div className="text-[12px] font-medium text-white/90 drop-shadow-sm">
           {lang === "bn" ? card.eyebrowBn : card.eyebrowEn}
         </div>
-        <h2 className="mt-0.5 text-[22px] font-extrabold leading-[1.15]">
+        <h2 className="mt-0.5 text-[21px] font-extrabold leading-[1.15] drop-shadow">
           {lang === "bn" ? card.titleBn : card.titleEn}
         </h2>
       </div>
 
-      <div className="relative mt-3 flex-1 w-full overflow-hidden rounded-md bg-white/15 backdrop-blur-[1px]">
-        {/* Smooth GPU-Accelerated Horizontal Slide Track */}
-        <div
-          className="flex h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-          style={{ transform: `translate3d(-${activeIdx * 100}%, 0, 0)` }}
-        >
-          {slides.map((src, idx) => (
-            <div key={`${card.id}_s_${idx}`} className="relative h-full w-full shrink-0">
-              <LazyWebPImage
-                src={src}
-                fallbackEmoji=""
-                alt={card.titleEn}
-                fill
-                priority={cardIndex < 5 && idx === 0}
-                sizes="280px"
-                className="object-contain p-0.5 transition-transform duration-500 group-hover:scale-[1.04]"
+      {total > 1 && (
+        <>
+          <button
+            type="button"
+            aria-label="Previous slide"
+            onClick={(e) => step(-1, e)}
+            className="absolute left-2 top-1/2 z-10 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 hover:bg-black/75 transition"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            aria-label="Next slide"
+            onClick={(e) => step(1, e)}
+            className="absolute right-2 top-1/2 z-10 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 hover:bg-black/75 transition"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+          <div className="absolute bottom-2.5 left-1/2 z-10 -translate-x-1/2 flex items-center gap-1 rounded-full bg-black/50 px-2.5 py-1 backdrop-blur-[2px]">
+            {slides.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                aria-label={`Slide ${idx + 1}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setManualOffset(idx);
+                }}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  activeIdx === idx ? "w-4 bg-white" : "w-1.5 bg-white/55 hover:bg-white/85"
+                }`}
               />
-            </div>
-          ))}
-        </div>
-
-        {total > 1 && (
-          <>
-            <button
-              type="button"
-              aria-label="Previous slide"
-              onClick={(e) => step(-1, e)}
-              className="absolute left-1.5 top-1/2 z-10 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 hover:bg-black/75 transition"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              aria-label="Next slide"
-              onClick={(e) => step(1, e)}
-              className="absolute right-1.5 top-1/2 z-10 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 hover:bg-black/75 transition"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-            <div className="absolute bottom-2 left-1/2 z-10 -translate-x-1/2 flex items-center gap-1 rounded-full bg-black/45 px-2 py-1 backdrop-blur-[2px]">
-              {slides.map((_, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  aria-label={`Slide ${idx + 1}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setManualOffset(idx);
-                  }}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    activeIdx === idx ? "w-4 bg-white" : "w-1.5 bg-white/55 hover:bg-white/85"
-                  }`}
-                />
-              ))}
-            </div>
-          </>
-        )}
-      </div>
+            ))}
+          </div>
+        </>
+      )}
     </Link>
   );
 });
@@ -622,7 +603,7 @@ const AmazonColoredRail = memo(function AmazonColoredRail({
   if (!products || products.length === 0) return null;
 
   return (
-    <section className={`relative rounded-md p-3.5 shadow-sm ${bgClass}`}>
+    <section className={`relative rounded-xl p-3.5 shadow-sm ${bgClass}`}>
       <div className="mb-2.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Link
@@ -657,14 +638,14 @@ const AmazonColoredRail = memo(function AmazonColoredRail({
         >
           <Link
             href={href}
-            className="relative w-[185px] shrink-0 overflow-hidden rounded-md bg-white/90 shadow-sm group"
+            className="relative w-[185px] shrink-0 overflow-hidden rounded-lg bg-white/90 shadow-sm group"
           >
             <LazyWebPImage
               src={leadImage}
               alt={leadLabel}
               fill
               sizes="190px"
-              className="object-contain p-0.5 transition-transform duration-300 group-hover:scale-[1.03]"
+              className="object-cover transition-transform duration-300 group-hover:scale-[1.04]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
             <span className="absolute bottom-2.5 left-2.5 right-2.5 text-sm font-extrabold text-white leading-tight drop-shadow">
@@ -683,7 +664,7 @@ const AmazonColoredRail = memo(function AmazonColoredRail({
               <Link
                 key={p.id}
                 href={`/product/${p.id}`}
-                className="flex w-[185px] shrink-0 flex-col rounded-md bg-white p-2.5 shadow-sm hover:shadow-md transition group"
+                className="flex w-[185px] shrink-0 flex-col rounded-lg bg-white p-2.5 shadow-sm hover:shadow-md transition group"
               >
                 <div className="relative aspect-square w-full overflow-hidden rounded bg-gray-50">
                   <LazyWebPImage
@@ -691,7 +672,7 @@ const AmazonColoredRail = memo(function AmazonColoredRail({
                     alt={p.title}
                     fill
                     sizes="190px"
-                    className="object-contain p-1 transition-transform duration-300 group-hover:scale-105"
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                   {p.discountPercent && p.discountPercent > 0 && (
                     <span className="absolute left-1 top-1 rounded bg-brand-red px-1.5 py-0.5 text-[10px] font-extrabold text-white">
@@ -744,7 +725,7 @@ const AmazonQuadRow = memo(function AmazonQuadRow({
       {cards.map((card) => (
         <div
           key={card.titleEn}
-          className="flex flex-col rounded-md bg-white p-4 shadow-sm"
+          className="flex flex-col rounded-xl bg-white p-4 shadow-sm"
         >
           <Link
             href={card.href}
@@ -753,7 +734,7 @@ const AmazonQuadRow = memo(function AmazonQuadRow({
             <span>{lang === "bn" ? card.titleBn : card.titleEn}</span>
             <ChevronRight className="h-5 w-5 shrink-0 text-gray-600 mt-0.5" />
           </Link>
-          <div className="grid grid-cols-2 gap-2.5 flex-1">
+          <div className="grid grid-cols-2 gap-2 flex-1">
             {card.items.map((item) => {
               const src = categoryImages[item.catSlug] ?? item.image;
               return (
@@ -762,13 +743,13 @@ const AmazonQuadRow = memo(function AmazonQuadRow({
                   href={item.href}
                   className="group flex flex-col"
                 >
-                  <div className="relative aspect-[1.08] w-full overflow-hidden rounded bg-gray-100">
+                  <div className="relative aspect-[1.08] w-full overflow-hidden rounded-md bg-gray-100">
                     <LazyWebPImage
                       src={src}
                       alt={item.labelEn}
                       fill
                       sizes="200px"
-                      className="object-contain p-0.5 transition-transform duration-300 group-hover:scale-[1.05]"
+                      className="object-cover transition-transform duration-300 group-hover:scale-[1.05]"
                     />
                   </div>
                   <span className="mt-1.5 text-xs font-semibold text-gray-800 group-hover:text-brand-red truncate">
@@ -824,7 +805,7 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
   const [noonPaused, setNoonPaused] = useState(false);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
-  // Build Noon-style top spotlight slides from Admin promo_banners + allHeroBanners (fallback to banner_all_1..5)
+  // Build clean Noon top carousel slides (promoBanners + up to 5 allHeroBanners)
   const noonSlides = useMemo(() => {
     const list: Array<{
       id: string;
@@ -847,7 +828,7 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
         });
       }
     }
-    for (const hb of allHeroBanners) {
+    for (const hb of allHeroBanners.slice(0, 6)) {
       if (hb.imageUrl) {
         list.push({
           id: `hb_${hb.id}`,
@@ -893,7 +874,15 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
   }, [noonPaused, noonSlides.length]);
 
   const scrollHero = (dir: number) => {
-    heroRef.current?.scrollBy({ left: dir * 640, behavior: "smooth" });
+    const el = heroRef.current;
+    if (!el) return;
+    if (dir > 0 && el.scrollLeft + el.clientWidth >= el.scrollWidth - 20) {
+      el.scrollTo({ left: 0, behavior: "smooth" });
+    } else if (dir < 0 && el.scrollLeft <= 10) {
+      el.scrollTo({ left: el.scrollWidth, behavior: "smooth" });
+    } else {
+      el.scrollBy({ left: dir * 780, behavior: "smooth" });
+    }
   };
 
   const copyCoupon = (code: string) => {
@@ -902,9 +891,8 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
     setTimeout(() => setCopiedCode(null), 1600);
   };
 
-  // Resolve live Admin banner / category images for each Amazon Hero Card
   const getSlidesForCard = (card: Extract<HeroCard, { type: "slides" }>): string[] => {
-    const liveBanners = tabBanners[card.tabKey] ?? [];
+    const liveBanners = (tabBanners[card.tabKey] ?? []).slice(0, 5);
     const liveCatImg = categoryImages[card.id];
     if (liveBanners.length > 0) {
       const merged = [...liveBanners];
@@ -953,13 +941,12 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
       )}
 
       <div className="w-full px-3.5 pt-3 space-y-4">
-        {/* ───── NOON-STYLE SMOOTH SLIDING SPLIT HERO STAGE (LIVE ADMIN BANNERS) ───── */}
+        {/* ───── NOON-STYLE SMOOTH SLIDING SPLIT HERO STAGE (DIRECT CDN WEBP) ───── */}
         <section
           className="grid grid-cols-12 gap-3"
           onMouseEnter={() => setNoonPaused(true)}
           onMouseLeave={() => setNoonPaused(false)}
         >
-          {/* Left 8 Cols: Smooth Sliding Full Promo Carousel */}
           <div className="col-span-8 relative h-[250px] xl:h-[280px] overflow-hidden rounded-xl bg-zinc-900 shadow-sm group">
             <div
               className="flex h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -1037,7 +1024,6 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
             )}
           </div>
 
-          {/* Right 4 Cols: Noon-style 2 Side Spotlight Tiles (Live Mega Sale + Free Delivery / Flash) */}
           <div className="col-span-4 grid grid-cols-2 gap-3 h-[250px] xl:h-[280px]">
             <Link
               href="/deals"
@@ -1102,7 +1088,7 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
           </div>
         </section>
 
-        {/* ───── NOON-STYLE LIVE ROOT CATEGORIES STRIP (Synced live with Admin mall_categories.image_url) ───── */}
+        {/* ───── NOON-STYLE LIVE ROOT CATEGORIES STRIP ───── */}
         {rootCategories.length > 0 && (
           <section className="rounded-xl bg-white p-3 shadow-sm">
             <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
@@ -1135,7 +1121,7 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
           </section>
         )}
 
-        {/* ───── AMAZON-STYLE 5-CARD SMOOTH SLIDING HERO SHELF (Synced with Admin Banners) ───── */}
+        {/* ───── AMAZON-STYLE FULL-BLEED ZERO-GAP 5-CARD SLIDING HERO SHELF ───── */}
         <section
           className="relative group/hero"
           onMouseEnter={() => setShelfPaused(true)}
@@ -1145,7 +1131,7 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
             type="button"
             onClick={() => scrollHero(-1)}
             aria-label="Previous categories"
-            className="absolute left-0 top-1/2 z-20 -translate-y-1/2 flex h-20 w-10 items-center justify-center rounded-r-md bg-white/95 text-gray-800 shadow-lg opacity-0 group-hover/hero:opacity-100 hover:bg-white transition cursor-pointer"
+            className="absolute left-0 top-1/2 z-20 -translate-y-1/2 flex h-24 w-11 items-center justify-center rounded-r-md bg-white/95 text-gray-900 shadow-lg opacity-0 group-hover/hero:opacity-100 hover:bg-white transition cursor-pointer"
           >
             <ChevronLeft className="h-7 w-7" />
           </button>
@@ -1158,28 +1144,28 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
               card.type === "quad" ? (
                 <div
                   key={card.id}
-                  className={`flex h-[375px] w-[calc((100vw-88px)/5.15)] min-w-[245px] shrink-0 flex-col justify-between rounded-lg p-4 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-300 ${card.bg} ${card.textColor}`}
+                  className={`relative flex h-[380px] w-[calc((100vw-80px)/5.15)] min-w-[245px] shrink-0 flex-col justify-between overflow-hidden rounded-xl p-3.5 shadow-sm hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 text-white ${card.bg}`}
                 >
                   <Link
                     href={card.href}
-                    className="text-[22px] font-extrabold leading-[1.15] hover:underline"
+                    className="text-[21px] font-extrabold leading-[1.15] hover:underline mb-2.5"
                   >
                     {lang === "bn" ? card.titleBn : card.titleEn}
                   </Link>
-                  <div className="grid grid-cols-2 gap-2.5 mt-2">
+                  <div className="grid grid-cols-2 gap-1.5 flex-1">
                     {(card.slideSets[heroTick % card.slideSets.length] ?? []).map((m) => (
                       <Link
                         key={m.label}
                         href={m.href}
-                        className="relative aspect-square overflow-hidden rounded-md bg-white p-1 shadow-sm hover:scale-[1.04] transition"
+                        className="relative overflow-hidden rounded-lg bg-white/10 group/tile"
                       >
                         <LazyWebPImage
                           src={categoryImages[m.catSlug] ?? m.image}
                           alt={m.label}
                           fill
                           priority={cardIndex < 5}
-                          sizes="130px"
-                          className="object-contain p-0.5 rounded"
+                          sizes="150px"
+                          className="object-cover transition-transform duration-500 group-hover/tile:scale-105"
                         />
                       </Link>
                     ))}
@@ -1202,7 +1188,7 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
             type="button"
             onClick={() => scrollHero(1)}
             aria-label="Next categories"
-            className="absolute right-0 top-1/2 z-20 -translate-y-1/2 flex h-20 w-10 items-center justify-center rounded-l-md bg-white/95 text-gray-800 shadow-lg opacity-0 group-hover/hero:opacity-100 hover:bg-white transition cursor-pointer"
+            className="absolute right-0 top-1/2 z-20 -translate-y-1/2 flex h-24 w-11 items-center justify-center rounded-l-md bg-white/95 text-gray-900 shadow-lg opacity-0 group-hover/hero:opacity-100 hover:bg-white transition cursor-pointer"
           >
             <ChevronRight className="h-7 w-7" />
           </button>
@@ -1232,7 +1218,7 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
 
         {/* Live Claimable Coupon Strip */}
         {coupons.length > 0 && (
-          <section className="rounded-md bg-white p-3.5 shadow-sm">
+          <section className="rounded-xl bg-white p-3.5 shadow-sm">
             <div className="mb-2.5 flex items-center justify-between">
               <h2 className="text-base font-extrabold text-gray-900">
                 🎟️ {pick("Claimable Vouchers & Promo Codes", "কুপন ও প্রোমো কোড (ক্লিক করে কপি করুন)")}
@@ -1274,7 +1260,7 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
         <AmazonQuadRow cards={QUAD_ROW_1} categoryImages={categoryImages} />
 
         {wholesale.length > 0 && (
-          <section className="rounded-md bg-[#065F46] p-4 text-white shadow-sm">
+          <section className="rounded-xl bg-[#065F46] p-4 text-white shadow-sm">
             <div className="mb-3 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-extrabold">{pick("Factory Direct Wholesale", "ফ্যাক্টরি পাইকারি বাজার")}</h2>
@@ -1286,9 +1272,9 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
             </div>
             <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
               {wholesale.slice(0, 10).map((w) => (
-                <Link key={w.id} href={`/wholesale/${w.id}`} className="w-[185px] shrink-0 rounded-md bg-white p-2.5 text-gray-900 shadow-sm hover:shadow-md transition">
+                <Link key={w.id} href={`/wholesale/${w.id}`} className="w-[185px] shrink-0 rounded-lg bg-white p-2.5 text-gray-900 shadow-sm hover:shadow-md transition">
                   <div className="relative aspect-square w-full overflow-hidden rounded bg-gray-50">
-                    <LazyWebPImage src={w.image_url} alt={w.title} fill sizes="190px" className="object-contain p-1" />
+                    <LazyWebPImage src={w.image_url} alt={w.title} fill sizes="190px" className="object-cover" />
                   </div>
                   <div className="mt-2 line-clamp-1 text-xs font-semibold">{w.title}</div>
                   <div className="mt-1 text-sm font-extrabold text-[#047857]">{formatTaka(w.wholesale_price)}<span className="text-[10px] font-normal">/{w.wholesale_unit}</span></div>
@@ -1340,7 +1326,7 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
         />
 
         {shops.length > 0 && (
-          <section className="rounded-md bg-white p-4 shadow-sm">
+          <section className="rounded-xl bg-white p-4 shadow-sm">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-base font-extrabold text-gray-900">
                 🏪 {pick("Official Verified Stores", "অফিসিয়াল ভেরিফাইড শপ")}
@@ -1369,7 +1355,7 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
         )}
 
         {tabs.length > 0 && (
-          <section className="rounded-md bg-white p-3.5 shadow-sm">
+          <section className="rounded-xl bg-white p-3.5 shadow-sm">
             <div className="mb-2.5 flex items-center justify-between">
               <h2 className="text-base font-extrabold text-gray-900">
                 {pick("Browse All 15 Departments", "সবগুলো ১৫টি ডিপার্টমেন্ট দেখুন")}
@@ -1392,7 +1378,7 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
           </section>
         )}
 
-        <section className="rounded-md bg-white p-4 shadow-sm">
+        <section className="rounded-xl bg-white p-4 shadow-sm">
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <span className="rounded bg-brand-red px-3 py-1 text-sm font-black italic text-white">

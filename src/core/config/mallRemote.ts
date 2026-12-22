@@ -155,7 +155,7 @@ export async function getMallRemoteBundle(): Promise<MallRemoteBundle> {
     for (const b of (banRes.data ?? []) as Array<Record<string, unknown>>) {
       const sec = secMap.get(String(b.section_id ?? ""));
       const img = typeof b.image_url === "string" ? b.image_url.trim() : "";
-      if (!sec || !img) continue;
+      if (!sec || !img || sec.type !== "banner_carousel") continue;
       if (img.startsWith("http")) {
         if (!tabBanners[sec.tabSlug]) tabBanners[sec.tabSlug] = [];
         tabBanners[sec.tabSlug]?.push(img);
