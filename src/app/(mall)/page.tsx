@@ -3,7 +3,7 @@ import { MallHomeView } from "@/components/mall/home/MallHomeView";
 import { FALLBACK_TABS, getFallbackSections } from "@/core/utils/fallbackShowcase";
 import { getMallRemoteBundle } from "@/core/config/mallRemote";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function EkannoHomePage() {
   const [tabsRaw, sectionsRaw, liveProducts, flashSale, remote, shops] = await Promise.all([
@@ -31,6 +31,10 @@ export default async function EkannoHomePage() {
       freeDeliveryThreshold={remote.freeDeliveryThreshold}
       promoTickerText={remote.promoTickerText}
       megaSale={remote.megaSale}
+      tabBanners={remote.tabBanners}
+      allHeroBanners={remote.allHeroBanners}
+      categoryImages={remote.categoryImages}
+      rootCategories={remote.rootCategories}
     />
   );
 }

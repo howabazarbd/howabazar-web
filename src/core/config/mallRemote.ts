@@ -12,6 +12,22 @@ export interface PromoBannerItem {
   server_now_ms: number | null;
 }
 
+export interface HeroBannerSlide {
+  id: string;
+  imageUrl: string;
+  title: string | null;
+  actionType: string | null;
+  actionValue: string | null;
+}
+
+export interface RootCategoryItem {
+  slug: string;
+  nameEn: string;
+  nameBn: string | null;
+  imageUrl: string | null;
+  emoji: string | null;
+}
+
 export interface MegaSaleConfig {
   heroTitle: string;
   heroBadge: string;
@@ -31,6 +47,10 @@ export interface MallRemoteBundle {
   coupons: HomeCoupon[];
   wholesale: HomeWholesaleItem[];
   megaSale: MegaSaleConfig;
+  tabBanners: Record<string, string[]>;
+  allHeroBanners: HeroBannerSlide[];
+  categoryImages: Record<string, string>;
+  rootCategories: RootCategoryItem[];
 }
 
 const DEFAULT_MEGA_SALE: MegaSaleConfig = {
@@ -55,11 +75,15 @@ export async function getMallRemoteBundle(): Promise<MallRemoteBundle> {
       coupons: [],
       wholesale: [],
       megaSale: DEFAULT_MEGA_SALE,
+      tabBanners: {},
+      allHeroBanners: [],
+      categoryImages: {},
+      rootCategories: [],
     };
   }
 
   try {
-    const [appRes, mallRes, promoRes, couponRes, wsRes] = await Promise.all([
+    const [appRes, mallRes, promoRes, couponRes, wsRes, secRes, banRes, catRes] = await Promise.all([
       sb.from("app_settings").select("key, value"),
       sb.from("mall_settings").select("key, value"),
       sb.rpc("active_promo_banners"),
@@ -76,6 +100,19 @@ export async function getMallRemoteBundle(): Promise<MallRemoteBundle> {
         .eq("wholesale_status", "approved")
         .order("sold_count", { ascending: false })
         .limit(12),
+      sb.from("mall_home_sections").select("id, tab_slug, type").eq("active", true),
+      sb
+        .from("mall_home_banners")
+        .select("id, section_id, image_url, title, action_type, action_value, sort_order")
+        .eq("active", true)
+        .order("sort_order", { ascending: true })
+        .limit(200),
+      sb
+        .from("mall_categories")
+        .select("slug, parent_slug, name_en, name_bn, image_url, emoji, sort_order")
+        .eq("active", true)
+        .order("sort_order", { ascending: true })
+        .limit(500),
     ]);
 
     const appMap: Record<string, string> = {};
@@ -108,12 +145,61 @@ export async function getMallRemoteBundle(): Promise<MallRemoteBundle> {
           }))
       : [];
 
+    const secMap = new Map<string, { tabSlug: string; type: string }>();
+    for (const s of (secRes.data ?? []) as Array<{ id: string; tab_slug: string; type: string }>) {
+      secMap.set(String(s.id), { tabSlug: String(s.tab_slug ?? "all"), type: String(s.type ?? "") });
+    }
+
+    const tabBanners: Record<string, string[]> = {};
+    const allHeroBanners: HeroBannerSlide[] = [];
+    for (const b of (banRes.data ?? []) as Array<Record<string, unknown>>) {
+      const sec = secMap.get(String(b.section_id ?? ""));
+      const img = typeof b.image_url === "string" ? b.image_url.trim() : "";
+      if (!sec || !img) continue;
+      if (img.startsWith("http")) {
+        if (!tabBanners[sec.tabSlug]) tabBanners[sec.tabSlug] = [];
+        tabBanners[sec.tabSlug]?.push(img);
+        if (sec.tabSlug === "all") {
+          allHeroBanners.push({
+            id: String(b.id),
+            imageUrl: img,
+            title: (b.title as string | null) ?? null,
+            actionType: (b.action_type as string | null) ?? null,
+            actionValue: (b.action_value as string | null) ?? null,
+          });
+        }
+      }
+    }
+
+    const categoryImages: Record<string, string> = {};
+    const rootCategories: RootCategoryItem[] = [];
+    for (const c of (catRes.data ?? []) as Array<Record<string, unknown>>) {
+      const slug = String(c.slug ?? "");
+      const img = typeof c.image_url === "string" ? c.image_url.trim() : "";
+      if (slug && img) {
+        categoryImages[slug] = img;
+      }
+      if (!c.parent_slug && slug && slug !== "all") {
+        rootCategories.push({
+          slug,
+          nameEn: String(c.name_en ?? slug),
+          nameBn: (c.name_bn as string | null) ?? null,
+          imageUrl: img || null,
+          emoji: (c.emoji as string | null) ?? null,
+        });
+      }
+    }
+
     return {
       freeDeliveryThreshold,
       promoTickerText: mallMap.promo_ticker_text || appMap.promo_ticker_text || "",
       promoBanners: Array.isArray(promoRes.data) ? (promoRes.data as PromoBannerItem[]) : [],
       coupons: Array.isArray(couponRes.data) ? (couponRes.data as HomeCoupon[]) : [],
       wholesale,
+      tabBanners,
+      allHeroBanners,
+      categoryImages,
+      rootCategories,
       megaSale: {
         heroTitle: appMap.mega_sale_hero_title?.trim() || DEFAULT_MEGA_SALE.heroTitle,
         heroBadge: appMap.mega_sale_hero_badge?.trim() || DEFAULT_MEGA_SALE.heroBadge,
@@ -136,6 +222,10 @@ export async function getMallRemoteBundle(): Promise<MallRemoteBundle> {
       coupons: [],
       wholesale: [],
       megaSale: DEFAULT_MEGA_SALE,
+      tabBanners: {},
+      allHeroBanners: [],
+      categoryImages: {},
+      rootCategories: [],
     };
   }
 }

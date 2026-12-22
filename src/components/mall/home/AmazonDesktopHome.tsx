@@ -1,19 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { memo, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Truck, Zap, Copy, Check, BadgeCheck } from "lucide-react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Truck, Zap, Copy, Check, BadgeCheck, Pause, Play } from "lucide-react";
 import type { MallTab } from "@/core/domain/mall/Category";
 import type { MallProduct } from "@/core/domain/mall/Product";
 import type { Vendor } from "@/core/domain/mall/Vendor";
 import type { HomeCoupon, HomeWholesaleItem } from "./AppMallSections";
-import type { MegaSaleConfig, PromoBannerItem } from "@/core/config/mallRemote";
+import type { HeroBannerSlide, MegaSaleConfig, PromoBannerItem, RootCategoryItem } from "@/core/config/mallRemote";
 import { LazyWebPImage } from "@/components/common/LazyWebPImage";
 import { ProductCardDesktop } from "./ProductCardDesktop";
 import { formatTaka } from "@/core/utils/priceFormatter";
 import { useTranslation } from "@/core/i18n/useTranslation";
 
 interface QuadTile {
+  catSlug: string;
   labelEn: string;
   labelBn: string;
   image: string;
@@ -30,6 +31,7 @@ interface QuadCardConfig {
 type HeroCard =
   | {
       id: string;
+      tabKey: string;
       type: "slides";
       bg: string;
       textColor: string;
@@ -42,19 +44,20 @@ type HeroCard =
     }
   | {
       id: string;
+      tabKey: string;
       type: "quad";
       bg: string;
       textColor: string;
       titleEn: string;
       titleBn: string;
       href: string;
-      slideSets: Array<Array<{ image: string; label: string; href: string }>>;
+      slideSets: Array<Array<{ catSlug: string; image: string; label: string; href: string }>>;
     };
 
-// ALL 15 Categories + Deals with 5 Verified Local WebP/JPG Slides Each (Zero 404s)
 const HERO_CARDS: HeroCard[] = [
   {
     id: "deals",
+    tabKey: "all",
     type: "slides",
     bg: "bg-[#F41840]",
     textColor: "text-white",
@@ -73,6 +76,7 @@ const HERO_CARDS: HeroCard[] = [
   },
   {
     id: "combo",
+    tabKey: "combo",
     type: "quad",
     bg: "bg-[#8ECAE6]",
     textColor: "text-gray-950",
@@ -81,21 +85,22 @@ const HERO_CARDS: HeroCard[] = [
     href: "/combos",
     slideSets: [
       [
-        { image: "/images/mall/cat_combo_man.webp", label: "Man Combo", href: "/combos" },
-        { image: "/images/mall/cat_combo_woman.webp", label: "Woman Combo", href: "/combos" },
-        { image: "/images/mall/cat_combo_beauty.webp", label: "Beauty Pack", href: "/combos" },
-        { image: "/images/mall/cat_combo_electronics.webp", label: "Tech Pack", href: "/combos" },
+        { catSlug: "combo_man", image: "/images/mall/cat_combo_man.webp", label: "Man Combo", href: "/combos" },
+        { catSlug: "combo_woman", image: "/images/mall/cat_combo_woman.webp", label: "Woman Combo", href: "/combos" },
+        { catSlug: "combo_beauty", image: "/images/mall/cat_combo_beauty.webp", label: "Beauty Pack", href: "/combos" },
+        { catSlug: "combo_electronics", image: "/images/mall/cat_combo_electronics.webp", label: "Tech Pack", href: "/combos" },
       ],
       [
-        { image: "/images/mall/cat_combo_couple.webp", label: "Couple Combo", href: "/combos" },
-        { image: "/images/mall/cat_combo_gifts.webp", label: "Gift Pack", href: "/combos" },
-        { image: "/images/mall/at_combo_kids.webp", label: "Kids Combo", href: "/combos" },
-        { image: "/images/mall/cat_combo.webp", label: "Mega Combo", href: "/combos" },
+        { catSlug: "combo_couple", image: "/images/mall/cat_combo_couple.webp", label: "Couple Combo", href: "/combos" },
+        { catSlug: "combo_gifts", image: "/images/mall/cat_combo_gifts.webp", label: "Gift Pack", href: "/combos" },
+        { catSlug: "combo_kids", image: "/images/mall/at_combo_kids.webp", label: "Kids Combo", href: "/combos" },
+        { catSlug: "combo", image: "/images/mall/cat_combo.webp", label: "Mega Combo", href: "/combos" },
       ],
     ],
   },
   {
     id: "home",
+    tabKey: "home",
     type: "slides",
     bg: "bg-[#EAE5DC]",
     textColor: "text-gray-950",
@@ -114,6 +119,7 @@ const HERO_CARDS: HeroCard[] = [
   },
   {
     id: "woman",
+    tabKey: "woman",
     type: "slides",
     bg: "bg-[#02473E]",
     textColor: "text-white",
@@ -132,6 +138,7 @@ const HERO_CARDS: HeroCard[] = [
   },
   {
     id: "beauty",
+    tabKey: "beauty",
     type: "slides",
     bg: "bg-[#FAD2C5]",
     textColor: "text-gray-950",
@@ -150,6 +157,7 @@ const HERO_CARDS: HeroCard[] = [
   },
   {
     id: "man",
+    tabKey: "man",
     type: "slides",
     bg: "bg-[#1E293B]",
     textColor: "text-white",
@@ -168,6 +176,7 @@ const HERO_CARDS: HeroCard[] = [
   },
   {
     id: "electronics",
+    tabKey: "electronics",
     type: "slides",
     bg: "bg-[#047857]",
     textColor: "text-white",
@@ -186,6 +195,7 @@ const HERO_CARDS: HeroCard[] = [
   },
   {
     id: "mobile",
+    tabKey: "mobile",
     type: "slides",
     bg: "bg-[#0F172A]",
     textColor: "text-white",
@@ -204,6 +214,7 @@ const HERO_CARDS: HeroCard[] = [
   },
   {
     id: "kids",
+    tabKey: "kids",
     type: "slides",
     bg: "bg-[#FEF3C7]",
     textColor: "text-gray-950",
@@ -222,6 +233,7 @@ const HERO_CARDS: HeroCard[] = [
   },
   {
     id: "shoes",
+    tabKey: "shoes",
     type: "slides",
     bg: "bg-[#991B1B]",
     textColor: "text-white",
@@ -240,6 +252,7 @@ const HERO_CARDS: HeroCard[] = [
   },
   {
     id: "bags",
+    tabKey: "bags",
     type: "slides",
     bg: "bg-[#581C87]",
     textColor: "text-white",
@@ -258,6 +271,7 @@ const HERO_CARDS: HeroCard[] = [
   },
   {
     id: "jewellery",
+    tabKey: "jewellery",
     type: "slides",
     bg: "bg-[#78350F]",
     textColor: "text-white",
@@ -276,6 +290,7 @@ const HERO_CARDS: HeroCard[] = [
   },
   {
     id: "sports",
+    tabKey: "sports",
     type: "slides",
     bg: "bg-[#0C4A6E]",
     textColor: "text-white",
@@ -294,6 +309,7 @@ const HERO_CARDS: HeroCard[] = [
   },
   {
     id: "gifts",
+    tabKey: "gifts",
     type: "slides",
     bg: "bg-[#BE185D]",
     textColor: "text-white",
@@ -312,6 +328,7 @@ const HERO_CARDS: HeroCard[] = [
   },
   {
     id: "underwear",
+    tabKey: "underwear",
     type: "slides",
     bg: "bg-[#3F3F46]",
     textColor: "text-white",
@@ -330,6 +347,7 @@ const HERO_CARDS: HeroCard[] = [
   },
   {
     id: "others",
+    tabKey: "others",
     type: "slides",
     bg: "bg-[#14532D]",
     textColor: "text-white",
@@ -354,10 +372,10 @@ const QUAD_ROW_1: QuadCardConfig[] = [
     titleBn: "সেরা ইলেকট্রনিক্স ও গ্যাজেট",
     href: "/category/electronics",
     items: [
-      { labelEn: "Laptops", labelBn: "ল্যাপটপ", image: "/images/mall/cat_e_laptop.webp", href: "/category/electronics" },
-      { labelEn: "Smartwatches", labelBn: "স্মার্টওয়াচ", image: "/images/mall/cat_e_smartwatch.webp", href: "/category/electronics" },
-      { labelEn: "Speakers", labelBn: "স্পিকার", image: "/images/mall/cat_e_speaker.webp", href: "/category/electronics" },
-      { labelEn: "Gaming", labelBn: "গেমিং", image: "/images/mall/cat_e_gaming.webp", href: "/category/electronics" },
+      { catSlug: "e_laptop", labelEn: "Laptops", labelBn: "ল্যাপটপ", image: "/images/mall/cat_e_laptop.webp", href: "/category/electronics" },
+      { catSlug: "e_smartwatch", labelEn: "Smartwatches", labelBn: "স্মার্টওয়াচ", image: "/images/mall/cat_e_smartwatch.webp", href: "/category/electronics" },
+      { catSlug: "e_speaker", labelEn: "Speakers", labelBn: "স্পিকার", image: "/images/mall/cat_e_speaker.webp", href: "/category/electronics" },
+      { catSlug: "e_gaming", labelEn: "Gaming", labelBn: "গেমিং", image: "/images/mall/cat_e_gaming.webp", href: "/category/electronics" },
     ],
   },
   {
@@ -365,10 +383,10 @@ const QUAD_ROW_1: QuadCardConfig[] = [
     titleBn: "ফিটনেস ও স্পোর্টস গিয়ার",
     href: "/category/sports",
     items: [
-      { labelEn: "Activewear", labelBn: "অ্যাক্টিভওয়্যার", image: "/images/mall/cat_sp_active_m.webp", href: "/category/sports" },
-      { labelEn: "Fitness Gear", labelBn: "ফিটনেস", image: "/images/mall/cat_sp_fitness.webp", href: "/category/sports" },
-      { labelEn: "Cricket", labelBn: "ক্রিকেট", image: "/images/mall/cat_sp_cricket.webp", href: "/category/sports" },
-      { labelEn: "Sports Shoes", labelBn: "স্পোর্টস সুজ", image: "/images/mall/cat_sp_shoes.webp", href: "/category/sports" },
+      { catSlug: "sp_active_m", labelEn: "Activewear", labelBn: "অ্যাক্টিভওয়্যার", image: "/images/mall/cat_sp_active_m.webp", href: "/category/sports" },
+      { catSlug: "sp_fitness", labelEn: "Fitness Gear", labelBn: "ফিটনেস", image: "/images/mall/cat_sp_fitness.webp", href: "/category/sports" },
+      { catSlug: "sp_cricket", labelEn: "Cricket", labelBn: "ক্রিকেট", image: "/images/mall/cat_sp_cricket.webp", href: "/category/sports" },
+      { catSlug: "sp_shoes", labelEn: "Sports Shoes", labelBn: "স্পোর্টস সুজ", image: "/images/mall/cat_sp_shoes.webp", href: "/category/sports" },
     ],
   },
   {
@@ -376,10 +394,10 @@ const QUAD_ROW_1: QuadCardConfig[] = [
     titleBn: "ফ্যাশন ও পোশাক কালেকশন",
     href: "/category/woman",
     items: [
-      { labelEn: "Women Kurti", labelBn: "কুর্তি", image: "/images/mall/cat_w_kurti.webp", href: "/category/woman" },
-      { labelEn: "Men Panjabi", labelBn: "পাঞ্জাবি", image: "/images/mall/cat_man_panjabi.webp", href: "/category/man" },
-      { labelEn: "Kids Dress", labelBn: "কিডস ড্রেস", image: "/images/mall/cat_k_dress.webp", href: "/category/kids" },
-      { labelEn: "Classic Saree", labelBn: "শাড়ি", image: "/images/mall/cat_w_saree.webp", href: "/category/woman" },
+      { catSlug: "w_kurti", labelEn: "Women Kurti", labelBn: "কুর্তি", image: "/images/mall/cat_w_kurti.webp", href: "/category/woman" },
+      { catSlug: "man_panjabi", labelEn: "Men Panjabi", labelBn: "পাঞ্জাবি", image: "/images/mall/cat_man_panjabi.webp", href: "/category/man" },
+      { catSlug: "k_dress", labelEn: "Kids Dress", labelBn: "কিডস ড্রেস", image: "/images/mall/cat_k_dress.webp", href: "/category/kids" },
+      { catSlug: "w_saree", labelEn: "Classic Saree", labelBn: "শাড়ি", image: "/images/mall/cat_w_saree.webp", href: "/category/woman" },
     ],
   },
   {
@@ -387,10 +405,10 @@ const QUAD_ROW_1: QuadCardConfig[] = [
     titleBn: "ঘর সাজানোর সেরা পণ্য",
     href: "/category/home",
     items: [
-      { labelEn: "Kitchen", labelBn: "কিচেন", image: "/images/mall/cat_h_kitchen.webp", href: "/category/home" },
-      { labelEn: "Home Decor", labelBn: "হোম ডেকর", image: "/images/mall/cat_h_decor.webp", href: "/category/home" },
-      { labelEn: "Bedding", labelBn: "বেডিং", image: "/images/mall/cat_h_bedding.webp", href: "/category/home" },
-      { labelEn: "Lighting", labelBn: "লাইটিং", image: "/images/mall/cat_h_lighting.webp", href: "/category/home" },
+      { catSlug: "h_kitchen", labelEn: "Kitchen", labelBn: "কিচেন", image: "/images/mall/cat_h_kitchen.webp", href: "/category/home" },
+      { catSlug: "h_decor", labelEn: "Home Decor", labelBn: "হোম ডেকর", image: "/images/mall/cat_h_decor.webp", href: "/category/home" },
+      { catSlug: "h_bedding", labelEn: "Bedding", labelBn: "বেডিং", image: "/images/mall/cat_h_bedding.webp", href: "/category/home" },
+      { catSlug: "h_lighting", labelEn: "Lighting", labelBn: "লাইটিং", image: "/images/mall/cat_h_lighting.webp", href: "/category/home" },
     ],
   },
 ];
@@ -401,10 +419,10 @@ const QUAD_ROW_2: QuadCardConfig[] = [
     titleBn: "বিউটি ও স্কিনকেয়ার",
     href: "/category/beauty",
     items: [
-      { labelEn: "Skincare", labelBn: "স্কিনকেয়ার", image: "/images/mall/cat_b_skincare.webp", href: "/category/beauty" },
-      { labelEn: "Makeup", labelBn: "মেকআপ", image: "/images/mall/cat_b_makeup.webp", href: "/category/beauty" },
-      { labelEn: "Perfumes", labelBn: "পারফিউম", image: "/images/mall/cat_b_perfume.webp", href: "/category/beauty" },
-      { labelEn: "Serums", labelBn: "সিরাম", image: "/images/mall/cat_b_serum.webp", href: "/category/beauty" },
+      { catSlug: "b_skincare", labelEn: "Skincare", labelBn: "স্কিনকেয়ার", image: "/images/mall/cat_b_skincare.webp", href: "/category/beauty" },
+      { catSlug: "b_makeup", labelEn: "Makeup", labelBn: "মেকআপ", image: "/images/mall/cat_b_makeup.webp", href: "/category/beauty" },
+      { catSlug: "b_perfume", labelEn: "Perfumes", labelBn: "পারফিউম", image: "/images/mall/cat_b_perfume.webp", href: "/category/beauty" },
+      { catSlug: "b_serum", labelEn: "Serums", labelBn: "সিরাম", image: "/images/mall/cat_b_serum.webp", href: "/category/beauty" },
     ],
   },
   {
@@ -412,10 +430,10 @@ const QUAD_ROW_2: QuadCardConfig[] = [
     titleBn: "ব্যাগ, জুতা ও গহনা",
     href: "/category/bags",
     items: [
-      { labelEn: "Handbags", labelBn: "হ্যান্ডব্যাগ", image: "/images/mall/cat_bg_handbag.webp", href: "/category/bags" },
-      { labelEn: "Sneakers", labelBn: "স্নিকার্স", image: "/images/mall/cat_s_sneakers.webp", href: "/category/shoes" },
-      { labelEn: "Necklaces", labelBn: "নেকলেস", image: "/images/mall/cat_j_necklace.webp", href: "/category/jewellery" },
-      { labelEn: "Watches", labelBn: "ঘড়ি", image: "/images/mall/cat_j_watch.webp", href: "/category/jewellery" },
+      { catSlug: "bg_handbag", labelEn: "Handbags", labelBn: "হ্যান্ডব্যাগ", image: "/images/mall/cat_bg_handbag.webp", href: "/category/bags" },
+      { catSlug: "s_sneakers", labelEn: "Sneakers", labelBn: "স্নিকার্স", image: "/images/mall/cat_s_sneakers.webp", href: "/category/shoes" },
+      { catSlug: "j_necklace", labelEn: "Necklaces", labelBn: "নেকলেস", image: "/images/mall/cat_j_necklace.webp", href: "/category/jewellery" },
+      { catSlug: "j_watch", labelEn: "Watches", labelBn: "ঘড়ি", image: "/images/mall/cat_j_watch.webp", href: "/category/jewellery" },
     ],
   },
   {
@@ -423,10 +441,10 @@ const QUAD_ROW_2: QuadCardConfig[] = [
     titleBn: "সেরা ভ্যালু কম্বো প্যাক",
     href: "/combos",
     items: [
-      { labelEn: "Men Combo", labelBn: "মেন কম্বো", image: "/images/mall/cat_combo_man.webp", href: "/combos" },
-      { labelEn: "Women Combo", labelBn: "ওমেন কম্বো", image: "/images/mall/cat_combo_woman.webp", href: "/combos" },
-      { labelEn: "Couple Combo", labelBn: "কাপল কম্বো", image: "/images/mall/cat_combo_couple.webp", href: "/combos" },
-      { labelEn: "Gift Box", labelBn: "গিফট বক্স", image: "/images/mall/cat_combo_gifts.webp", href: "/combos" },
+      { catSlug: "combo_man", labelEn: "Men Combo", labelBn: "মেন কম্বো", image: "/images/mall/cat_combo_man.webp", href: "/combos" },
+      { catSlug: "combo_woman", labelEn: "Women Combo", labelBn: "ওমেন কম্বো", image: "/images/mall/cat_combo_woman.webp", href: "/combos" },
+      { catSlug: "combo_couple", labelEn: "Couple Combo", labelBn: "কাপল কম্বো", image: "/images/mall/cat_combo_couple.webp", href: "/combos" },
+      { catSlug: "combo_gifts", labelEn: "Gift Box", labelBn: "গিফট বক্স", image: "/images/mall/cat_combo_gifts.webp", href: "/combos" },
     ],
   },
   {
@@ -434,32 +452,63 @@ const QUAD_ROW_2: QuadCardConfig[] = [
     titleBn: "কিডস, মোবাইল ও অন্যান্য",
     href: "/category/kids",
     items: [
-      { labelEn: "Smartphones", labelBn: "স্মার্টফোন", image: "/images/mall/cat_m_smartphone.jpg", href: "/category/mobile" },
-      { labelEn: "TWS & Audio", labelBn: "টিডব্লিউএস", image: "/images/mall/cat_m_tws.jpg", href: "/category/mobile" },
-      { labelEn: "Toys & Kids", labelBn: "খেলনা", image: "/images/mall/cat_k_toys.webp", href: "/category/kids" },
-      { labelEn: "Gifts & Decor", labelBn: "গিফটস", image: "/images/mall/cat_g_box.webp", href: "/category/gifts" },
+      { catSlug: "m_smartphone", labelEn: "Smartphones", labelBn: "স্মার্টফোন", image: "/images/mall/cat_m_smartphone.jpg", href: "/category/mobile" },
+      { catSlug: "m_tws", labelEn: "TWS & Audio", labelBn: "টিডব্লিউএস", image: "/images/mall/cat_m_tws.jpg", href: "/category/mobile" },
+      { catSlug: "k_toys", labelEn: "Toys & Kids", labelBn: "খেলনা", image: "/images/mall/cat_k_toys.webp", href: "/category/kids" },
+      { catSlug: "g_box", labelEn: "Gifts & Decor", labelBn: "গিফটস", image: "/images/mall/cat_g_box.webp", href: "/category/gifts" },
     ],
   },
 ];
 
-// Ultra-Lightweight 5-Slide Hero Card (Only 1 Active <img> in DOM — Billion-User Scale)
+function desktopPromoHref(linkType: string | null, linkValue: string | null): string {
+  const val = (linkValue ?? "").trim();
+  switch (linkType) {
+    case "open_product": return val ? `/product/${val}` : "/deals";
+    case "open_vendor": return val ? `/shop/${val}` : "/shop";
+    case "open_category": return `/category/${val || "all"}`;
+    case "open_product_list": return val === "combo" ? "/combos" : val === "flash" ? "/flash-deals" : "/deals";
+    case "open_tab": return val && val !== "all" ? `/category/${val}` : "/";
+    case "open_url": return val.startsWith("/") || val.startsWith("https://") ? val : "/deals";
+    default: return "/deals";
+  }
+}
+
+function DesktopCountdown({ targetMs }: { targetMs: number | null }) {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  if (!targetMs || now === null) return null;
+  const diff = Math.max(0, Math.floor((targetMs - now) / 1000));
+  if (diff <= 0) return null;
+  const d = Math.floor(diff / 86400);
+  const h = Math.floor((diff % 86400) / 3600);
+  const m = Math.floor((diff % 3600) / 60);
+  const s = diff % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return <span className="font-mono font-bold">{d > 0 ? `${d}d ` : ""}{pad(h)}:{pad(m)}:{pad(s)}</span>;
+}
+
+// Amazon-style Horizontal Sliding Hero Card (uses live Admin banners & category images first!)
 const HeroSlideCard = memo(function HeroSlideCard({
   card,
+  slides,
   cardIndex,
   globalTick,
   lang,
 }: {
   card: Extract<HeroCard, { type: "slides" }>;
+  slides: string[];
   cardIndex: number;
   globalTick: number;
   lang: string;
 }) {
   const [manualOffset, setManualOffset] = useState<number | null>(null);
-  const total = card.slides.length;
-  // Staggered offset so cards don't all swap on the same frame
+  const total = Math.max(1, slides.length);
   const autoIdx = (globalTick + cardIndex) % total;
   const activeIdx = manualOffset !== null ? manualOffset % total : autoIdx;
-  const activeSrc = card.slides[activeIdx] ?? card.slides[0];
 
   const step = (delta: number, e: React.MouseEvent) => {
     e.preventDefault();
@@ -473,7 +522,7 @@ const HeroSlideCard = memo(function HeroSlideCard({
       onMouseLeave={() => {
         if (manualOffset !== null) setManualOffset(null);
       }}
-      className={`group relative flex h-[375px] w-[calc((100vw-88px)/5.15)] min-w-[245px] shrink-0 flex-col justify-between overflow-hidden rounded-lg p-4 shadow-sm ${card.bg} ${card.textColor}`}
+      className={`group relative flex h-[375px] w-[calc((100vw-88px)/5.15)] min-w-[245px] shrink-0 flex-col justify-between overflow-hidden rounded-lg p-4 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-300 ${card.bg} ${card.textColor}`}
     >
       <div className="relative z-10">
         <div className="text-[12px] font-medium opacity-90">
@@ -485,51 +534,63 @@ const HeroSlideCard = memo(function HeroSlideCard({
       </div>
 
       <div className="relative mt-3 flex-1 w-full overflow-hidden rounded-md bg-white/15 backdrop-blur-[1px]">
-        <LazyWebPImage
-          src={activeSrc} fallbackEmoji=""
-          alt={card.titleEn}
-          fill
-          priority={cardIndex < 5 && activeIdx === 0}
-          sizes="280px"
-          className="object-contain p-0.5 transition-transform duration-300 group-hover:scale-[1.03]"
-        />
-
-        {/* Hover Mini Controls for 5 Slides */}
-        <button
-          type="button"
-          aria-label="Previous slide"
-          onClick={(e) => step(-1, e)}
-          className="absolute left-1.5 top-1/2 z-10 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 hover:bg-black/75 transition"
+        {/* Smooth GPU-Accelerated Horizontal Slide Track */}
+        <div
+          className="flex h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{ transform: `translate3d(-${activeIdx * 100}%, 0, 0)` }}
         >
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          aria-label="Next slide"
-          onClick={(e) => step(1, e)}
-          className="absolute right-1.5 top-1/2 z-10 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 hover:bg-black/75 transition"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
-
-        {/* 5-Dot Indicator Bar */}
-        <div className="absolute bottom-2 left-1/2 z-10 -translate-x-1/2 flex items-center gap-1 rounded-full bg-black/45 px-2 py-1 backdrop-blur-[2px]">
-          {card.slides.map((_, idx) => (
-            <button
-              key={idx}
-              type="button"
-              aria-label={`Slide ${idx + 1}`}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setManualOffset(idx);
-              }}
-              className={`h-1.5 rounded-full transition-all ${
-                activeIdx === idx ? "w-3.5 bg-white" : "w-1.5 bg-white/55 hover:bg-white/85"
-              }`}
-            />
+          {slides.map((src, idx) => (
+            <div key={`${card.id}_s_${idx}`} className="relative h-full w-full shrink-0">
+              <LazyWebPImage
+                src={src}
+                fallbackEmoji=""
+                alt={card.titleEn}
+                fill
+                priority={cardIndex < 5 && idx === 0}
+                sizes="280px"
+                className="object-contain p-0.5 transition-transform duration-500 group-hover:scale-[1.04]"
+              />
+            </div>
           ))}
         </div>
+
+        {total > 1 && (
+          <>
+            <button
+              type="button"
+              aria-label="Previous slide"
+              onClick={(e) => step(-1, e)}
+              className="absolute left-1.5 top-1/2 z-10 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 hover:bg-black/75 transition"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next slide"
+              onClick={(e) => step(1, e)}
+              className="absolute right-1.5 top-1/2 z-10 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 hover:bg-black/75 transition"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+            <div className="absolute bottom-2 left-1/2 z-10 -translate-x-1/2 flex items-center gap-1 rounded-full bg-black/45 px-2 py-1 backdrop-blur-[2px]">
+              {slides.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  aria-label={`Slide ${idx + 1}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setManualOffset(idx);
+                  }}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    activeIdx === idx ? "w-4 bg-white" : "w-1.5 bg-white/55 hover:bg-white/85"
+                  }`}
+                />
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </Link>
   );
@@ -542,6 +603,7 @@ const AmazonColoredRail = memo(function AmazonColoredRail({
   leadImage,
   leadLabel,
   products,
+  countdownMs,
 }: {
   title: string;
   href: string;
@@ -549,6 +611,7 @@ const AmazonColoredRail = memo(function AmazonColoredRail({
   leadImage: string;
   leadLabel: string;
   products: MallProduct[];
+  countdownMs?: number | null;
 }) {
   const railRef = useRef<HTMLDivElement>(null);
 
@@ -561,13 +624,21 @@ const AmazonColoredRail = memo(function AmazonColoredRail({
   return (
     <section className={`relative rounded-md p-3.5 shadow-sm ${bgClass}`}>
       <div className="mb-2.5 flex items-center justify-between">
-        <Link
-          href={href}
-          className="group inline-flex items-center gap-1 text-[19px] font-extrabold text-gray-950 hover:underline"
-        >
-          <span>{title}</span>
-          <ChevronRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5" />
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link
+            href={href}
+            className="group inline-flex items-center gap-1 text-[19px] font-extrabold text-gray-950 hover:underline"
+          >
+            <span>{title}</span>
+            <ChevronRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+          {countdownMs && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-zinc-900 px-3 py-1 text-xs text-amber-300">
+              <Zap className="h-3.5 w-3.5 fill-amber-300" />
+              <DesktopCountdown targetMs={countdownMs} />
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="relative group/rail">
@@ -661,8 +732,10 @@ const AmazonColoredRail = memo(function AmazonColoredRail({
 
 const AmazonQuadRow = memo(function AmazonQuadRow({
   cards,
+  categoryImages,
 }: {
   cards: QuadCardConfig[];
+  categoryImages: Record<string, string>;
 }) {
   const { lang } = useTranslation();
 
@@ -681,63 +754,35 @@ const AmazonQuadRow = memo(function AmazonQuadRow({
             <ChevronRight className="h-5 w-5 shrink-0 text-gray-600 mt-0.5" />
           </Link>
           <div className="grid grid-cols-2 gap-2.5 flex-1">
-            {card.items.map((item) => (
-              <Link
-                key={item.labelEn}
-                href={item.href}
-                className="group flex flex-col"
-              >
-                <div className="relative aspect-[1.08] w-full overflow-hidden rounded bg-gray-100">
-                  <LazyWebPImage
-                    src={item.image}
-                    alt={item.labelEn}
-                    fill
-                    sizes="200px"
-                    className="object-contain p-0.5 transition-transform duration-300 group-hover:scale-[1.03]"
-                  />
-                </div>
-                <span className="mt-1.5 text-xs font-semibold text-gray-800 group-hover:text-brand-red truncate">
-                  {lang === "bn" ? item.labelBn : item.labelEn}
-                </span>
-              </Link>
-            ))}
+            {card.items.map((item) => {
+              const src = categoryImages[item.catSlug] ?? item.image;
+              return (
+                <Link
+                  key={item.labelEn}
+                  href={item.href}
+                  className="group flex flex-col"
+                >
+                  <div className="relative aspect-[1.08] w-full overflow-hidden rounded bg-gray-100">
+                    <LazyWebPImage
+                      src={src}
+                      alt={item.labelEn}
+                      fill
+                      sizes="200px"
+                      className="object-contain p-0.5 transition-transform duration-300 group-hover:scale-[1.05]"
+                    />
+                  </div>
+                  <span className="mt-1.5 text-xs font-semibold text-gray-800 group-hover:text-brand-red truncate">
+                    {lang === "bn" ? item.labelBn : item.labelEn}
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </div>
       ))}
     </section>
   );
 });
-
-function desktopPromoHref(linkType: string | null, linkValue: string | null): string {
-  const val = (linkValue ?? "").trim();
-  switch (linkType) {
-    case "open_product": return val ? `/product/${val}` : "/deals";
-    case "open_vendor": return val ? `/shop/${val}` : "/shop";
-    case "open_category": return `/category/${val || "all"}`;
-    case "open_product_list": return val === "combo" ? "/combos" : val === "flash" ? "/flash-deals" : "/deals";
-    case "open_tab": return val && val !== "all" ? `/category/${val}` : "/";
-    case "open_url": return val.startsWith("/") || val.startsWith("https://") ? val : "/deals";
-    default: return "/deals";
-  }
-}
-
-function DesktopCountdown({ targetMs }: { targetMs: number | null }) {
-  const [now, setNow] = useState<number | null>(null);
-  useEffect(() => {
-    setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
-  if (!targetMs || now === null) return null;
-  const diff = Math.max(0, Math.floor((targetMs - now) / 1000));
-  if (diff <= 0) return null;
-  const d = Math.floor(diff / 86400);
-  const h = Math.floor((diff % 86400) / 3600);
-  const m = Math.floor((diff % 3600) / 60);
-  const s = diff % 60;
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return <span className="font-mono font-bold">{d > 0 ? `${d}d ` : ""}{pad(h)}:{pad(m)}:{pad(s)}</span>;
-}
 
 export const AmazonDesktopHome = memo(function AmazonDesktopHome({
   tabs,
@@ -750,6 +795,10 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
   freeDeliveryThreshold = 0,
   promoTickerText = "",
   megaSale,
+  tabBanners = {},
+  allHeroBanners = [],
+  categoryImages = {},
+  rootCategories = [],
 }: {
   tabs: MallTab[];
   products: MallProduct[];
@@ -761,17 +810,69 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
   freeDeliveryThreshold?: number;
   promoTickerText?: string;
   megaSale?: MegaSaleConfig;
+  tabBanners?: Record<string, string[]>;
+  allHeroBanners?: HeroBannerSlide[];
+  categoryImages?: Record<string, string>;
+  rootCategories?: RootCategoryItem[];
 }) {
   const { lang, label, t, pick } = useTranslation();
   const heroRef = useRef<HTMLDivElement>(null);
 
-  // Single shared ticker across the entire shelf (zero extra timer overhead, pauses when hidden/hovered)
   const [heroTick, setHeroTick] = useState(0);
   const [shelfPaused, setShelfPaused] = useState(false);
+  const [noonIdx, setNoonIdx] = useState(0);
+  const [noonPaused, setNoonPaused] = useState(false);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
-  const flashEndMs = flashSale?.endsAt ? new Date(flashSale.endsAt).getTime() : null;
-  const comboProducts = products.filter((p) => p.isCombo);
-  const copyCoupon = (code: string) => { navigator.clipboard?.writeText(code).catch(() => {}); setCopiedCode(code); setTimeout(() => setCopiedCode(null), 1600); };
+
+  // Build Noon-style top spotlight slides from Admin promo_banners + allHeroBanners (fallback to banner_all_1..5)
+  const noonSlides = useMemo(() => {
+    const list: Array<{
+      id: string;
+      imageUrl: string;
+      title: string | null;
+      href: string;
+      countdownMs: number | null;
+      countdownLabel: string | null;
+    }> = [];
+
+    for (const pb of promoBanners) {
+      if (pb.image_url) {
+        list.push({
+          id: `pb_${pb.id}`,
+          imageUrl: pb.image_url,
+          title: pb.title,
+          href: desktopPromoHref(pb.link_type, pb.link_value),
+          countdownMs: pb.countdown_to_ms,
+          countdownLabel: pb.countdown_label,
+        });
+      }
+    }
+    for (const hb of allHeroBanners) {
+      if (hb.imageUrl) {
+        list.push({
+          id: `hb_${hb.id}`,
+          imageUrl: hb.imageUrl,
+          title: hb.title,
+          href: desktopPromoHref(hb.actionType, hb.actionValue),
+          countdownMs: null,
+          countdownLabel: null,
+        });
+      }
+    }
+    if (list.length === 0) {
+      [1, 2, 3, 4, 5].forEach((n) => {
+        list.push({
+          id: `def_noon_${n}`,
+          imageUrl: `/images/mall/banner_all_${n}.webp`,
+          title: null,
+          href: "/deals",
+          countdownMs: null,
+          countdownLabel: null,
+        });
+      });
+    }
+    return list;
+  }, [promoBanners, allHeroBanners]);
 
   useEffect(() => {
     if (shelfPaused) return;
@@ -782,29 +883,259 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
     return () => window.clearInterval(id);
   }, [shelfPaused]);
 
+  useEffect(() => {
+    if (noonPaused || noonSlides.length <= 1) return;
+    const id = window.setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      setNoonIdx((prev) => (prev + 1) % noonSlides.length);
+    }, 4200);
+    return () => window.clearInterval(id);
+  }, [noonPaused, noonSlides.length]);
+
   const scrollHero = (dir: number) => {
     heroRef.current?.scrollBy({ left: dir * 640, behavior: "smooth" });
   };
 
+  const copyCoupon = (code: string) => {
+    navigator.clipboard?.writeText(code).catch(() => {});
+    setCopiedCode(code);
+    setTimeout(() => setCopiedCode(null), 1600);
+  };
+
+  // Resolve live Admin banner / category images for each Amazon Hero Card
+  const getSlidesForCard = (card: Extract<HeroCard, { type: "slides" }>): string[] => {
+    const liveBanners = tabBanners[card.tabKey] ?? [];
+    const liveCatImg = categoryImages[card.id];
+    if (liveBanners.length > 0) {
+      const merged = [...liveBanners];
+      if (liveCatImg && liveCatImg.startsWith("http") && !merged.includes(liveCatImg)) {
+        merged.push(liveCatImg);
+      }
+      return merged;
+    }
+    if (liveCatImg && liveCatImg.startsWith("http")) {
+      return [liveCatImg, ...card.slides.slice(0, 4)];
+    }
+    return card.slides;
+  };
+
   const dealProducts =
     flashSale && flashSale.products.length > 0 ? flashSale.products : products;
+  const flashEndMs = flashSale?.endsAt ? new Date(flashSale.endsAt).getTime() : null;
+  const comboProducts = products.filter((p) => p.isCombo);
   const herProducts = [...products].reverse();
   const techProducts = products.slice(2).concat(products.slice(0, 2));
   const himProducts = products.slice(4).concat(products.slice(0, 4));
+  const activeNoonSlide = noonIdx % Math.max(1, noonSlides.length);
 
   return (
     <div className="hidden lg:block bg-[#E3E6E6] pb-8 w-full">
+      {/* Free Delivery & Promo Ticker Bar */}
       {(freeDeliveryThreshold > 0 || promoTickerText) && (
         <div className="bg-emerald-950 text-white px-5 py-1.5 flex items-center justify-between text-xs border-b border-emerald-900">
           <div className="flex items-center gap-2 font-semibold">
             <Truck className="h-4 w-4 text-amber-300" />
-            <span>{freeDeliveryThreshold > 0 ? pick(`FREE Delivery on Ekanno orders ${formatTaka(freeDeliveryThreshold)}+ across Bangladesh!`, `${formatTaka(freeDeliveryThreshold)}+ অর্ডারে সারা বাংলাদেশে ফ্রি ডেলিভারি!`) : promoTickerText}</span>
+            <span>
+              {freeDeliveryThreshold > 0
+                ? pick(
+                    `FREE Delivery on Ekanno orders ${formatTaka(freeDeliveryThreshold)}+ across Bangladesh!`,
+                    `${formatTaka(freeDeliveryThreshold)}+ অর্ডারে সারা বাংলাদেশে ফ্রি ডেলিভারি!`
+                  )
+                : promoTickerText}
+            </span>
           </div>
-          {promoTickerText && <span className="rounded-full bg-white/10 px-3 py-0.5 text-[11px] font-bold text-amber-300">{promoTickerText}</span>}
+          {promoTickerText && (
+            <span className="rounded-full bg-white/10 px-3 py-0.5 text-[11px] font-bold text-amber-300">
+              {promoTickerText}
+            </span>
+          )}
         </div>
       )}
+
       <div className="w-full px-3.5 pt-3 space-y-4">
-        {/* Exact Amazon 5.2-Card Hero Banner Shelf — 15 Categories + Deals, 5 Slides Each */}
+        {/* ───── NOON-STYLE SMOOTH SLIDING SPLIT HERO STAGE (LIVE ADMIN BANNERS) ───── */}
+        <section
+          className="grid grid-cols-12 gap-3"
+          onMouseEnter={() => setNoonPaused(true)}
+          onMouseLeave={() => setNoonPaused(false)}
+        >
+          {/* Left 8 Cols: Smooth Sliding Full Promo Carousel */}
+          <div className="col-span-8 relative h-[250px] xl:h-[280px] overflow-hidden rounded-xl bg-zinc-900 shadow-sm group">
+            <div
+              className="flex h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{ transform: `translate3d(-${activeNoonSlide * 100}%, 0, 0)` }}
+            >
+              {noonSlides.map((slide, idx) => {
+                const external = slide.href.startsWith("https://");
+                return (
+                  <Link
+                    key={slide.id}
+                    href={slide.href}
+                    target={external ? "_blank" : undefined}
+                    rel={external ? "noopener noreferrer" : undefined}
+                    className="relative h-full w-full shrink-0 block"
+                  >
+                    <LazyWebPImage
+                      src={slide.imageUrl}
+                      alt={slide.title || "Ekanno Promo"}
+                      fill
+                      priority={idx === 0}
+                      sizes="960px"
+                      className="object-cover"
+                    />
+                    {slide.countdownMs && (
+                      <div className="absolute top-3 right-3 rounded-full bg-black/80 px-3 py-1 text-xs text-amber-300 flex items-center gap-1.5 shadow">
+                        <span>{slide.countdownLabel || pick("Ends in", "শেষ হতে বাকি")}</span>
+                        <DesktopCountdown targetMs={slide.countdownMs} />
+                      </div>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+
+            {noonSlides.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Previous banner"
+                  onClick={() => setNoonIdx((activeNoonSlide - 1 + noonSlides.length) % noonSlides.length)}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-gray-900 shadow-lg opacity-0 group-hover:opacity-100 hover:bg-white transition cursor-pointer"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next banner"
+                  onClick={() => setNoonIdx((activeNoonSlide + 1) % noonSlides.length)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-gray-900 shadow-lg opacity-0 group-hover:opacity-100 hover:bg-white transition cursor-pointer"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1 backdrop-blur-sm">
+                  <button
+                    type="button"
+                    aria-label={noonPaused ? "Play" : "Pause"}
+                    onClick={() => setNoonPaused((p) => !p)}
+                    className="text-white/90 hover:text-white mr-1 cursor-pointer"
+                  >
+                    {noonPaused ? <Play className="h-3 w-3 fill-white" /> : <Pause className="h-3 w-3 fill-white" />}
+                  </button>
+                  {noonSlides.map((s, idx) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      aria-label={`Banner ${idx + 1}`}
+                      onClick={() => setNoonIdx(idx)}
+                      className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                        activeNoonSlide === idx ? "w-6 bg-amber-300" : "w-2 bg-white/60 hover:bg-white"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Right 4 Cols: Noon-style 2 Side Spotlight Tiles (Live Mega Sale + Free Delivery / Flash) */}
+          <div className="col-span-4 grid grid-cols-2 gap-3 h-[250px] xl:h-[280px]">
+            <Link
+              href="/deals"
+              className="group relative overflow-hidden rounded-xl bg-gradient-to-br from-indigo-950 via-purple-800 to-rose-600 p-4 text-white flex flex-col justify-between shadow-sm hover:shadow-md transition"
+            >
+              {megaSale?.heroImageUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={megaSale.heroImageUrl} alt={megaSale.heroTitle} className="absolute inset-0 h-full w-full object-cover opacity-35 transition-transform duration-500 group-hover:scale-105" />
+              )}
+              <div className="relative z-10">
+                <span className="inline-block rounded bg-amber-400 px-2 py-0.5 text-[10px] font-black text-gray-900">
+                  {megaSale?.heroBadge || pick("MEGA SALE", "মেগা সেল")}
+                </span>
+                <h3 className="mt-2 text-lg font-black leading-tight text-yellow-200">
+                  {megaSale?.heroTitle || pick("EKANNO", "একান্ন")}
+                </h3>
+                <p className="mt-1 text-xs text-white/90 line-clamp-2">
+                  {megaSale?.heroSubtitle || pick("Great Deals Nationwide", "সারা দেশে সেরা অফার")}
+                </p>
+              </div>
+              <div className="relative z-10 flex items-center justify-between">
+                <span className="text-xl font-black text-white">{megaSale?.heroDiscount || pick("HOT", "হট")}</span>
+                <span className="rounded-full bg-white px-3 py-1 text-[11px] font-extrabold text-gray-900 group-hover:bg-amber-300 transition">
+                  {pick("Shop ›", "কিনুন ›")}
+                </span>
+              </div>
+            </Link>
+
+            <Link
+              href={flashEndMs ? "/flash-deals" : "/wholesale"}
+              className="group relative overflow-hidden rounded-xl bg-gradient-to-br from-[#065F46] to-[#047857] p-4 text-white flex flex-col justify-between shadow-sm hover:shadow-md transition"
+            >
+              <div>
+                <span className="inline-flex items-center gap-1 rounded bg-white/20 px-2 py-0.5 text-[10px] font-extrabold text-amber-200">
+                  <Truck className="h-3 w-3" />
+                  {freeDeliveryThreshold > 0
+                    ? pick("FREE SHIPPING", "ফ্রি ডেলিভারি")
+                    : pick("EXPRESS COD", "দ্রুত ডেলিভারি")}
+                </span>
+                <h3 className="mt-2 text-base font-black leading-snug">
+                  {freeDeliveryThreshold > 0
+                    ? pick(`Free on ${formatTaka(freeDeliveryThreshold)}+`, `${formatTaka(freeDeliveryThreshold)}+ অর্ডারে ফ্রি`)
+                    : pick("Factory Wholesale & Flash", "পাইকারি ও ফ্ল্যাশ সেল")}
+                </h3>
+                <p className="mt-1 text-[11px] text-emerald-100">
+                  {pick("All 64 Districts COD", "সারা ৬৪ জেলায় ক্যাশ অন ডেলিভারি")}
+                </p>
+              </div>
+              <div className="flex items-center justify-between">
+                {flashEndMs ? (
+                  <span className="rounded bg-black/40 px-2 py-1 text-[11px] text-amber-300">
+                    <DesktopCountdown targetMs={flashEndMs} />
+                  </span>
+                ) : (
+                  <span className="text-xs font-bold text-amber-300">{pick("Direct Rate", "সরাসরি দাম")}</span>
+                )}
+                <span className="rounded-full bg-amber-400 px-3 py-1 text-[11px] font-extrabold text-gray-900">
+                  {pick("Explore ›", "দেখুন ›")}
+                </span>
+              </div>
+            </Link>
+          </div>
+        </section>
+
+        {/* ───── NOON-STYLE LIVE ROOT CATEGORIES STRIP (Synced live with Admin mall_categories.image_url) ───── */}
+        {rootCategories.length > 0 && (
+          <section className="rounded-xl bg-white p-3 shadow-sm">
+            <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+              {rootCategories.map((cat) => {
+                const img = categoryImages[cat.slug] ?? cat.imageUrl ?? `/images/mall/cat_${cat.slug}.webp`;
+                return (
+                  <Link
+                    key={cat.slug}
+                    href={`/category/${cat.slug}`}
+                    className="group flex w-[84px] shrink-0 flex-col items-center text-center transition-transform duration-300 hover:-translate-y-1"
+                  >
+                    <div className="relative h-16 w-16 overflow-hidden rounded-full border-2 border-emerald-100 bg-gray-50 shadow-sm group-hover:border-brand-red transition">
+                      <LazyWebPImage
+                        src={img}
+                        fallbackKey={`cat_${cat.slug}`}
+                        alt={cat.nameEn}
+                        fill
+                        sizes="72px"
+                        fallbackEmoji={cat.emoji ?? "🛍️"}
+                        className="object-cover transition-transform duration-300 group-hover:scale-110"
+                      />
+                    </div>
+                    <span className="mt-1.5 line-clamp-1 text-[11px] font-bold text-gray-800 group-hover:text-brand-red">
+                      {lang === "bn" && cat.nameBn ? cat.nameBn : cat.nameEn}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* ───── AMAZON-STYLE 5-CARD SMOOTH SLIDING HERO SHELF (Synced with Admin Banners) ───── */}
         <section
           className="relative group/hero"
           onMouseEnter={() => setShelfPaused(true)}
@@ -814,7 +1145,7 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
             type="button"
             onClick={() => scrollHero(-1)}
             aria-label="Previous categories"
-            className="absolute left-0 top-1/2 z-20 -translate-y-1/2 flex h-20 w-10 items-center justify-center rounded-r-md bg-white/95 text-gray-800 shadow-lg opacity-0 group-hover/hero:opacity-100 hover:bg-white transition"
+            className="absolute left-0 top-1/2 z-20 -translate-y-1/2 flex h-20 w-10 items-center justify-center rounded-r-md bg-white/95 text-gray-800 shadow-lg opacity-0 group-hover/hero:opacity-100 hover:bg-white transition cursor-pointer"
           >
             <ChevronLeft className="h-7 w-7" />
           </button>
@@ -827,7 +1158,7 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
               card.type === "quad" ? (
                 <div
                   key={card.id}
-                  className={`flex h-[375px] w-[calc((100vw-88px)/5.15)] min-w-[245px] shrink-0 flex-col justify-between rounded-lg p-4 shadow-sm ${card.bg} ${card.textColor}`}
+                  className={`flex h-[375px] w-[calc((100vw-88px)/5.15)] min-w-[245px] shrink-0 flex-col justify-between rounded-lg p-4 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-300 ${card.bg} ${card.textColor}`}
                 >
                   <Link
                     href={card.href}
@@ -840,10 +1171,10 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
                       <Link
                         key={m.label}
                         href={m.href}
-                        className="relative aspect-square overflow-hidden rounded-md bg-white p-1 shadow-sm hover:scale-[1.03] transition"
+                        className="relative aspect-square overflow-hidden rounded-md bg-white p-1 shadow-sm hover:scale-[1.04] transition"
                       >
                         <LazyWebPImage
-                          src={m.image}
+                          src={categoryImages[m.catSlug] ?? m.image}
                           alt={m.label}
                           fill
                           priority={cardIndex < 5}
@@ -858,6 +1189,7 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
                 <HeroSlideCard
                   key={card.id}
                   card={card}
+                  slides={getSlidesForCard(card)}
                   cardIndex={cardIndex}
                   globalTick={heroTick}
                   lang={lang}
@@ -870,12 +1202,13 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
             type="button"
             onClick={() => scrollHero(1)}
             aria-label="Next categories"
-            className="absolute right-0 top-1/2 z-20 -translate-y-1/2 flex h-20 w-10 items-center justify-center rounded-l-md bg-white/95 text-gray-800 shadow-lg hover:bg-white transition"
+            className="absolute right-0 top-1/2 z-20 -translate-y-1/2 flex h-20 w-10 items-center justify-center rounded-l-md bg-white/95 text-gray-800 shadow-lg opacity-0 group-hover/hero:opacity-100 hover:bg-white transition cursor-pointer"
           >
             <ChevronRight className="h-7 w-7" />
           </button>
         </section>
 
+        {/* Mall Quick Hub Strip */}
         <section className="grid grid-cols-8 gap-2.5">
           {[
             { href: "/deals", icon: "🔥", title: pick("Mega Sale", "মেগা সেল"), sub: megaSale?.heroDiscount || pick("Hot Deals", "সেরা অফার"), cls: "from-[#881337] to-[#4C0519] text-white" },
@@ -887,7 +1220,7 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
             { href: "/shop", icon: "🏪", title: pick("Official Stores", "অফিসিয়াল শপ"), sub: pick("Verified", "ভেরিফাইড"), cls: "from-[#0F766E] to-[#134E4A] text-white" },
             { href: "/account/coupons", icon: "🎟️", title: pick("Coupons", "কুপন"), sub: pick("Collect Now", "সংগ্রহ করুন"), cls: "from-[#B45309] to-[#451A03] text-white" },
           ].map((hub) => (
-            <Link key={hub.href} href={hub.href} className={`rounded-lg bg-gradient-to-br ${hub.cls} p-3 shadow-sm hover:opacity-95 transition flex flex-col justify-between`}>
+            <Link key={hub.href} href={hub.href} className={`rounded-lg bg-gradient-to-br ${hub.cls} p-3 shadow-sm hover:-translate-y-0.5 hover:opacity-95 transition-all flex flex-col justify-between`}>
               <div className="text-xl">{hub.icon}</div>
               <div className="mt-1.5">
                 <div className="text-xs font-extrabold leading-tight truncate">{hub.title}</div>
@@ -897,27 +1230,7 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
           ))}
         </section>
 
-        {promoBanners.length > 0 && (
-          <section className="grid grid-cols-2 xl:grid-cols-3 gap-3.5">
-            {promoBanners.slice(0, 3).map((pb) => {
-              const href = desktopPromoHref(pb.link_type, pb.link_value);
-              const external = href.startsWith("https://");
-              return (
-                <Link key={pb.id} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} className="group relative h-36 overflow-hidden rounded-lg bg-zinc-900 shadow-sm border border-gray-200">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={pb.image_url} alt={pb.title ?? "Promo"} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
-                  {pb.countdown_to_ms && (
-                    <div className="absolute top-2.5 right-2.5 rounded-full bg-black/80 px-3 py-1 text-xs text-amber-300 flex items-center gap-1.5">
-                      <span>{pb.countdown_label || pick("Ends in", "শেষ হতে বাকি")}</span>
-                      <DesktopCountdown targetMs={pb.countdown_to_ms} />
-                    </div>
-                  )}
-                </Link>
-              );
-            })}
-          </section>
-        )}
-
+        {/* Live Claimable Coupon Strip */}
         {coupons.length > 0 && (
           <section className="rounded-md bg-white p-3.5 shadow-sm">
             <div className="mb-2.5 flex items-center justify-between">
@@ -948,62 +1261,17 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
           </section>
         )}
 
-        {flashEndMs && (
-          <div className="flex items-center justify-between rounded-md bg-gradient-to-r from-[#880E4F] to-[#C2185B] px-4 py-2.5 text-white shadow-sm">
-            <div className="flex items-center gap-2 font-extrabold text-sm">
-              <Zap className="h-4 w-4 fill-amber-300 text-amber-300" />
-              <span>{flashSale?.title || pick("Flash Deals Live Now", "ফ্ল্যাশ ডিলস চলছে")}</span>
-            </div>
-            <div className="flex items-center gap-3 text-xs">
-              <span className="rounded-full bg-black/40 px-3 py-1 text-amber-300"><DesktopCountdown targetMs={flashEndMs} /></span>
-              <Link href="/flash-deals" className="rounded-full bg-white px-3 py-1 font-bold text-gray-900">{pick("Shop Flash Deals ›", "ফ্ল্যাশ ডিল দেখুন ›")}</Link>
-            </div>
-          </div>
-        )}
-
         <AmazonColoredRail
-          title={
-            flashSale?.title
-              ? flashSale.title
-              : pick("Hot Deals & Finds", "হট ডিল ও সেরা অফার")
-          }
-          href="/deals"
+          title={flashSale?.title ? flashSale.title : pick("Hot Deals & Finds", "হট ডিল ও সেরা অফার")}
+          href={flashSale ? "/flash-deals" : "/deals"}
           bgClass="bg-[#56B194]"
           leadImage="/images/mall/flash_deals.webp"
           leadLabel={megaSale?.heroDiscount ? `${megaSale.heroTitle} • ${megaSale.heroDiscount}` : pick("Flash & Hot Deals", "ফ্ল্যাশ ও হট ডিল")}
           products={dealProducts}
+          countdownMs={flashEndMs}
         />
 
-        <AmazonQuadRow cards={QUAD_ROW_1} />
-
-        <AmazonColoredRail
-          title={pick("Our Top 100+ Picks for Her", "মেয়েদের জন্য সেরা ১০০+ কালেকশন")}
-          href="/category/woman"
-          bgClass="bg-[#F472B6]"
-          leadImage="/images/mall/banner_woman_2.webp"
-          leadLabel={pick("Woman Fashion & Saree", "ওমেন ফ্যাশন ও শাড়ি")}
-          products={herProducts}
-        />
-
-        <AmazonColoredRail
-          title={pick("Top Electronics & Smart Gadgets", "সেরা ইলেকট্রনিক্স ও স্মার্ট গ্যাজেট")}
-          href="/category/electronics"
-          bgClass="bg-[#489A80]"
-          leadImage="/images/mall/banner_electronics_1.webp"
-          leadLabel={pick("Smart Tech Deals", "স্মার্ট টেক ডিলস")}
-          products={techProducts}
-        />
-
-        <AmazonQuadRow cards={QUAD_ROW_2} />
-
-        <AmazonColoredRail
-          title={pick("Our Top 100+ Picks for Him", "ছেলেদের জন্য সেরা ১০০+ কালেকশন")}
-          href="/category/man"
-          bgClass="bg-[#5BB398]"
-          leadImage="/images/mall/banner_man_1.webp"
-          leadLabel={pick("Men's Panjabi & Shirts", "পাঞ্জাবি, শার্ট ও টি-শার্ট")}
-          products={himProducts}
-        />
+        <AmazonQuadRow cards={QUAD_ROW_1} categoryImages={categoryImages} />
 
         {wholesale.length > 0 && (
           <section className="rounded-md bg-[#065F46] p-4 text-white shadow-sm">
@@ -1041,6 +1309,35 @@ export const AmazonDesktopHome = memo(function AmazonDesktopHome({
             products={comboProducts}
           />
         )}
+
+        <AmazonColoredRail
+          title={pick("Our Top 100+ Picks for Her", "মেয়েদের জন্য সেরা ১০০+ কালেকশন")}
+          href="/category/woman"
+          bgClass="bg-[#F472B6]"
+          leadImage={categoryImages.woman ?? "/images/mall/banner_woman_2.webp"}
+          leadLabel={pick("Woman Fashion & Saree", "ওমেন ফ্যাশন ও শাড়ি")}
+          products={herProducts}
+        />
+
+        <AmazonColoredRail
+          title={pick("Top Electronics & Smart Gadgets", "সেরা ইলেকট্রনিক্স ও স্মার্ট গ্যাজেট")}
+          href="/category/electronics"
+          bgClass="bg-[#489A80]"
+          leadImage={categoryImages.electronics ?? "/images/mall/banner_electronics_1.webp"}
+          leadLabel={pick("Smart Tech Deals", "স্মার্ট টেক ডিলস")}
+          products={techProducts}
+        />
+
+        <AmazonQuadRow cards={QUAD_ROW_2} categoryImages={categoryImages} />
+
+        <AmazonColoredRail
+          title={pick("Our Top 100+ Picks for Him", "ছেলেদের জন্য সেরা ১০০+ কালেকশন")}
+          href="/category/man"
+          bgClass="bg-[#5BB398]"
+          leadImage={categoryImages.man ?? "/images/mall/banner_man_1.webp"}
+          leadLabel={pick("Men's Panjabi & Shirts", "পাঞ্জাবি, শার্ট ও টি-শার্ট")}
+          products={himProducts}
+        />
 
         {shops.length > 0 && (
           <section className="rounded-md bg-white p-4 shadow-sm">

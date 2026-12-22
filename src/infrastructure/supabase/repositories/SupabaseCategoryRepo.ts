@@ -21,7 +21,7 @@ export class SupabaseCategoryRepo implements CategoryPort {
 
     if (error || !data) return [];
     const mapped = data.map(mapCategoryNodeDto);
-    setCached("mall_categories_all", mapped, 5 * 60_000);
+    setCached("mall_categories_all", mapped, 5_000);
     return mapped;
   }
 

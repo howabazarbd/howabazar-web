@@ -9,7 +9,7 @@ import type { MallSection } from "@/core/domain/mall/HomeSection";
 import type { MallProduct } from "@/core/domain/mall/Product";
 import type { Vendor } from "@/core/domain/mall/Vendor";
 import type { HomeCoupon, HomeWholesaleItem } from "./AppMallSections";
-import type { MegaSaleConfig, PromoBannerItem } from "@/core/config/mallRemote";
+import type { HeroBannerSlide, MegaSaleConfig, PromoBannerItem, RootCategoryItem } from "@/core/config/mallRemote";
 import { MobileMallHeader } from "@/components/layout/MobileMallHeader";
 const AmazonDesktopHome = dynamic(() =>
   import("./AmazonDesktopHome").then((m) => m.AmazonDesktopHome)
@@ -69,6 +69,10 @@ export function MallHomeView({
   freeDeliveryThreshold = 0,
   promoTickerText = "",
   megaSale,
+  tabBanners = {},
+  allHeroBanners = [],
+  categoryImages = {},
+  rootCategories = [],
 }: {
   tabs: MallTab[];
   sections: MallSection[];
@@ -81,6 +85,10 @@ export function MallHomeView({
   freeDeliveryThreshold?: number;
   promoTickerText?: string;
   megaSale?: MegaSaleConfig;
+  tabBanners?: Record<string, string[]>;
+  allHeroBanners?: HeroBannerSlide[];
+  categoryImages?: Record<string, string>;
+  rootCategories?: RootCategoryItem[];
 }) {
   const { lang, t, pick } = useTranslation();
   const [selectedTab, setSelectedTab] = useState("all");
@@ -99,8 +107,28 @@ export function MallHomeView({
   const hotDealsSection = activeSections.find((s) => s.type === "hot_deals");
   const gridSection = activeSections.find((s) => s.type === "product_grid");
 
-  const banners = bannerSection?.banners ?? [];
-  const currentBanner = banners[bannerIdx % Math.max(1, banners.length)];
+  // Prefer live https banners uploaded in Admin for the active tab
+  const liveTabSlides = (tabBanners[selectedTab] ?? []).map((url, idx) => ({
+    id: `live_${selectedTab}_${idx}`,
+    imageUrl: url,
+    title: null,
+    actionType: "open_category",
+    actionValue: selectedTab,
+  }));
+  const sectionBanners = bannerSection?.banners ?? [];
+  const banners =
+    liveTabSlides.length > 0
+      ? liveTabSlides
+      : sectionBanners.length > 0
+      ? sectionBanners
+      : [{ id: `fb_${selectedTab}`, imageUrl: `drawable:banner_${selectedTab}_1`, title: null, actionType: null, actionValue: null }];
+
+  // Override category circles with live Admin mall_categories.image_url if available
+  const resolvedCategories = (catSection?.categories ?? []).map((c) => {
+    const liveUrl = categoryImages[c.categoryKey] ?? categoryImages[c.id];
+    return liveUrl ? { ...c, imageUrl: liveUrl } : c;
+  });
+
   const comboProducts = products.filter((p) => p.isCombo);
   const flashEndMs = flashSale?.endsAt ? new Date(flashSale.endsAt).getTime() : null;
 
@@ -158,9 +186,11 @@ export function MallHomeView({
       ? gridSection.products
       : products;
 
+  const activeMobileSlide = bannerIdx % Math.max(1, banners.length);
+
   return (
     <div className="min-h-screen bg-brand-bg">
-      {/* ───── MOBILE VIEW (Exact Android MallHomeScreen + Full Parity) ───── */}
+      {/* ───── MOBILE VIEW ───── */}
       <MobileMallHeader
         tabs={tabs}
         selectedSlug={selectedTab}
@@ -168,29 +198,36 @@ export function MallHomeView({
         overlay
       />
 
-      {/* Mobile 5-Slide Banner Carousel */}
+      {/* Smooth Horizontal Sliding Mobile Banner Carousel (Noon/Amazon Style) */}
       <div className="lg:hidden relative aspect-[1.45] w-full bg-[#7B1E2B] overflow-hidden">
-        <div key={currentBanner?.id ?? selectedTab} className="ek-banner absolute inset-0">
-          <LazyWebPImage
-            src={currentBanner?.imageUrl ?? `drawable:banner_${selectedTab}_1`}
-            fallbackKey={`banner_${selectedTab}_1`}
-            alt={pick("Ekanno Mall Banner", "একান্ন মল ব্যানার")}
-            fallbackEmoji=""
-            fill
-            priority
-            className="object-cover"
-          />
+        <div
+          className="flex h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{ transform: `translate3d(-${activeMobileSlide * 100}%, 0, 0)` }}
+        >
+          {banners.map((b, i) => (
+            <div key={b.id || i} className="relative h-full w-full shrink-0">
+              <LazyWebPImage
+                src={b.imageUrl ?? `drawable:banner_${selectedTab}_1`}
+                fallbackKey={`banner_${selectedTab}_1`}
+                alt={pick("Ekanno Mall Banner", "একান্ন মল ব্যানার")}
+                fallbackEmoji=""
+                fill
+                priority={i === 0}
+                className="object-cover"
+              />
+            </div>
+          ))}
         </div>
         {banners.length > 1 && (
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
             {banners.map((b, i) => (
               <button
-                key={b.id}
+                key={b.id || i}
                 type="button"
                 aria-label={`Slide ${i + 1}`}
                 onClick={() => setBannerIdx(i)}
-                className={`h-1.5 rounded-full transition-all ${
-                  i === bannerIdx % banners.length ? "w-4 bg-white" : "w-1.5 bg-white/50"
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  i === activeMobileSlide ? "w-5 bg-white" : "w-1.5 bg-white/50"
                 }`}
               />
             ))}
@@ -231,12 +268,7 @@ export function MallHomeView({
               className="w-20 shrink-0 overflow-hidden rounded bg-[#F5F4F7]"
             >
               <div className="relative h-[88px] w-full">
-                <LazyWebPImage
-                  src={item.imageUrl}
-                  alt={item.title ?? "Style"}
-                  fill
-                  className="object-cover"
-                />
+                <LazyWebPImage src={item.imageUrl} alt={item.title ?? "Style"} fill className="object-cover" />
               </div>
               <div className="flex h-[26px] items-center justify-center bg-[#2B2B2B] px-1 text-center text-[10px] font-semibold text-white truncate">
                 {item.title}
@@ -246,17 +278,14 @@ export function MallHomeView({
         </div>
       )}
 
-      {/* Mobile 5x3 Category / Subcategory Circles */}
-      {catSection && <CategoryCircleStrip categories={catSection.categories} />}
+      {/* Mobile 5x3 Category Circles (live Admin images) */}
+      {resolvedCategories.length > 0 && <CategoryCircleStrip categories={resolvedCategories} />}
 
       {/* Mobile 4 Feature Cards + Quick Row */}
       {selectedTab === "all" && (
         <div className="lg:hidden bg-white px-2.5 py-2 space-y-2">
           <div className="grid grid-cols-4 gap-1.5">
-            <Link
-              href="/deals"
-              className="ek-tile ek-card rounded-xl bg-gradient-to-b from-[#881337] to-[#1F0913] p-2 text-white flex flex-col justify-between min-h-[88px]"
-            >
+            <Link href="/deals" className="ek-tile ek-card rounded-xl bg-gradient-to-b from-[#881337] to-[#1F0913] p-2 text-white flex flex-col justify-between min-h-[88px]">
               <span className="text-[8px] font-extrabold text-rose-300">{megaSale?.heroBadge || pick("MEGA", "মেগা")}</span>
               <div>
                 <div className="text-[11px] font-extrabold leading-tight truncate">{pick("Big Sale", "বিগ সেল")}</div>
@@ -265,10 +294,7 @@ export function MallHomeView({
                 </div>
               </div>
             </Link>
-            <Link
-              href="/wholesale"
-              className="ek-tile ek-card rounded-xl bg-gradient-to-b from-[#065F46] to-[#041F18] p-2 text-white flex flex-col justify-between min-h-[88px]"
-            >
+            <Link href="/wholesale" className="ek-tile ek-card rounded-xl bg-gradient-to-b from-[#065F46] to-[#041F18] p-2 text-white flex flex-col justify-between min-h-[88px]">
               <span className="text-[8px] font-extrabold text-emerald-300">{pick("DIRECT", "সরাসরি")}</span>
               <div>
                 <div className="text-[11px] font-extrabold leading-tight truncate">{pick("Wholesale", "পাইকারি")}</div>
@@ -277,10 +303,7 @@ export function MallHomeView({
                 </div>
               </div>
             </Link>
-            <Link
-              href="/flash-deals"
-              className="ek-tile ek-card rounded-xl bg-gradient-to-b from-[#991B1B] to-[#18181B] p-2 text-white flex flex-col justify-between min-h-[88px]"
-            >
+            <Link href="/flash-deals" className="ek-tile ek-card rounded-xl bg-gradient-to-b from-[#991B1B] to-[#18181B] p-2 text-white flex flex-col justify-between min-h-[88px]">
               <span className="text-[8px] font-extrabold text-amber-300">{pick("FLASH", "ফ্ল্যাশ")}</span>
               <div>
                 <div className="text-[11px] font-extrabold leading-tight truncate">{pick("Flash Sale", "ফ্ল্যাশ")}</div>
@@ -289,10 +312,7 @@ export function MallHomeView({
                 </div>
               </div>
             </Link>
-            <Link
-              href="/top-rankings"
-              className="ek-tile ek-card rounded-xl bg-gradient-to-b from-[#312E81] to-[#0F172A] p-2 text-white flex flex-col justify-between min-h-[88px]"
-            >
+            <Link href="/top-rankings" className="ek-tile ek-card rounded-xl bg-gradient-to-b from-[#312E81] to-[#0F172A] p-2 text-white flex flex-col justify-between min-h-[88px]">
               <span className="text-[8px] font-extrabold text-violet-300">{pick("TOP", "সেরা")}</span>
               <div>
                 <div className="text-[11px] font-extrabold leading-tight truncate">{pick("Discover", "সেরা পণ্য")}</div>
@@ -328,13 +348,7 @@ export function MallHomeView({
               const href = promoActionHref(pb.link_type, pb.link_value);
               const external = href.startsWith("https://");
               return (
-                <Link
-                  key={pb.id}
-                  href={href}
-                  target={external ? "_blank" : undefined}
-                  rel={external ? "noopener noreferrer" : undefined}
-                  className="relative w-[84%] shrink-0 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm"
-                >
+                <Link key={pb.id} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} className="relative w-[84%] shrink-0 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
                   <div className="relative h-28 w-full bg-gray-900">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={pb.image_url} alt={pb.title ?? "Promo"} className="h-full w-full object-cover" />
@@ -357,20 +371,13 @@ export function MallHomeView({
         <div className="lg:hidden mx-2 my-1.5 rounded-xl bg-white p-2.5 shadow-sm">
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-xs font-extrabold text-gray-900">🎟️ {pick("Available Vouchers", "ফ্রি কুপন ও ভাউচার")}</span>
-            <Link href="/account/coupons" className="text-[11px] font-bold text-brand-red">
-              {t("seeAll")} ›
-            </Link>
+            <Link href="/account/coupons" className="text-[11px] font-bold text-brand-red">{t("seeAll")} ›</Link>
           </div>
           <div className="flex gap-2 overflow-x-auto no-scrollbar">
             {coupons.map((c) => {
               const isPct = c.type === "percent";
               return (
-                <button
-                  key={c.code}
-                  type="button"
-                  onClick={() => copyCoupon(c.code)}
-                  className="shrink-0 rounded-lg border border-dashed border-brand-red/60 bg-rose-50/70 px-2.5 py-1.5 text-left"
-                >
+                <button key={c.code} type="button" onClick={() => copyCoupon(c.code)} className="shrink-0 rounded-lg border border-dashed border-brand-red/60 bg-rose-50/70 px-2.5 py-1.5 text-left">
                   <div className="flex items-center gap-1.5 text-xs font-black text-brand-red">
                     <span>{isPct ? `${c.value}% ${pick("OFF", "ছাড়")}` : `${formatTaka(c.value)} ${pick("OFF", "ছাড়")}`}</span>
                     {copiedCode === c.code ? <Check className="h-3 w-3 text-emerald-700" /> : <Copy className="h-3 w-3 opacity-70" />}
@@ -396,9 +403,7 @@ export function MallHomeView({
                 </span>
               )}
             </div>
-            <Link href="/flash-deals" className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-gray-900">
-              {t("seeAll")} ›
-            </Link>
+            <Link href="/flash-deals" className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-gray-900">{t("seeAll")} ›</Link>
           </div>
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar p-2">
             {flashSale.products.slice(0, 8).map((p) => (
@@ -419,16 +424,9 @@ export function MallHomeView({
           <div className="flex items-center justify-between bg-gradient-to-r from-[#E8001C] to-[#FF6A3D] px-3 py-2.5 text-white">
             <div className="flex items-center gap-2">
               <span className="text-xl">🔥</span>
-              <span className="text-base font-extrabold">
-                {hotDealsSection.title || pick("Hot Deals", "হট ডিল")}
-              </span>
+              <span className="text-base font-extrabold">{hotDealsSection.title || pick("Hot Deals", "হট ডিল")}</span>
             </div>
-            <Link
-              href="/deals"
-              className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-brand-red"
-            >
-              {t("seeAll")} ›
-            </Link>
+            <Link href="/deals" className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-brand-red">{t("seeAll")} ›</Link>
           </div>
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar p-2">
             {hotDealsSection.products.slice(0, 8).map((p) => (
@@ -441,9 +439,7 @@ export function MallHomeView({
                     </span>
                   )}
                 </div>
-                <div className="mt-1 text-[11.5px] font-bold text-brand-red">
-                  {formatTaka(p.price)}
-                </div>
+                <div className="mt-1 text-[11.5px] font-bold text-brand-red">{formatTaka(p.price)}</div>
               </Link>
             ))}
           </div>
@@ -455,9 +451,7 @@ export function MallHomeView({
         <div className="lg:hidden mx-2 my-1.5 overflow-hidden rounded-2xl bg-white shadow-sm">
           <div className="flex items-center justify-between bg-gradient-to-r from-purple-700 to-indigo-700 px-3 py-2 text-white">
             <span className="text-sm font-extrabold">🎁 {pick("Super Combo Zone", "সুপার কম্বো জোন")}</span>
-            <Link href="/combos" className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-purple-800">
-              {t("seeAll")} ›
-            </Link>
+            <Link href="/combos" className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-purple-800">{t("seeAll")} ›</Link>
           </div>
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar p-2">
             {comboProducts.slice(0, 8).map((p) => (
@@ -478,9 +472,7 @@ export function MallHomeView({
         <div className="lg:hidden mx-2 my-1.5 overflow-hidden rounded-2xl bg-white shadow-sm">
           <div className="flex items-center justify-between bg-gradient-to-r from-[#065F46] to-[#047857] px-3 py-2 text-white">
             <span className="text-sm font-extrabold">🏭 {pick("Factory Wholesale", "ফ্যাক্টরি পাইকারি")}</span>
-            <Link href="/wholesale" className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
-              {t("seeAll")} ›
-            </Link>
+            <Link href="/wholesale" className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">{t("seeAll")} ›</Link>
           </div>
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar p-2">
             {wholesale.slice(0, 8).map((w) => (
@@ -532,6 +524,10 @@ export function MallHomeView({
           freeDeliveryThreshold={freeDeliveryThreshold}
           promoTickerText={promoTickerText}
           megaSale={megaSale}
+          tabBanners={tabBanners}
+          allHeroBanners={allHeroBanners}
+          categoryImages={categoryImages}
+          rootCategories={rootCategories}
         />
       </SafeBoundary>
 
