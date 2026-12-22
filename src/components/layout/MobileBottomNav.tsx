@@ -13,7 +13,7 @@ export function MobileBottomNav() {
     { href: "/", label: t("home"), icon: Home, match: (p: string) => p === "/" },
     { href: "/category/all", label: t("category"), icon: LayoutGrid, match: (p: string) => p.startsWith("/category") },
     { href: "/shop", label: t("shop"), icon: Store, match: (p: string) => p.startsWith("/shop") },
-    { href: "/trending", label: t("trending"), icon: Flame, match: (p: string) => p.startsWith("/trending") },
+    { href: "/deals", label: pick("Deals", "ডিলস"), icon: Flame, match: (p: string) => p.startsWith("/deals") || p.startsWith("/flash-deals") },
     { href: "/account", label: pick("Account", "অ্যাকাউন্ট"), icon: User, match: (p: string) => p.startsWith("/account") },
   ];
   return (

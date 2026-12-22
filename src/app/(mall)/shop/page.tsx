@@ -37,7 +37,7 @@ export default async function ShopsPage({
       <div className="min-h-screen bg-[#EAEDED] w-full">
         <MobileMallHeader overlay={false} />
 
-        <AppMallSections only="shops" shops={shops} />
+        <div className="lg:hidden"><AppMallSections only="shops" shops={shops} /></div>
         <div className="w-full px-3 lg:px-6 py-4 space-y-3">
           <div className="flex gap-2 overflow-x-auto no-scrollbar rounded-md bg-white px-3 py-2.5 border border-gray-200">
             {SHOP_CATS.map((c) => (

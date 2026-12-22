@@ -15,7 +15,7 @@ export default async function FlashDealsPage() {
 
   return (
     <SafeBoundary>
-      <AppMallSections only="flash" products={products} flashSale={flashSale} />
+      <div className="lg:hidden"><AppMallSections only="flash" products={products} flashSale={flashSale} /></div>
       <AmazonDealsDesktop
         products={products}
         pageTitle="⚡ Flash Sale & Limited Time Offers"

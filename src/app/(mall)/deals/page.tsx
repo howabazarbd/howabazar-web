@@ -15,7 +15,7 @@ export default async function DealsPage() {
 
   return (
     <SafeBoundary>
-      <AppMallSections only="mega" products={live} coupons={remote.coupons} megaSale={remote.megaSale} />
+      <div className="lg:hidden"><AppMallSections only="mega" products={live} coupons={remote.coupons} megaSale={remote.megaSale} /></div>
       <AmazonDealsDesktop
         products={products}
         pageTitle="Hot Deals & Mega Sale"

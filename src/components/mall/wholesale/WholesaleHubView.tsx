@@ -230,18 +230,44 @@ export function WholesaleHubView({
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1360px] px-2.5 lg:px-6 pt-3 space-y-4">
-        {/* ───── FACTORY SALE HERO (app design) ───── */}
-        <section className="ek-tile overflow-hidden rounded-2xl bg-gradient-to-b from-[#065F46] to-[#047857] p-3.5 lg:p-5">
+      <div className="mx-auto max-w-[1360px] px-2.5 lg:px-6 pt-4 space-y-4">
+        {/* ───── DESKTOP PC HERO BANNER (Amazon/Alibaba Style) ───── */}
+        <section className="hidden lg:flex items-center justify-between gap-6 rounded-xl bg-gradient-to-r from-[#022C22] via-[#064E3B] to-[#047857] px-7 py-6 text-white shadow-sm">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <span className="rounded bg-amber-400 px-2.5 py-0.5 text-[11px] font-black text-slate-950">EKANNO WHOLESALE</span>
+              <span className="rounded border border-emerald-400/40 bg-white/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-100">ALL 64 DISTRICTS</span>
+            </div>
+            <h1 className="text-2xl font-black tracking-tight">
+              {pick("Direct Factory & Bulk Wholesale Marketplace", "সরাসরি কারখানা ও পাইকারি মার্কেটপ্লেস")}
+            </h1>
+            <p className="text-sm text-emerald-100">
+              {pick("Tiered MOQ pricing • Verified manufacturers & bulk courier across Bangladesh", "বেশি পরিমাণে আরও কম দাম • যাচাইকৃত পাইকারি বিক্রেতা ও সারা দেশে কুরিয়ার")}
+            </p>
+          </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="rounded-xl bg-white/10 border border-white/15 px-4 py-2.5 text-center">
+              <div className="text-lg font-black text-amber-300">{initialProducts.length}+</div>
+              <div className="text-[11px] text-emerald-100 font-semibold">{pick("Bulk Products", "পাইকারি পণ্য")}</div>
+            </div>
+            <div className="rounded-xl bg-white text-slate-900 px-4 py-2.5 text-center">
+              <div className="text-sm font-black text-[#047857]">MOQ</div>
+              <div className="text-[11px] font-bold text-slate-600">{pick("Direct Rate", "সরাসরি রেট")}</div>
+            </div>
+          </div>
+        </section>
+
+        {/* ───── MOBILE APP HERO (lg:hidden only) ───── */}
+        <section className="lg:hidden ek-tile overflow-hidden rounded-2xl bg-gradient-to-b from-[#065F46] to-[#047857] p-3.5">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 whitespace-nowrap"><span className="text-[11px] sm:text-[13px] font-black text-amber-300">FACTORY SALE</span><span className="rounded bg-white px-1.5 py-0.5 text-[8px] sm:text-[9px] font-black text-gray-900">ALL BANGLADESH</span></div>
-              <h1 className="mt-1 whitespace-nowrap text-[19px] leading-tight sm:text-2xl font-black text-white">UP TO 70% OFF</h1>
+              <h1 className="mt-1 whitespace-nowrap text-[19px] leading-tight sm:text-2xl font-black text-white">DIRECT FACTORY RATE</h1>
               <p className="whitespace-nowrap text-[11px] sm:text-xs text-emerald-100">{pick("Direct Manufacturer Pricing", "সরাসরি কারখানা রেট")}</p>
             </div>
             <div className="flex shrink-0 gap-1.5">
               <span className="rounded-xl bg-white px-2.5 sm:px-3 py-2 text-center text-[10px] font-black text-emerald-800">MOQ<br /><span className="text-[12px] sm:text-[13px] text-gray-900">DIRECT</span></span>
-              <span className="rounded-xl bg-amber-400 px-2.5 sm:px-3 py-2 text-center text-[10px] font-black text-gray-900">SAVE<br /><span className="text-[14px] sm:text-[15px]">70%</span></span>
+              <span className="rounded-xl bg-amber-400 px-2.5 sm:px-3 py-2 text-center text-[10px] font-black text-gray-900">BULK<br /><span className="text-[14px] sm:text-[15px]">TIERS</span></span>
             </div>
           </div>
           {filtered.length > 0 && (
@@ -259,15 +285,15 @@ export function WholesaleHubView({
                       <span className="flex-1 bg-[#047857] px-1.5 py-1 text-[12px] font-extrabold text-white">{formatTaka(prod.wholesale_price)}</span>
                       <span className="flex items-center bg-white px-1.5 text-emerald-800"><ShoppingCart className="h-3.5 w-3.5" /></span>
                     </div>
-                    <div className="mt-1 text-[9.5px] font-semibold text-gray-500">★ {prod.rating ? prod.rating.toFixed(1) : "0.0"} | {formatCompactCount(prod.sold_count)} Sold</div>
+                    {(prod.rating > 0 || prod.sold_count > 0) && <div className="mt-1 text-[9.5px] font-semibold text-gray-500">{prod.rating > 0 ? `★ ${prod.rating.toFixed(1)}` : ""}{prod.rating > 0 && prod.sold_count > 0 ? " | " : ""}{prod.sold_count > 0 ? `${formatCompactCount(prod.sold_count)} Sold` : ""}</div>}
                   </div>
                 </Link>);})}
             </div>
           )}
           <div className="mt-3 grid grid-cols-4 gap-1.5">
             {[
-              { href: "/wholesale", label: "UP TO 70% OFF", btn: "HOT", bg: "bg-emerald-50", btnBg: "bg-[#064E3B]", labelCls: "text-emerald-900", Icon: Store },
-              { href: "/flash-deals", label: "UP TO 90% OFF", btn: "FLASH", bg: "bg-amber-50", btnBg: "bg-amber-800", labelCls: "text-amber-800", Icon: Zap },
+              { href: "/wholesale", label: "BULK DEALS", btn: "HOT", bg: "bg-emerald-50", btnBg: "bg-[#064E3B]", labelCls: "text-emerald-900", Icon: Store },
+              { href: "/flash-deals", label: "FLASH BULK", btn: "FLASH", bg: "bg-amber-50", btnBg: "bg-amber-800", labelCls: "text-amber-800", Icon: Zap },
               { href: "/account/coupons", label: pick("Factory Vouchers", "ফ্যাক্টরি ভাউচার"), btn: "COLLECT", bg: "bg-sky-50", btnBg: "bg-sky-800", labelCls: "text-sky-900", Icon: Ticket },
               { href: "/category/all", label: pick("All-BD Courier", "সারা দেশে কুরিয়ার"), btn: "BROWSE", bg: "bg-violet-50", btnBg: "bg-violet-700", labelCls: "text-violet-800", Icon: LayoutGrid },
             ].map((tile) => (
