@@ -25,6 +25,7 @@ export function ProductCardMobile({ product }: { product: MallProduct }) {
             {product.isCombo ? "COMBO DEAL" : "HOT DEAL"}
           </span>
         )}
+        {product.freeDelivery && (<span className="ek-free-strip absolute bottom-0 left-0 right-0 flex items-center gap-1 px-2 py-0.5 text-[9.5px] font-extrabold text-white"><Truck className="h-3 w-3 shrink-0" /> {pick("FREE DELIVERY", "\u09AB\u09CD\u09B0\u09BF \u09A1\u09C7\u09B2\u09BF\u09AD\u09BE\u09B0\u09BF")}</span>)}
         <button type="button" aria-label="Wishlist" onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleWish(product); }} className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 shadow">
           <Heart className={`h-4 w-4 ${wished ? "fill-brand-red text-brand-red" : "text-gray-500"}`} />
         </button>
@@ -53,12 +54,6 @@ export function ProductCardMobile({ product }: { product: MallProduct }) {
             <span className="text-[10px] text-gray-400">{pick("New arrival", "\u09A8\u09A4\u09C1\u09A8 \u09AA\u09A3\u09CD\u09AF")}</span>
           )}
         </div>
-        {product.freeDelivery && (
-          <div className="mt-1 inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[9.5px] font-extrabold text-emerald-700">
-            <Truck className="h-2.5 w-2.5" />
-            <span>{pick("Free Delivery", "\u09AB\u09CD\u09B0\u09BF \u09A1\u09C7\u09B2\u09BF\u09AD\u09BE\u09B0\u09BF")}</span>
-          </div>
-        )}
       </div>
     </Link>
   );

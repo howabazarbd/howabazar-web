@@ -193,17 +193,25 @@ export function ProductDetailView({ detail, related, reviews }: Props) {
           </div>
 
           <div className="space-y-2.5">
-            {(p.isCombo || p.discountPercent) && (
+            {(p.freeDelivery || p.isCombo || p.discountPercent) && (
               <div
                 className={`flex items-center justify-between px-4 py-2 text-xs font-extrabold text-white ${
-                  p.isCombo
+                  p.freeDelivery
+                    ? "ek-free-strip"
+                    : p.isCombo
                     ? "bg-gradient-to-r from-zinc-900 to-purple-700"
                     : "bg-gradient-to-r from-zinc-900 to-brand-orange"
                 }`}
               >
-                <span>{p.isCombo ? "⚡ SUPER COMBO DEAL" : "🔥 MEGA DEAL"}</span>
+                <span className="inline-flex items-center gap-1.5">
+                  {p.freeDelivery ? (
+                    <><Truck className="h-4 w-4" /> {pick("FREE DELIVERY", "\u09AB\u09CD\u09B0\u09BF \u09A1\u09C7\u09B2\u09BF\u09AD\u09BE\u09B0\u09BF")}</>
+                  ) : p.isCombo ? "⚡ SUPER COMBO DEAL" : "🔥 MEGA DEAL"}
+                </span>
                 <span className="text-amber-200">
-                  {p.discountPercent ? `-${p.discountPercent}% OFF` : "Bundle Value"}
+                  {p.freeDelivery
+                    ? `${pick("\u09F30 Shipping", "\u09A1\u09C7\u09B2\u09BF\u09AD\u09BE\u09B0\u09BF \u09F3\u09E6")}${p.discountPercent ? ` \u2022 -${p.discountPercent}% OFF` : ""}`
+                    : p.discountPercent ? `-${p.discountPercent}% OFF` : "Bundle Value"}
                 </span>
               </div>
             )}

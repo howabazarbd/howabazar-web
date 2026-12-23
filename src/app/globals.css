@@ -47,3 +47,6 @@ body {
 
 .ek-free-border{position:relative;border-radius:10px;padding:1.5px;background:linear-gradient(100deg,#10b981,#34d399,#fbbf24,#10b981);background-size:220% 220%;animation:ek-gradient 3.2s ease infinite}
 @media(prefers-reduced-motion:reduce){.ek-free-border{animation:none}}
+
+.ek-free-strip{background:linear-gradient(95deg,#065f46,#059669,#0d9488,#065f46);background-size:220% 220%;animation:ek-gradient 3s ease infinite}
+@media(prefers-reduced-motion:reduce){.ek-free-strip{animation:none}}
