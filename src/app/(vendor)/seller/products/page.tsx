@@ -45,6 +45,7 @@ export default function SellerProductsPage() {
   const [stock, setStock] = useState("10");
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [freeDelivery, setFreeDelivery] = useState(false);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -133,11 +134,12 @@ export default function SellerProductsPage() {
       p_stock: Number(stock),
       p_image_urls: imageUrls,
       p_active: true,
+      p_free_delivery: freeDelivery,
     });
     setSaving(false);
     if (error) { setMsg(error.message); return; }
     setOpen(false);
-    setTitle(""); setDesc(""); setPrice(""); setOldPrice(""); setStock("10"); setImageUrls([]);
+    setTitle(""); setDesc(""); setPrice(""); setOldPrice(""); setStock("10"); setImageUrls([]); setFreeDelivery(false);
     load();
   };
 
@@ -224,6 +226,13 @@ export default function SellerProductsPage() {
               <input required type="number" min={1} value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Selling Price (৳) *" className="w-full min-w-0 rounded border px-3 py-2 text-sm" />
               <input type="number" min={1} value={oldPrice} onChange={(e) => setOldPrice(e.target.value)} placeholder="Old Price (optional)" className="w-full min-w-0 rounded border px-3 py-2 text-sm" />
             </div>
+            <label className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2.5 cursor-pointer">
+              <div>
+                <div className="text-xs font-extrabold text-emerald-950">Offer Free Delivery</div>
+                <div className="text-[11px] text-emerald-800">Buyer pays \u09F30 shipping \u2022 Courier charge adjusted from your payout</div>
+              </div>
+              <input type="checkbox" checked={freeDelivery} onChange={(e) => setFreeDelivery(e.target.checked)} className="h-4 w-4 accent-emerald-700" />
+            </label>
             <textarea value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Description" rows={3} className="w-full min-w-0 rounded border px-3 py-2 text-sm" />
             <label className="flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-gray-300 p-4 text-center text-xs font-bold text-gray-700 cursor-pointer hover:bg-gray-50">
               <Upload className="h-4 w-4 text-[#00453E]" />

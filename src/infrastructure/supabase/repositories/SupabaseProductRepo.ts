@@ -12,9 +12,9 @@ import {
 } from "../mappers/mallMappers";
 
 const LIST_COLS =
-  "id, title, image_url, price, old_price, rating, sold_count, review_count, wholesale_only, is_combo, combo_target, combo_items";
+  "id, title, image_url, price, old_price, rating, sold_count, review_count, wholesale_only, is_combo, combo_target, combo_items, free_delivery";
 const DETAIL_COLS =
-  "id, title, image_url, price, old_price, rating, sold_count, review_count, wholesale_only, size_chart_url, category_id, description, vendor_id, stock, is_combo, combo_target, combo_items";
+  "id, title, image_url, price, old_price, rating, sold_count, review_count, wholesale_only, size_chart_url, category_id, description, vendor_id, stock, is_combo, combo_target, combo_items, free_delivery";
 
 export class SupabaseProductRepo implements ProductPort {
   async listProducts(filter: ProductQueryFilter): Promise<MallProduct[]> {

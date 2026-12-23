@@ -24,6 +24,7 @@ export function mapProductDto(r: Row): MallProduct {
     comboTarget: (r.combo_target as string | null) ?? null,
     comboItems: Array.isArray(r.combo_items) ? r.combo_items.map(String) : [],
     wholesaleOnly: Boolean(r.wholesale_only),
+    freeDelivery: Boolean(r.free_delivery),
     categoryId: (r.category_id as string | null) ?? null,
     vendorId: (r.vendor_id as string | null) ?? null,
     description: (r.description as string | null) ?? null,

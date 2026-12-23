@@ -43,3 +43,7 @@ body {
 .ek-nav-active{animation:ek-nav .45s ease}
 @keyframes ek-nav{0%{transform:translateY(0)}40%{transform:translateY(-3px) scale(1.12)}100%{transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.ek-reveal{opacity:1;transform:none;transition:none}.ek-card,.ek-tile,.ek-countdown,.ek-pop,.ek-banner,.ek-nav-active{animation:none;transition:none}}
+
+
+.ek-free-border{position:relative;border-radius:10px;padding:1.5px;background:linear-gradient(100deg,#10b981,#34d399,#fbbf24,#10b981);background-size:220% 220%;animation:ek-gradient 3.2s ease infinite}
+@media(prefers-reduced-motion:reduce){.ek-free-border{animation:none}}

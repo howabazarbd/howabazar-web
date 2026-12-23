@@ -9,4 +9,5 @@ export interface CartItem {
   quantity: number;
   maxQuantity: number;
   vendorId: string | null;
+  freeDelivery?: boolean;
 }

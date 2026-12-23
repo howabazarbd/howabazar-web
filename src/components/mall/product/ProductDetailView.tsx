@@ -16,6 +16,7 @@ import {
   Minus,
   Plus,
   X,
+  Truck,
 } from "lucide-react";
 import type { MallProduct, ProductDetail } from "@/core/domain/mall/Product";
 import type { ProductReview } from "@/core/domain/mall/Review";
@@ -87,6 +88,7 @@ export function ProductDetailView({ detail, related, reviews }: Props) {
       quantity: qty,
       maxQuantity: Math.min(10, Math.max(1, selectedVariant?.stock ?? p.stock ?? 10)),
       vendorId: p.vendorId ?? null,
+      freeDelivery: Boolean(p.freeDelivery),
     });
     if (buyNow) {
       router.push("/checkout");

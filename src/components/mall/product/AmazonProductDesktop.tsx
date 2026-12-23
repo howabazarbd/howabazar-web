@@ -532,6 +532,21 @@ export const AmazonProductDesktop = memo(function AmazonProductDesktop({
             {formatTaka(activePrice)}
           </div>
 
+          {p.freeDelivery && (
+            <div className="ek-free-border">
+              <div className="flex items-center justify-between gap-2 rounded-[8.5px] bg-emerald-50 px-2.5 py-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Truck className="h-4 w-4 shrink-0 text-emerald-700" />
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-extrabold text-emerald-900">{pick("FREE DELIVERY", "\u09AB\u09CD\u09B0\u09BF \u09A1\u09C7\u09B2\u09BF\u09AD\u09BE\u09B0\u09BF")}</div>
+                    <div className="truncate text-[10px] font-semibold text-emerald-700">{pick("\u09F30 Delivery \u2022 Seller Covered", "\u09A1\u09C7\u09B2\u09BF\u09AD\u09BE\u09B0\u09BF \u09F3\u09E6")}</div>
+                  </div>
+                </div>
+                <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold text-white">{pick("FREE", "\u09AB\u09CD\u09B0\u09BF")}</span>
+              </div>
+            </div>
+          )}
+
           <div className="text-xs text-gray-700 space-y-1">
             <p>
               <span className="font-semibold text-[#007185]">

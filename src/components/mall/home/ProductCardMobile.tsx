@@ -28,7 +28,7 @@ export function ProductCardMobile({ product }: { product: MallProduct }) {
         <button type="button" aria-label="Wishlist" onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleWish(product); }} className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 shadow">
           <Heart className={`h-4 w-4 ${wished ? "fill-brand-red text-brand-red" : "text-gray-500"}`} />
         </button>
-        <button type="button" aria-label="Add to cart" onClick={(e) => { e.preventDefault(); e.stopPropagation(); addItem({ productId: product.id, variantId: null, title: product.title, imageUrl: product.imageUrl, variantLabel: null, unitPrice: product.price, quantity: 1, maxQuantity: 10, vendorId: product.vendorId ?? null }); setAdded(true); setTimeout(() => setAdded(false), 1200); }} className={`absolute bottom-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-lg shadow ${added ? "ek-pop bg-emerald-600 text-white" : "bg-white text-gray-800"}`}>
+        <button type="button" aria-label="Add to cart" onClick={(e) => { e.preventDefault(); e.stopPropagation(); addItem({ productId: product.id, variantId: null, title: product.title, imageUrl: product.imageUrl, variantLabel: null, unitPrice: product.price, quantity: 1, maxQuantity: 10, vendorId: product.vendorId ?? null, freeDelivery: Boolean(product.freeDelivery) }); setAdded(true); setTimeout(() => setAdded(false), 1200); }} className={`absolute bottom-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-lg shadow ${added ? "ek-pop bg-emerald-600 text-white" : "bg-white text-gray-800"}`}>
           {added ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
         </button>
       </div>
@@ -43,16 +43,22 @@ export function ProductCardMobile({ product }: { product: MallProduct }) {
           <span className="text-[15px] font-extrabold text-orange-600">{formatTaka(product.price)}</span>
           {product.discountPercent ? <span className="rounded bg-[#E91E63] px-1.5 py-0.5 text-[9px] font-black text-white">{product.discountPercent}% OFF</span> : null}
         </div>
-        <div className="mt-0.5 flex items-center justify-between">
+                <div className="mt-0.5 flex items-center justify-between">
           {product.oldPrice ? <span className="text-[10.5px] text-gray-400 line-through">{formatTaka(product.oldPrice)}</span> : <span />}
           {(product.reviewCount ?? 0) > 0 && product.rating != null && product.rating > 0 ? (
             <span className="inline-flex items-center gap-0.5 text-[10.5px] font-bold text-gray-700"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{product.rating.toFixed(1)}</span>
           ) : product.soldCount ? (
-            <span className="text-[10px] text-gray-500">{formatCompactCount(product.soldCount)}+ {pick("sold", "বিক্রি")}</span>
+            <span className="text-[10px] text-gray-500">{formatCompactCount(product.soldCount)}+ {pick("sold", "\u09AC\u09BF\u0995\u09CD\u09B0\u09BF")}</span>
           ) : (
-            <span className="text-[10px] text-gray-400">{pick("New arrival", "নতুন পণ্য")}</span>
+            <span className="text-[10px] text-gray-400">{pick("New arrival", "\u09A8\u09A4\u09C1\u09A8 \u09AA\u09A3\u09CD\u09AF")}</span>
           )}
         </div>
+        {product.freeDelivery && (
+          <div className="mt-1 inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[9.5px] font-extrabold text-emerald-700">
+            <Truck className="h-2.5 w-2.5" />
+            <span>{pick("Free Delivery", "\u09AB\u09CD\u09B0\u09BF \u09A1\u09C7\u09B2\u09BF\u09AD\u09BE\u09B0\u09BF")}</span>
+          </div>
+        )}
       </div>
     </Link>
   );

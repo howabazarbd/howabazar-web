@@ -81,7 +81,8 @@ export default function CheckoutPage() {
   const fallbackCourier = { id: "outside_std", nameEn: "Outside Dhaka Standard Delivery", nameBn: "ঢাকার বাইরে স্ট্যান্ডার্ড ডেলিভারি", eta: "2-4 Days", fee: 120 };
   const selectedCourier = courierOptions.find((c) => c.id === shippingId) ?? courierOptions[0] ?? fallbackCourier;
   const subtotal = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
-  const isFreeDelivery = freeThreshold > 0 && subtotal >= freeThreshold;
+  const allFreeBySeller = items.length > 0 && items.every((i) => Boolean(i.freeDelivery));
+  const isFreeDelivery = allFreeBySeller || (freeThreshold > 0 && subtotal >= freeThreshold);
   const shippingFee = isFreeDelivery ? 0 : selectedCourier.fee;
   const matchedCoupon = coupons.find((c) => c.code.toLowerCase() === coupon.trim().toLowerCase());
   const couponDiscount =
@@ -364,7 +365,7 @@ export default function CheckoutPage() {
             <input value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder={pick("Enter voucher code", "কুপন কোড লিখুন")} maxLength={32} className="w-full rounded-md border border-gray-300 px-3 py-2 text-xs outline-none focus:border-brand-red" />
             <div className="border-t pt-3 space-y-1.5 text-sm">
               <div className="flex justify-between text-gray-600"><span>{pick("Subtotal", "মোট মূল্য")}</span><span>{formatTaka(subtotal)}</span></div>
-              <div className="flex justify-between text-gray-600"><span>{pick("Shipping Fee", "ডেলিভারি চার্জ")}</span><span>{formatTaka(shippingFee)}</span></div>
+              <div className="flex justify-between text-gray-600"><span>{pick("Shipping Fee", "\u09A1\u09C7\u09B2\u09BF\u09AD\u09BE\u09B0\u09BF \u099A\u09BE\u09B0\u09CD\u099C")}</span><span>{isFreeDelivery ? <strong className="text-emerald-700">{pick("FREE (\u09F30)", "\u09AB\u09CD\u09B0\u09BF (\u09F3\u09E6)")}</strong> : formatTaka(shippingFee)}</span></div>
               <div className="flex justify-between font-extrabold text-base border-t pt-2"><span>{pick("Total", "সর্বমোট")}</span><span className="text-brand-red">{formatTaka(total)}</span></div>
             </div>
             {err && <p className="rounded bg-red-50 p-2 text-xs text-brand-red">{err}</p>}

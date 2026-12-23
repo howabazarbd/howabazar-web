@@ -87,6 +87,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   const [oldPrice, setOldPrice] = useState("");
   const [stock, setStock] = useState("");
   const [active, setActive] = useState(true);
+  const [freeDelivery, setFreeDelivery] = useState(false);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
 
@@ -128,6 +129,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         setOldPrice(r.old_price ? String(r.old_price) : "");
         setStock(String(r.stock ?? 0));
         setActive(Boolean(r.active));
+        setFreeDelivery(Boolean(r.free_delivery));
 
         const cid = String(r.category_id ?? "");
         setCategoryId(cid);
@@ -265,10 +267,12 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
       p_stock: Number(stock),
       p_image_urls: imageUrls,
       p_active: active,
+      p_free_delivery: freeDelivery,
     });
     if (error) { setSaving(false); setMsg(error.message); return; }
 
     const { error: e2 } = await sb.from("mall_products").update({
+      free_delivery: freeDelivery,
       is_combo: isCombo,
       combo_target: isCombo ? (comboTarget.trim() || null) : null,
       combo_items: isCombo ? comboItems : [],
@@ -393,6 +397,13 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
               </div>
               <label className="flex items-center gap-2 text-sm font-bold cursor-pointer">
                 <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Active (visible in shop)
+              </label>
+              <label className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 cursor-pointer">
+                <div>
+                  <div className="text-sm font-extrabold text-emerald-950">Offer Free Delivery</div>
+                  <div className="text-xs text-emerald-800">Customer pays \u09F30 delivery fee \u2022 Courier charge is deducted from your order payout (vendor_net_total)</div>
+                </div>
+                <input type="checkbox" checked={freeDelivery} onChange={(e) => setFreeDelivery(e.target.checked)} className="h-4 w-4 accent-emerald-700" />
               </label>
             </div>
 

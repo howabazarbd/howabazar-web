@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Heart, Plus, Check, Star } from "lucide-react";
+import { Heart, Plus, Check, Star, Truck } from "lucide-react";
 import { useState } from "react";
 import type { MallProduct } from "@/core/domain/mall/Product";
 import { formatTaka, formatCompactCount } from "@/core/utils/priceFormatter";
@@ -19,7 +19,7 @@ export function ProductCardDesktop({ product }: { product: MallProduct }) {
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addItem({ productId: product.id, variantId: null, title: product.title, imageUrl: product.imageUrl, variantLabel: null, unitPrice: product.price, quantity: 1, maxQuantity: 10, vendorId: product.vendorId ?? null });
+    addItem({ productId: product.id, variantId: null, title: product.title, imageUrl: product.imageUrl, variantLabel: null, unitPrice: product.price, quantity: 1, maxQuantity: 10, vendorId: product.vendorId ?? null, freeDelivery: Boolean(product.freeDelivery) });
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1200);
   };
@@ -54,7 +54,7 @@ export function ProductCardDesktop({ product }: { product: MallProduct }) {
           {product.discountPercent && <span className="text-xs font-extrabold text-emerald-600">{product.discountPercent}% {pick("off", "ছাড়")}</span>}
         </div>
         <div className="mt-2 flex items-center justify-between">
-          <span className="inline-block rounded bg-brand-gold px-2 py-0.5 text-[10px] font-black italic text-gray-900">{t("express")}</span>
+          <div className="flex items-center gap-1.5"><span className="inline-block rounded bg-brand-gold px-2 py-0.5 text-[10px] font-black italic text-gray-900">{t("express")}</span>{product.freeDelivery && (<span className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700"><Truck className="h-3 w-3" />{pick("Free Delivery", "\u09AB\u09CD\u09B0\u09BF \u09A1\u09C7\u09B2\u09BF\u09AD\u09BE\u09B0\u09BF")}</span>)}</div>
           <span className="text-[10px] font-semibold text-gray-400">COD</span>
         </div>
       </div>

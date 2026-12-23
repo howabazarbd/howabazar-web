@@ -34,6 +34,7 @@ export default function CartPage() {
 
   const count = items.reduce((s, i) => s + i.quantity, 0);
   const subtotal = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+  const allFreeBySeller = items.length > 0 && items.every((i) => Boolean(i.freeDelivery));
   const remainingFree = freeThreshold > 0 ? Math.max(0, freeThreshold - subtotal) : 0;
   const unlockedFree = freeThreshold > 0 && subtotal >= freeThreshold;
   const freePct = freeThreshold > 0 ? Math.min(100, Math.round((subtotal / freeThreshold) * 100)) : 0;
@@ -108,7 +109,7 @@ export default function CartPage() {
                         </span>
                       </div>
 
-                      <div className="mt-1 text-xs font-semibold text-[#007600]">
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#007600]">{item.freeDelivery && <span className="inline-flex items-center gap-1 rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10.5px] font-bold text-emerald-700"><Truck className="h-3 w-3" />{pick("Free Delivery", "\u09AB\u09CD\u09B0\u09BF \u09A1\u09C7\u09B2\u09BF\u09AD\u09BE\u09B0\u09BF")}</span>}
                         {pick("In Stock", "স্টকে আছে")}
                       </div>
                       <div className="mt-0.5 text-xs text-gray-600">
@@ -165,7 +166,13 @@ export default function CartPage() {
 
             {/* Right Amazon Checkout Box */}
             <div className="col-span-3 sticky top-20 bg-white p-5 rounded-sm shadow-sm space-y-3">
-              {freeThreshold > 0 && (
+              {allFreeBySeller && (
+                <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-3 flex items-center gap-2 text-xs font-bold text-emerald-900">
+                  <Truck className="h-4 w-4 text-emerald-700 shrink-0" />
+                  <span>{pick("FREE Delivery Applied by Seller (\u09F30)!", "\u09B8\u09C7\u09B2\u09BE\u09B0 \u0995\u09B0\u09CD\u09A4\u09C3\u0995 \u09AB\u09CD\u09B0\u09BF \u09A1\u09C7\u09B2\u09BF\u09AD\u09BE\u09B0\u09BF (\u09F3\u09E6)!")}</span>
+                </div>
+              )}
+              {!allFreeBySeller && freeThreshold > 0 && (
                 <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-3 space-y-1.5">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-900">
                     <Truck className="h-4 w-4 text-emerald-700 shrink-0" />

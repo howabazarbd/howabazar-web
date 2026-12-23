@@ -100,7 +100,7 @@ export class SupabaseHomeRepo implements HomePort {
     const linkedIds = Array.from(new Set((linkRes.data ?? []).map((l) => String(l.product_id))));
     const linkedProductsRes =
       linkedIds.length > 0
-        ? await sb.from("mall_products").select("id, title, image_url, price, old_price, rating, sold_count, review_count, wholesale_only, is_combo, combo_target, combo_items").eq("active", true).eq("wholesale_only", false).in("id", linkedIds.slice(0, 200)).limit(200)
+        ? await sb.from("mall_products").select("id, title, image_url, price, old_price, rating, sold_count, review_count, wholesale_only, is_combo, combo_target, combo_items, free_delivery").eq("active", true).eq("wholesale_only", false).in("id", linkedIds.slice(0, 200)).limit(200)
         : { data: [] };
 
     const productMap = new Map<string, ReturnType<typeof mapProductDto>>();
