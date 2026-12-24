@@ -441,7 +441,7 @@ export const AmazonResultsView = memo(function AmazonResultsView({
                 <p className="text-sm font-semibold text-gray-800">
                   {pick(
                     "No products match the selected filters.",
-                    "নির্বাচিত ফিল্টারে কোনো পণ্য পাওয়া যায়নি।"
+                    pick("No products found matching the selected filters.", "\u09A8\u09BF\u09B0\u09CD\u09AC\u09BE\u099A\u09BF\u09A4 \u09AB\u09BF\u09B2\u09CD\u099F\u09BE\u09B0\u09C7 \u0995\u09CB\u09A8\u09CB \u09AA\u09A3\u09CD\u09AF \u09AA\u09BE\u0993\u09DF\u09BE \u09AF\u09BE\u09DF\u09A8\u09BF\u0964")
                   )}
                 </p>
                 {hasActiveFilters && (
