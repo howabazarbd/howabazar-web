@@ -17,6 +17,9 @@ interface OrderDetail {
   shipping_fee: number;
   total: number;
   tracking_number: string | null;
+  courier_name: string | null;
+  created_at: string;
+  delivered_at: string | null;
   address_snapshot: { full_name?: string; phone?: string; address_line?: string; area?: string; district?: string } | null;
   mall_order_items: { id: string; title: string; variant_label: string | null; unit_price: number; quantity: number }[];
 }
@@ -62,6 +65,33 @@ export default function OrderDetailPage() {
         <Link href="/account/orders" className="p-1 rounded hover:bg-gray-100"><ArrowLeft className="h-5 w-5" /></Link>
         <h1 className="text-base font-extrabold text-gray-900">Order #{order.order_number}</h1>
         <span className="ml-auto rounded-full bg-gray-100 px-3 py-0.5 text-xs font-bold uppercase">{order.status}</span>
+      </div>
+
+      <div className="rounded-xl bg-white p-4 border space-y-3">
+        <h2 className="text-sm font-bold text-gray-900">Delivery Tracking</h2>
+        {["cancelled", "returned", "return_requested"].includes(order.status) ? (
+          <p className="text-xs font-bold uppercase text-red-600">{order.status.replace("_", " ")}</p>
+        ) : (
+          <ol className="flex items-center gap-1">
+            {["pending", "confirmed", "processing", "shipped", "delivered"].map((step, i, arr) => {
+              const done = arr.indexOf(order.status) >= i;
+              return (
+                <li key={step} className="flex-1 text-center">
+                  <div className={`mx-auto h-2.5 w-2.5 rounded-full ${done ? "bg-emerald-600" : "bg-gray-300"}`} />
+                  <div className={`mt-1 text-[10px] font-bold capitalize ${done ? "text-emerald-700" : "text-gray-400"}`}>{step}</div>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+        {order.tracking_number ? (
+          <p className="text-xs text-gray-700">
+            Courier: <strong>{order.courier_name || "Courier"}</strong> · Tracking number:{" "}
+            <strong className="select-all">{order.tracking_number}</strong>
+          </p>
+        ) : (
+          <p className="text-xs text-gray-500">Tracking number will appear here once your parcel is handed to the courier.</p>
+        )}
       </div>
 
       <div className="rounded-xl bg-white p-4 border space-y-2">
